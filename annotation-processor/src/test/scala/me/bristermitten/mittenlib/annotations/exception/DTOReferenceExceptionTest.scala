@@ -6,7 +6,10 @@ import javax.lang.model.`type`.TypeMirror
 import me.bristermitten.mittenlib.annotations.compile.GeneratedTypeCache
 import java.util.Collections
 
-class DTOReferenceExceptionTest extends munit.FunSuite:
+import org.scalatest.funsuite.AnyFunSuite
+import org.scalatest.matchers.should.Matchers
+
+class DTOReferenceExceptionTest extends AnyFunSuite with Matchers:
 
   test("getMessage with replaceWith non-null") {
     val typeUsed = mock(classOf[TypeMirror])

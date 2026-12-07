@@ -3,7 +3,10 @@ package me.bristermitten.mittenlib.annotations.ast
 import org.mockito.Mockito.mock
 import javax.lang.model.element.TypeElement
 
-class CustomSerializerInfoTest extends munit.FunSuite:
+import org.scalatest.funsuite.AnyFunSuite
+import org.scalatest.matchers.should.Matchers
+
+class CustomSerializerInfoTest extends AnyFunSuite with Matchers:
 
   test("record methods") {
     val element1 = mock(classOf[TypeElement])
@@ -13,14 +16,14 @@ class CustomSerializerInfoTest extends munit.FunSuite:
     val info2 = CustomSerializerInfo(element1, true)
     val info3 = CustomSerializerInfo(element2, false)
 
-    assertEquals(info1.serializerClass, element1)
-    assertEquals(info1.isStatic, true)
+    info1.serializerClass shouldBe element1
+    info1.isStatic shouldBe true
 
-    assertEquals(info1, info2)
-    assertNotEquals(info1, info3)
+    info1 shouldBe info2
+    info1 should not be info3
 
-    assertEquals(info1.hashCode(), info2.hashCode())
-    assertNotEquals(info1.hashCode(), info3.hashCode())
+    info1.hashCode() shouldBe info2.hashCode()
+    info1.hashCode() should not be info3.hashCode()
 
     assert(info1.toString != null)
   }

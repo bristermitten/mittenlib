@@ -44,8 +44,6 @@ dependencies {
     testImplementation(libs.compile.testing)
     testImplementation(libs.scalatest)
     testImplementation(libs.scalatestplus.junit5)
-    testImplementation(libs.munit)
-    testRuntimeOnly(libs.munit)
 
     // we use these to test our compatibility with the actual annotations
     implementation("jakarta.validation:jakarta.validation-api:3.1.1")
