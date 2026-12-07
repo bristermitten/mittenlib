@@ -36,10 +36,6 @@ java {
     targetCompatibility = sourceCompatibility
 }
 
-tasks.compileJava {
-    enabled = true
-}
-
 tasks.withType<JavaCompile>().configureEach {
     options.errorprone.excludedPaths.set(".*/build/generated/.*")
 }

@@ -54,14 +54,9 @@ dependencies {
 sourceSets {
     main {
         scala {
-            srcDirs("src/main/scala", "src/main/java", "src/main/generated")
-            exclude("**/ASTVerifier.java", "**/ConfigClassParser.java")
+            srcDirs("src/main/scala", "src/main/java")
         }
     }
-}
-
-tasks.compileJava {
-    enabled = true
 }
 
 tasks.withType<JavaCompile>().configureEach {
