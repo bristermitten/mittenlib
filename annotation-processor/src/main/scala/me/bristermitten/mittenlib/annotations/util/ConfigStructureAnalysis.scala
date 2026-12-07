@@ -23,7 +23,9 @@ class ConfigStructureAnalysis @Inject() (
       visited: Set[ClassName]
   ): Boolean =
     val name = structure.name
-    if (visited.contains(name)) true
+    // a union has no default alternative to construct
+    if (structure.isInstanceOf[ConfigStructure.Union]) false
+    else if (visited.contains(name)) true
     else
       val nextVisited = visited + name
       structure.properties.forall { p =>
