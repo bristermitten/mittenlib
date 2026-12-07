@@ -96,7 +96,8 @@ object ConfigStructure {
       parents: List[ClassName],
       settings: ConfigSettings,
       enclosed: List[ConfigStructure],
-      properties: List[Property]
+      properties: List[Property],
+      newtypeAlternatives: List[TypeElement]
   ) extends ConfigStructure:
     def alternatives: List[ConfigStructure] = enclosed
 }

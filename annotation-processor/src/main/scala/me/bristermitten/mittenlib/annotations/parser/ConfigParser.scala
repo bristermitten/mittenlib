@@ -21,6 +21,7 @@ import me.bristermitten.mittenlib.annotations.compile.ConfigurationClassNameGene
 import me.bristermitten.mittenlib.annotations.compile.GeneratedTypeCache
 import me.bristermitten.mittenlib.annotations.util.ElementsFinder
 import me.bristermitten.mittenlib.annotations.util.TypesUtil
+import me.bristermitten.mittenlib.annotations.util.NewtypeUtil
 import me.bristermitten.mittenlib.config.*
 import me.bristermitten.mittenlib.config.names.ConfigName
 import me.bristermitten.mittenlib.config.names.NamingPattern
@@ -172,13 +173,27 @@ class ConfigParser @Inject() (
             } else {
               cats.data.Validated.valid(
                 ConfigStructure
-                  .Union(name, parents, settings, enclosed, properties)
+                  .Union(
+                    name,
+                    parents,
+                    settings,
+                    enclosed,
+                    properties,
+                    NewtypeUtil.getUnionAlternatives(element)
+                  )
               )
             }
           } else {
             cats.data.Validated.valid(
               ConfigStructure
-                .Union(name, parents, settings, enclosed, properties)
+                .Union(
+                  name,
+                  parents,
+                  settings,
+                  enclosed,
+                  properties,
+                  NewtypeUtil.getUnionAlternatives(element)
+                )
             )
           }
         }

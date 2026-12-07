@@ -163,7 +163,7 @@ class ConfigImplGenerator @Inject() (
         }
       case ConfigStructure.Intersection(name, _, _, _, _) =>
         source.addSuperinterface(name)
-      case ConfigStructure.Union(name, _, _, _, _) =>
+      case ConfigStructure.Union(name, _, _, _, _, _) =>
         source.addSuperinterface(name)
     }
 

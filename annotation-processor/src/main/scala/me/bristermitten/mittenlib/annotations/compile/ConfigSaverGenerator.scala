@@ -42,7 +42,8 @@ class ConfigSaverGenerator @Inject() (
     private val typesUtil: TypesUtil,
     private val fieldNameGenerator: FieldNameGenerator,
     private val configNameCache: ConfigNameCache,
-    private val customSerializers: CustomSerializers
+    private val customSerializers: CustomSerializers,
+    private val elements: javax.lang.model.util.Elements
 ):
 
   /** Entry point for generating a {@@@@@linkJavaFile} for a configuration
@@ -107,6 +108,24 @@ class ConfigSaverGenerator @Inject() (
       )
     }
 
+    val (configAlternatives, newtypeAlternatives) = ast match {
+      case union: ConfigStructure.Union =>
+        (
+          union.alternatives.map(alternative =>
+            elements.getTypeElement(alternative.name.canonicalName()).asType()
+          ),
+          union.newtypeAlternatives.map(_.asType())
+        )
+      case _ => (Nil, Nil)
+    }
+    for (
+      tpe <- configAlternatives ++ newtypeAlternatives.map(
+        typesUtil.getNewtypeUnderlyingType
+      )
+    ) {
+      collectSaverDependencies(tpe, builder, constructorBuilder)
+    }
+
     // Add custom serializers as dependencies recursively
     val injectedTypes = new JLinkedHashSet[TypeName]()
     val injectedFieldNames = new JLinkedHashMap[TypeName, String]()
@@ -156,6 +175,19 @@ class ConfigSaverGenerator @Inject() (
       val context = StagedExpr
         .param[SerializationContext](Types.SerializationContext, "context")
 
+      for (newtype <- newtypeAlternatives) {
+        val newtypeRef = TypeRef.of(TypeName.get(newtype))
+        ifThen(config.instanceOf(newtypeRef)) {
+          return_(
+            serializationCodeGenerator.generateSerialization(
+              newtype,
+              config.cast(newtypeRef),
+              0
+            )
+          )
+        }
+      }
+
       val mapType = Types.Map(Types.DataTree, Types.DataTree)
       val map = declare(
         mapType,
@@ -183,6 +215,21 @@ class ConfigSaverGenerator @Inject() (
             Expr.This.call(serializeMethodName, propAccessExpr, context)
           )
         )
+      }
+      for (alternative <- configAlternatives) {
+        val alternativeRef = TypeRef.of(
+          classNameGenerator.publicPropertyClassName(alternative)
+        )
+        ifThen(config.instanceOf(alternativeRef)) {
+          val saved = Expr.This
+            .field(
+              classNameGenerator.getSerializerProviderFieldName(alternative)
+            )
+            .call("get")
+            .call("apply", config.cast(alternativeRef), context)
+          val dataMap = TypeRef.of(classOf[DataTree.DataTreeMap])
+          statement(map.call("putAll", saved.cast(dataMap).call("values")))
+        }
       }
       return_(Expr.staticCall(Types.DataTree, "map", map))
     }

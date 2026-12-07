@@ -20,6 +20,18 @@ object NewtypeUtil:
       classOf[Newtype]
     ) != null
 
+  /** The newtypes nested in a union that implement it */
+  def getUnionAlternatives(union: TypeElement): List[TypeElement] =
+    ElementFilter
+      .typesIn(union.getEnclosedElements)
+      .asScala
+      .filter(isNewtype)
+      .filter(_.getInterfaces.asScala.exists {
+        case i: javax.lang.model.`type`.DeclaredType => i.asElement() == union
+        case _                                       => false
+      })
+      .toList
+
   def getAbstractMethods(element: TypeElement): List[ExecutableElement] =
     ElementFilter
       .methodsIn(element.getEnclosedElements)

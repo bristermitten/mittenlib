@@ -195,7 +195,7 @@ class SerializationCodeGenerator @Inject() (
     }
     wrappedType.isEnum
 
-  private def generateSerialization(
+  def generateSerialization(
       tpe: TypeMirror,
       input: Expr[?],
       depth: Int

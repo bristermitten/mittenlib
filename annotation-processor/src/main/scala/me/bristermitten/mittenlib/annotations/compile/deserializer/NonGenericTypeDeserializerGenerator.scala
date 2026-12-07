@@ -180,56 +180,33 @@ class NonGenericTypeDeserializerGenerator @Inject() (
         configurationClassNameGenerator.getDeserializerProviderFieldName(
           elementType
         )
-      val mapDataType = TypeRef.of(classOf[DataTree.DataTreeMap])
-      ifThen(fm.instanceOf(mapDataType)) {
-        val mapData = declare(mapDataType, "mapData", fm.cast(mapDataType))
-        val provider = StagedExpr.field[com.google.inject.Provider[
-          java.util.function.Function[DeserializationContext, Result[?]]
-        ]](
-          Types.Provider(
-            Types.Function(
-              Types.DeserializationContext,
-              Types.Result(safeTypeRef)
-            )
-          ),
-          loaderFieldName
+      val provider = StagedExpr.field[com.google.inject.Provider[
+        java.util.function.Function[DeserializationContext, Result[?]]
+      ]](
+        Types.Provider(
+          Types.Function(
+            Types.DeserializationContext,
+            Types.Result(safeTypeRef)
+          )
+        ),
+        loaderFieldName
+      )
+      if (typesUtil.isUnionWithNewtypes(elementType)) {
+        // newtype alternatives may be scalars, so the data needn't be a map
+        return_(
+          provider.get.apply(context.withData(DataTreeExpr.loadFrom(fm)))
         )
-        return_(provider.get.apply(context.withData(mapData)))
+      } else {
+        val mapDataType = TypeRef.of(classOf[DataTree.DataTreeMap])
+        ifThen(fm.instanceOf(mapDataType)) {
+          val mapData = declare(mapDataType, "mapData", fm.cast(mapDataType))
+          return_(provider.get.apply(context.withData(mapData)))
+        }
+        val typeTokenT = TypeRef.of(classOf[TypeToken[?]])(safeTypeRef)
+        return_(context.getMapper.map(fm, Expr.newAnonymous(typeTokenT)))
       }
-      val typeTokenT = TypeRef.of(classOf[TypeToken[?]])(safeTypeRef)
-      return_(context.getMapper.map(fm, Expr.newAnonymous(typeTokenT)))
     } else if (typesUtil.isNewtype(elementType)) {
-      val element = elementType
-        .asInstanceOf[DeclaredType]
-        .asElement()
-        .asInstanceOf[TypeElement]
-      val underlying = typesUtil.getNewtypeUnderlyingType(elementType)
-      val boxedUnderlying = typesUtil.getBoxedType(underlying)
-      val typeName = TypeName.get(elementType)
-      val implClassBase = NewtypeUtil.getImplClassName(element)
-      val implClass = typeName match {
-        case p: ParameterizedTypeName =>
-          ParameterizedTypeName.get(
-            implClassBase,
-            p.typeArguments.toArray(new Array[TypeName](0))*
-          )
-        case _ => implClassBase
-      }
-      val typeTokenT = TypeRef.of(classOf[TypeToken[?]])(
-        TypeRef.of(TypeName.get(boxedUnderlying))
-      )
-      val lambdaParam = Var("val", TypeRef.of(TypeName.get(boxedUnderlying)))
-
-      return_(
-        context.getMapper
-          .map(fm, Expr.newAnonymous(typeTokenT))
-          .mapResult(
-            Expr.lambdaExpr(
-              Expr.new_(TypeRef.of(implClass), lambdaParam),
-              lambdaParam
-            )
-          )
-      )
+      return_(deserializeNewtype(context, fm, elementType))
     } else if (
       customDeserializerOptional.isDefined && customDeserializerOptional.get.isFallback
     ) {
@@ -287,6 +264,41 @@ class NonGenericTypeDeserializerGenerator @Inject() (
         return_(context.getMapper.map(fm, Expr.newAnonymous(typeTokenT)))
       }
     }
+
+  def deserializeNewtype(
+      context: StagedExpr[DeserializationContext],
+      data: Expr[?],
+      elementType: TypeMirror
+  ): Expr[?] =
+    val element = elementType
+      .asInstanceOf[DeclaredType]
+      .asElement()
+      .asInstanceOf[TypeElement]
+    val underlying = typesUtil.getNewtypeUnderlyingType(elementType)
+    val boxedUnderlying = typesUtil.getBoxedType(underlying)
+    val typeName = TypeName.get(elementType)
+    val implClassBase = NewtypeUtil.getImplClassName(element)
+    val implClass = typeName match {
+      case p: ParameterizedTypeName =>
+        ParameterizedTypeName.get(
+          implClassBase,
+          p.typeArguments.toArray(new Array[TypeName](0))*
+        )
+      case _ => implClassBase
+    }
+    val typeTokenT = TypeRef.of(classOf[TypeToken[?]])(
+      TypeRef.of(TypeName.get(boxedUnderlying))
+    )
+    val lambdaParam = Var("val", TypeRef.of(TypeName.get(boxedUnderlying)))
+
+    context.getMapper
+      .map(data, Expr.newAnonymous(typeTokenT))
+      .mapResult(
+        Expr.lambdaExpr(
+          Expr.new_(TypeRef.of(implClass), lambdaParam),
+          lambdaParam
+        )
+      )
 
   def generateDeserializeMethod(
       propertyAST: ConfigStructure,

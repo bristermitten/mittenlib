@@ -29,6 +29,8 @@ import java.util.{
 }
 import javax.lang.model.`type`.TypeMirror
 import javax.lang.model.element.Modifier
+import me.bristermitten.mittenlib.config.tree.DataTree
+import me.bristermitten.mittenlib.annotations.compile.deserializer.NonGenericTypeDeserializerGenerator
 import scala.jdk.CollectionConverters.*
 
 class ConfigLoaderGenerator @Inject() (
@@ -37,7 +39,8 @@ class ConfigLoaderGenerator @Inject() (
     private val customDeserializers: CustomDeserializers,
     private val typesUtil: TypesUtil,
     private val configStructureAnalysis: ConfigStructureAnalysis,
-    private val configNameCache: ConfigNameCache
+    private val configNameCache: ConfigNameCache,
+    private val nonGenericDeserializerGenerator: NonGenericTypeDeserializerGenerator
 ):
 
   /** Entry point for generating a [[JavaFile]] for a configuration loader.
@@ -330,33 +333,69 @@ class ConfigLoaderGenerator @Inject() (
       tryCatch(Types.Exception) {
         ast match {
           case union: ConfigStructure.Union =>
-            for ((alternative, idx) <- union.alternatives.zipWithIndex) {
-              val astOpt = configNameCache.lookupDomain(alternative.name)
-              if (astOpt.isDefined) {
-                val loaderFieldName =
-                  Strings.uncapitalize(
-                    classNameGenerator
-                      .getDeserializerClassName(astOpt.get)
-                      .simpleName()
-                  ) + ConfigurationClassNameGenerator.PROVIDER_SUFFIX
-                val varName = s"var$idx"
-                val alternativePublicType =
-                  classNameGenerator.getPublicClassName(alternative)
-                val resultType = Types.Result(
-                  TypeRef.of(WildcardTypeName.subtypeOf(alternativePublicType))
-                )
-                val varRes = declare(
-                  resultType,
-                  s"${varName}Res",
-                  Expr.This
-                    .field(loaderFieldName)
-                    .call("get")
-                    .call("apply", context)
-                )
+            def tryConfigAlternatives()(using BlockBuilder): Unit =
+              for ((alternative, idx) <- union.alternatives.zipWithIndex) {
+                val astOpt = configNameCache.lookupDomain(alternative.name)
+                if (astOpt.isDefined) {
+                  val loaderFieldName =
+                    Strings.uncapitalize(
+                      classNameGenerator
+                        .getDeserializerClassName(astOpt.get)
+                        .simpleName()
+                    ) + ConfigurationClassNameGenerator.PROVIDER_SUFFIX
+                  val varName = s"var$idx"
+                  val alternativePublicType =
+                    classNameGenerator.getPublicClassName(alternative)
+                  val resultType = Types.Result(
+                    TypeRef.of(
+                      WildcardTypeName.subtypeOf(alternativePublicType)
+                    )
+                  )
+                  val varRes = declare(
+                    resultType,
+                    s"${varName}Res",
+                    Expr.This
+                      .field(loaderFieldName)
+                      .call("get")
+                      .call("apply", context)
+                  )
 
-                ifThen(varRes.call("isSuccess")) {
+                  ifThen(varRes.call("isSuccess")) {
+                    return_(
+                      varRes.cast(Types.Result(TypeRef.of(publicClassName)))
+                    )
+                  }
+                }
+              }
+
+            if (union.newtypeAlternatives.isEmpty) {
+              tryConfigAlternatives()
+            } else {
+              // config alternatives can only be loaded from maps
+              ifThen(
+                context.getData.instanceOf(
+                  TypeRef.of(classOf[DataTree.DataTreeMap])
+                )
+              ) {
+                tryConfigAlternatives()
+              }
+              for ((newtype, idx) <- union.newtypeAlternatives.zipWithIndex) {
+                val newtypeRes = declare(
+                  Types.Result(
+                    TypeRef.of(
+                      WildcardTypeName.subtypeOf(ClassName.get(newtype))
+                    )
+                  ),
+                  s"newtype${idx}Res",
+                  nonGenericDeserializerGenerator.deserializeNewtype(
+                    context,
+                    context.getData,
+                    newtype.asType()
+                  )
+                )
+                ifThen(newtypeRes.call("isSuccess")) {
                   return_(
-                    varRes.cast(Types.Result(TypeRef.of(publicClassName)))
+                    newtypeRes.cast(Types.Result(TypeRef.of(publicClassName)))
                   )
                 }
               }

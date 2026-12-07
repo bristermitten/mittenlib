@@ -22,6 +22,7 @@ import io.toolisticon.aptk.tools.TypeMirrorWrapper
 import me.bristermitten.mittenlib.annotations.compile.GeneratedTypeCache
 import me.bristermitten.mittenlib.annotations.exception.DTOReferenceException
 import me.bristermitten.mittenlib.config.Config
+import me.bristermitten.mittenlib.config.ConfigUnion
 import me.bristermitten.mittenlib.config.generate.CascadeToInnerClasses
 import me.bristermitten.mittenlib.config.tree.DataTree
 import org.jspecify.annotations.Nullable
@@ -134,6 +135,16 @@ class TypesUtil @Inject() (
         getAnnotation(declaredType.asElement(), classOf[Config]) != null
       case _ =>
         false
+
+  def isUnionWithNewtypes(mirror: TypeMirror): Boolean =
+    mirror match
+      case declared: DeclaredType =>
+        declared.asElement() match
+          case element: TypeElement =>
+            getAnnotation(element, classOf[ConfigUnion]) != null &&
+            NewtypeUtil.getUnionAlternatives(element).nonEmpty
+          case _ => false
+      case _ => false
 
   def isOptional(mirror: TypeMirror): Boolean =
     TypeMirrorWrapper.wrap(mirror).erasure().getQualifiedName ==
