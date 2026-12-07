@@ -86,11 +86,9 @@ object GeneratorUtil:
       declare(Types.DataTree, fromMapName, data.call("get", Expr.str(key)))
     }
 
-    val isOptional = elementType match {
-      case declared: javax.lang.model.`type`.DeclaredType =>
-        declared.asElement().toString == classOf[java.util.Optional[?]].getName
-      case _ => false
-    }
+    val isOptional = property.propertyType.isInstanceOf[
+      me.bristermitten.mittenlib.annotations.domain.PropertyType.OptionalProperty
+    ]
 
     if (isOptional) {
       // A missing Optional is empty rather than an error
