@@ -296,8 +296,14 @@ public class CollectionsUtils {
         if (rawData == null || rawData instanceof DataTree.DataTreeNull) {
             return Result.ok(Optional.empty());
         }
+        if (rawData instanceof Optional) {
+            // the property's default value, which needs no deserialization
+            @SuppressWarnings("unchecked")
+            Optional<T> defaultValue = (Optional<T>) rawData;
+            return Result.ok(defaultValue);
+        }
         DataTree dataTree = rawData instanceof DataTree ? (DataTree) rawData : DataTreeTransforms.loadFrom(rawData);
-        return deserializationFunction.apply(baseContext.withData(dataTree)).map(Optional::of);
+        return deserializationFunction.apply(baseContext.withData(dataTree)).map(Optional::ofNullable);
     }
 
     /**

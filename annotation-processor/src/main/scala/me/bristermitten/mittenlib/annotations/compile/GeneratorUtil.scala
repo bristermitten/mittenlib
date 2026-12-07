@@ -86,7 +86,25 @@ object GeneratorUtil:
       declare(Types.DataTree, fromMapName, data.call("get", Expr.str(key)))
     }
 
-    if (property.isNullable) {
+    val isOptional = elementType match {
+      case declared: javax.lang.model.`type`.DeclaredType =>
+        declared.asElement().toString == classOf[java.util.Optional[?]].getName
+      case _ => false
+    }
+
+    if (isOptional) {
+      // A missing Optional is empty rather than an error
+      ifThen(fromMap.isNull) {
+        return_(
+          ResultExpr.ok(
+            Expr.staticCall(
+              TypeRef.of(classOf[java.util.Optional[?]]),
+              "empty"
+            )
+          )
+        )
+      }
+    } else if (property.isNullable) {
       ifThen(fromMap.isNull || fromMap.instanceOf(Types.DataTreeNull)) {
         return_(ResultExpr.ok(Expr.Null))
       }
