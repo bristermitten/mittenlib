@@ -233,7 +233,6 @@ class ConfigImplGenerator @Inject() (
   ): Unit =
     val propertiesJavaList =
       ast.properties.asJava // For toString/equals/hashCode generators
-    // toString, equals, hashCode are always generated now
     val toString = toStringGenerator.generateToString(
       propertiesJavaList,
       configImplClassName

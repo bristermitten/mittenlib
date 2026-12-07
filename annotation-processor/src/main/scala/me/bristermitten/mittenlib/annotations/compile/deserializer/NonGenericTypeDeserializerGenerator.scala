@@ -118,7 +118,6 @@ class NonGenericTypeDeserializerGenerator @Inject() (
       case _                        => safeTypeRef
     }
 
-    // 3.1 Direct Type Match
     if (!fromMap.isInstanceOf[Expr.MethodCall]) {
       if (
         property.hasDefault || configStructureAnalysis
@@ -130,7 +129,6 @@ class NonGenericTypeDeserializerGenerator @Inject() (
       }
     }
 
-    // 3.2 DataTree Type Match
     val treeTypeOpt = typesUtil.getDataTreeType(safeType)
     if (treeTypeOpt.isDefined) {
       val treeType = TypeRef.of(treeTypeOpt.get)
@@ -147,7 +145,6 @@ class NonGenericTypeDeserializerGenerator @Inject() (
       }
     }
 
-    // 3.3 Custom Deserializers (no fallback)
     val customDeserializerOptional =
       customDeserializers.getCustomInfo(property.typeMirror)
 
@@ -331,7 +328,6 @@ class NonGenericTypeDeserializerGenerator @Inject() (
       parameters = params,
       modifiers = List(Modifier.PRIVATE)
     ) {
-      // 1. Initial statements and Null checks
       val fromMap =
         _root_.me.bristermitten.mittenlib.annotations.compile.GeneratorUtil
           .declareAndCheckFromMap(
@@ -345,7 +341,6 @@ class NonGenericTypeDeserializerGenerator @Inject() (
             fieldNameGenerator
           )
 
-      // 3. Handlers
       handleNonGenericType(
         property,
         dtoType,

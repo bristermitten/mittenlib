@@ -48,14 +48,12 @@ class NewtypeImplGenerator:
     val fieldName = method.getSimpleName.toString
     val typeName = TypeName.get(method.getReturnType)
 
-    // Field
     builder.addField(
       FieldSpec
         .builder(typeName, fieldName, Modifier.PRIVATE, Modifier.FINAL)
         .build()
     )
 
-    // Constructor
     builder.addMethod(
       MethodSpec
         .constructorBuilder()
@@ -65,7 +63,6 @@ class NewtypeImplGenerator:
         .build()
     )
 
-    // Getter
     builder.addMethod(
       MethodSpec
         .methodBuilder(fieldName)
@@ -76,7 +73,6 @@ class NewtypeImplGenerator:
         .build()
     )
 
-    // equals
     builder.addMethod(
       MethodSpec
         .methodBuilder("equals")
@@ -96,7 +92,6 @@ class NewtypeImplGenerator:
         .build()
     )
 
-    // hashCode
     builder.addMethod(
       MethodSpec
         .methodBuilder("hashCode")
@@ -107,7 +102,6 @@ class NewtypeImplGenerator:
         .build()
     )
 
-    // toString
     builder.addMethod(
       MethodSpec
         .methodBuilder("toString")

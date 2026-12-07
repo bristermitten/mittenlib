@@ -17,8 +17,6 @@ object CodeBlockRenderer:
     block.terminator.foreach(renderTerminator(_, builder))
     builder.build()
 
-  // ─── Statements ─────────────────────────────────────────────────────────────
-
   private def renderStatement(stmt: Statement, b: CodeBlock.Builder): Unit =
     stmt match
       case Statement.DeclareAssign(v, value) =>
@@ -97,15 +95,11 @@ object CodeBlockRenderer:
         s"Unsupported for-loop init: ${stmt.getClass.getSimpleName}"
       )
 
-  // ─── Terminators ────────────────────────────────────────────────────────────
-
   private def renderTerminator(term: Terminator, b: CodeBlock.Builder): Unit =
     term match
       case Terminator.Return(v)  => b.addStatement("return $L", renderExpr(v))
       case Terminator.ReturnVoid => b.addStatement("return")
       case Terminator.Throw(e)   => b.addStatement("throw $L", renderExpr(e))
-
-  // ─── Expressions ────────────────────────────────────────────────────────────
 
   def renderExpr(expr: Expr[?]): CodeBlock = expr match
     case Expr.Literal(r) => CodeBlock.of("$L", r)
@@ -179,8 +173,6 @@ object CodeBlockRenderer:
     case Expr.LambdaExpr(params, body) =>
       val ps = params.map(_.generatedName).mkString(", ")
       CodeBlock.of("($L) -> $L", ps, renderExpr(body))
-
-  // ─── Helpers ────────────────────────────────────────────────────────────────
 
   def renderNested(block: Block[?]): CodeBlock =
     val builder = CodeBlock.builder()
@@ -285,8 +277,6 @@ object CodeBlockRenderer:
       .asJava
       .stream()
       .collect(CodeBlock.joining(", "))
-
-  // ─── Declaration rendering ──────────────────────────────────────────────────
 
   import com.palantir.javapoet.{FieldSpec, MethodSpec, TypeSpec, JavaFile}
 

@@ -207,7 +207,6 @@ class GenericTypeDeserializerGenerator @Inject() (
       parameters = params,
       modifiers = List(Modifier.PRIVATE)
     ) {
-      // 1. Initial statements and Null checks
       val fromMap =
         _root_.me.bristermitten.mittenlib.annotations.compile.GeneratorUtil
           .declareAndCheckFromMap(
@@ -221,7 +220,6 @@ class GenericTypeDeserializerGenerator @Inject() (
             fieldNameGenerator
           )
 
-      // 3. Generic handling
       val canonicalName = wrappedElementType.erasure().getQualifiedName()
 
       if (canonicalName == classOf[java.util.List[?]].getName) {

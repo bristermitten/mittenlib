@@ -5,8 +5,6 @@ import com.palantir.javapoet.*
 import javax.lang.model.element.{Modifier, TypeElement}
 import scala.jdk.CollectionConverters.*
 
-// ─── TypeRef ──────────────────────────────────────────────────────────────────
-
 /** Reference to a Java type. Wraps JavaPoet's TypeName with a richer factory
   * API.
   */
@@ -43,16 +41,12 @@ object TypeRef:
     ClassName.get(pkg, n, m)
   )
 
-// ─── Var ──────────────────────────────────────────────────────────────────────
-
 /** A handle to a declared variable. Implements Expr so it's usable directly in
   * expression contexts: `myVar.call("toString")`, `ResultExpr.ok(myVar)`, etc.
   */
 case class Var[+T](generatedName: String, tpe: TypeRef[T]) extends Expr[T]:
   /** Use this Var as an expression — identity, but reads clearly in chains. */
   def ref: Expr[T] = this
-
-// ─── Expr ─────────────────────────────────────────────────────────────────────
 
 /** Pure data representing a Java expression. All variants are case classes —
   * immutable, no side effects. Fluent composition methods are available on all
@@ -172,8 +166,6 @@ object Expr:
   def lambdaExpr(body: Expr[?], params: Var[?]*): Expr[Any] =
     LambdaExpr(params.toList, body)
 
-// ─── Block & Terminator ───────────────────────────────────────────────────────
-
 /** Evidence of how a block ends, carried as a phantom type parameter.
   *
   *   - [[Block[Terminated]]] — has an explicit return/throw. Method bodies
@@ -206,8 +198,6 @@ object Terminator:
   case object ReturnVoid extends Terminator
 
   case class Throw(expr: Expr[?]) extends Terminator
-
-// ─── Statement ────────────────────────────────────────────────────────────────
 
 sealed trait Statement
 
@@ -243,8 +233,6 @@ object Statement:
   case object BlankLine extends Statement
 
   case class Comment(text: String) extends Statement
-
-// ─── Declarations ────────────────────────────────────────────────────────────
 
 case class FieldDecl(
     name: String,

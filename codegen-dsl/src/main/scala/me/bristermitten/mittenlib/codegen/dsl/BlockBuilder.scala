@@ -2,8 +2,6 @@ package me.bristermitten.mittenlib.codegen.dsl
 
 import scala.collection.mutable
 
-// ─── Match type: what block type do two branches merge into? ──────────────────
-
 /** Type-level computation: merging two branch types.
   *
   * If both branches are [[Terminated]], the result is [[Terminated]]. Otherwise
@@ -50,8 +48,6 @@ class BlockBuilder(private val names: NameGenerator):
   private val stmts = mutable.ListBuffer.empty[Statement]
   private var done = false
   private var terminator: Option[Terminator] = None
-
-  // ─── Variable binding ───────────────────────────────────────────────────────
 
   /** Declare a variable and pass it to the body.
     *
@@ -103,8 +99,6 @@ class BlockBuilder(private val names: NameGenerator):
     stmts += Statement.DeclareAssign(v, value)
     v
 
-  // ─── Assignment ─────────────────────────────────────────────────────────────
-
   def assign(target: Var[?], value: Expr[?]): Unit =
     checkOpen()
     stmts += Statement.Assign(target, value)
@@ -113,8 +107,6 @@ class BlockBuilder(private val names: NameGenerator):
     checkOpen()
     stmts += Statement.Assign(target, value)
 
-  // ─── Plain statements ────────────────────────────────────────────────────────
-
   def statement(expr: Expr[?]): Unit =
     checkOpen()
     stmts += Statement.ExprStatement(expr)
@@ -122,8 +114,6 @@ class BlockBuilder(private val names: NameGenerator):
   def blankLine(): Unit = stmts += Statement.BlankLine
 
   def comment(text: String): Unit = stmts += Statement.Comment(text)
-
-  // ─── Control flow ───────────────────────────────────────────────────────────
 
   /** `if (cond) { body }` — body is an Open sub-block */
   def ifThen(cond: Expr[?])(body: BlockBuilder ?=> Unit): Unit =
@@ -187,8 +177,6 @@ class BlockBuilder(private val names: NameGenerator):
       catchBuilder.buildOpen()
     )
 
-  // ─── Terminators ────────────────────────────────────────────────────────────
-
   def return_(value: Expr[?]): Block[Terminated] =
     checkOpen()
     done = true
@@ -210,11 +198,7 @@ class BlockBuilder(private val names: NameGenerator):
     this.terminator = term
     Block(stmts.toList, term)
 
-  // ─── Build ──────────────────────────────────────────────────────────────────
-
   def buildOpen(): Block[Open] = Block(stmts.toList, terminator)
-
-  // ─── Internal ───────────────────────────────────────────────────────────────
 
   private def child(): BlockBuilder = BlockBuilder(names)
 

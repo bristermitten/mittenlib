@@ -166,7 +166,6 @@ public class MittenLib<T extends Plugin> {
     public @NotNull Injector setup() {
         List<Module> allModules = new ArrayList<>(modules.values());
 
-        // Always add config infrastructure module if not already present
         boolean hasConfigInfra =
                 allModules.stream().anyMatch(m -> m.getClass().equals(ConfigInfrastructureModule.class));
         if (!hasConfigInfra) {

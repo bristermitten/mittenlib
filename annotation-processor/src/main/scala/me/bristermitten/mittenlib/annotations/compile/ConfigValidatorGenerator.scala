@@ -137,7 +137,6 @@ class ConfigValidatorGenerator @Inject (
     // Fields
     addValidatorFields(ast, builder)
 
-    // Constructor 1: Guice @Inject constructor
     addGuiceConstructor(ast, builder)
 
     // validate() method

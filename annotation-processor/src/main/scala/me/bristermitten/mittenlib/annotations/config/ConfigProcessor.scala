@@ -58,7 +58,6 @@ class ConfigProcessor extends AbstractAnnotationProcessor:
     ToolingProvider.setTooling(processingEnv)
     val injector = Guice.createInjector(ConfigProcessorModule(processingEnv))
 
-    // 1. Setup side-effecting registrations
     val customDeserializers = injector.getInstance(classOf[CustomDeserializers])
     roundEnv
       .getElementsAnnotatedWith(classOf[CustomDeserializerFor])
@@ -88,7 +87,6 @@ class ConfigProcessor extends AbstractAnnotationProcessor:
 
     val configParser = injector.getInstance(classOf[ConfigParser])
 
-    // 2. Functional compilation/parsing pipeline using Cats ValidatedNel
     val newtypeResults: ValidatedNel[ParserError, List[TypeElement]] =
       newtypes.traverse(validateNewtype)
 
@@ -103,7 +101,6 @@ class ConfigProcessor extends AbstractAnnotationProcessor:
         true
 
       case cats.data.Validated.Valid((validNewtypes, validConfigs)) =>
-        // 3. Code generation
         val newtypeGenerator = NewtypeImplGenerator()
         val generator = injector.getInstance(classOf[ConfigImplGenerator])
         val loaderGenerator =
@@ -150,7 +147,6 @@ class ConfigProcessor extends AbstractAnnotationProcessor:
           )
         }
 
-        // 4. Write files to Filer
         try filesToWrite.result().foreach(_.writeTo(processingEnv.getFiler))
         catch
           case e: Exception =>

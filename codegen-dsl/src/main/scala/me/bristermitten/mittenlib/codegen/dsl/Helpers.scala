@@ -65,8 +65,6 @@ object Types:
 
   def resultOf(v: TypeRef[?]): TypeRef[?] = Result(v)
 
-// ─── Typed expression helpers ─────────────────────────────────────────────────
-
 /** Typed helpers for `Result<T>` expressions. */
 object ResultExpr:
   def ok(value: Expr[?]): Expr[?] = Expr.staticCall(Types.Result, "ok", value)
@@ -95,8 +93,6 @@ object DataTreeExpr:
   def isMap(dt: Expr[?]): Expr[?] = dt.call("isMap")
   def asList(dt: Expr[?]): Expr[?] = dt.call("asList")
   def asMap(dt: Expr[?]): Expr[?] = dt.call("asMap")
-
-// ─── Staged Expression Wrapper ──────────────────────────────────────────────
 
 import scala.language.implicitConversions
 import scala.reflect.ClassTag
@@ -156,8 +152,6 @@ extension (e: Expr[?])
   def unary_~ : StagedExpr[Any] = StagedExpr(e)
   def ~ : StagedExpr[Any] = StagedExpr(e)
 
-// ─── Staged Type-Safe Extension Methods ──────────────────────────────────────
-
 import scala.annotation.targetName
 
 extension (e: StagedExpr[DeserializationContext])
@@ -203,8 +197,6 @@ extension [T](e: StagedExpr[Result[T]])
   def flatMapResult[U](f: Expr[?]): StagedExpr[Result[U]] = StagedExpr(
     e.expr.call("flatMap", f)
   )
-
-// ─── Shared Boilerplate Generation ───────────────────────────────────────────
 
 case class SharedField(
     name: String,
