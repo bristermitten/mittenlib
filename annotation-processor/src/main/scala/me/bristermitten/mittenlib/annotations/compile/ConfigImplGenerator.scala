@@ -91,7 +91,11 @@ class ConfigImplGenerator @Inject() (
       configStructureAnalysis.isDynamicallyInitializable(ast) && !ast
         .isInstanceOf[ConfigStructure.Union]
     ) {
-      if (ast.properties.nonEmpty || getParentConfig(ast).isDefined) {
+      // with only constants, the all-args constructor already takes no arguments
+      if (
+        ast.properties.exists(_.constValue.isEmpty) ||
+        getParentConfig(ast).isDefined
+      ) {
         addNoArgsConstructor(source, ast)
       }
     }
@@ -166,7 +170,7 @@ class ConfigImplGenerator @Inject() (
         }
       case ConfigStructure.Intersection(name, _, _, _, _) =>
         source.addSuperinterface(name)
-      case ConfigStructure.Union(name, _, _, _, _, _) =>
+      case ConfigStructure.Union(name, _, _, _, _, _, _) =>
         source.addSuperinterface(name)
     }
 
@@ -179,7 +183,8 @@ class ConfigImplGenerator @Inject() (
   ): Unit =
     val uninitializableProperties = ast.properties
       .filter(p =>
-        !p.hasDefault
+        p.constValue.isEmpty
+          && !p.hasDefault
           && !p.isNullable
           && !configStructureAnalysis.isTypeInitializable(p.propertyType)
       )
@@ -425,9 +430,13 @@ class ConfigImplGenerator @Inject() (
       constructor: MethodSpec.Builder
   ): Unit =
     for (property <- ast.properties) {
-      val parameter = createPropertyParameter(property)
-      constructor.addParameter(parameter)
-      constructor.addStatement("this.$N = $N", property.name, property.name)
+      property.constValue match {
+        case Some(value) =>
+          constructor.addStatement("this.$N = $S", property.name, value)
+        case None =>
+          constructor.addParameter(createPropertyParameter(property))
+          constructor.addStatement("this.$N = $N", property.name, property.name)
+      }
     }
 
   private def createPropertyParameter(property: Property): ParameterSpec =
@@ -457,6 +466,10 @@ class ConfigImplGenerator @Inject() (
       constructor.addStatement("this.parent = null")
     }
 
+    for (property <- ast.properties; value <- property.constValue) {
+      constructor.addStatement("this.$N = $S", property.name, value)
+    }
+
     val hasAnyDefaultValue =
       ast.properties.exists(configStructureAnalysis.hasDefaultOrIsInitializable)
     if (
@@ -473,7 +486,7 @@ class ConfigImplGenerator @Inject() (
         innerName,
         innerName
       )
-      for (property <- ast.properties) {
+      for (property <- ast.properties if property.constValue.isEmpty) {
         constructor.addStatement(
           "this.$N = defaultAccess.$N()",
           property.name,
@@ -481,7 +494,7 @@ class ConfigImplGenerator @Inject() (
         )
       }
     } else {
-      for (property <- ast.properties) {
+      for (property <- ast.properties if property.constValue.isEmpty) {
         val typeName = configurationClassNameGenerator.publicPropertyClassName(
           property.typeMirror
         )

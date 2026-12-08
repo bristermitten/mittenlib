@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable
 import java.util.{ArrayList as JArrayList}
 import javax.lang.model.`type`.TypeMirror
 import javax.lang.model.element.Modifier
+import javax.lang.model.element.TypeElement
 import me.bristermitten.mittenlib.config.tree.DataTree
 import me.bristermitten.mittenlib.annotations.compile.deserializer.NonGenericTypeDeserializerGenerator
 import scala.jdk.CollectionConverters.*
@@ -35,7 +36,8 @@ class ConfigLoaderGenerator @Inject() (
     private val typesUtil: TypesUtil,
     private val configStructureAnalysis: ConfigStructureAnalysis,
     private val configNameCache: ConfigNameCache,
-    private val nonGenericDeserializerGenerator: NonGenericTypeDeserializerGenerator
+    private val nonGenericDeserializerGenerator: NonGenericTypeDeserializerGenerator,
+    private val fieldNameGenerator: FieldNameGenerator
 ):
 
   /** Entry point for generating a [[JavaFile]] for a configuration loader.
@@ -97,6 +99,7 @@ class ConfigLoaderGenerator @Inject() (
     val daoName = GeneratorUtil.getDaoName(ast, classNameGenerator)
 
     val deserializeMethods = ast.properties
+      .filter(_.constValue.isEmpty)
       .map(property =>
         deserializationCodeGenerator
           .createDeserializeMethodFor(ast.name, ast, property, daoName)
@@ -266,6 +269,153 @@ class ConfigLoaderGenerator @Inject() (
       }
     }
 
+  /** Declares the result of loading one config alternative of a union */
+  private def loadAlternative(
+      context: StagedExpr[DeserializationContext],
+      alternative: ConfigStructure,
+      idx: Int
+  )(using BlockBuilder): Option[Var[?]] =
+    configNameCache.lookupDomain(alternative.name).map { found =>
+      val loaderFieldName =
+        Strings.uncapitalize(
+          classNameGenerator.getDeserializerClassName(found).simpleName()
+        ) + ConfigurationClassNameGenerator.PROVIDER_SUFFIX
+      declare(
+        Types.Result(
+          TypeRef.of(
+            WildcardTypeName.subtypeOf(
+              classNameGenerator.getPublicClassName(alternative)
+            )
+          )
+        ),
+        s"var${idx}Res",
+        Expr.This.field(loaderFieldName).call("get").call("apply", context)
+      )
+    }
+
+  private def nestedNewtypes(union: ConfigStructure.Union): SList[TypeElement] =
+    union.variants.flatMap {
+      case UnionVariant.Newtype(element)                 => SList(element)
+      case UnionVariant.Config(c: ConfigStructure.Union) => nestedNewtypes(c)
+      case UnionVariant.Config(_)                        => Nil
+    }
+
+  /** Before any conversion, offers a scalar to the newtypes of its own type, so
+    * that saved text is not reloaded as a number, or the reverse
+    */
+  private def tryExactScalars(
+      context: StagedExpr[DeserializationContext],
+      union: ConfigStructure.Union,
+      publicClassName: TypeName
+  )(using BlockBuilder): Unit =
+    for ((newtype, idx) <- nestedNewtypes(union).zipWithIndex) {
+      val dataClass = typesUtil.dataKind(newtype.asType()).collect {
+        case DataKind.Text =>
+          classOf[DataTree.DataTreeLiteral.DataTreeLiteralString]
+        case DataKind.Whole =>
+          classOf[DataTree.DataTreeLiteral.DataTreeLiteralInt]
+        case DataKind.Decimal =>
+          classOf[DataTree.DataTreeLiteral.DataTreeLiteralFloat]
+        case DataKind.Flag =>
+          classOf[DataTree.DataTreeLiteral.DataTreeLiteralBoolean]
+      }
+      dataClass.foreach { cls =>
+        ifThen(context.getData.instanceOf(TypeRef.of(cls))) {
+          val result = declare(
+            Types.Result(
+              TypeRef.of(WildcardTypeName.subtypeOf(ClassName.get(newtype)))
+            ),
+            s"exact${idx}Res",
+            nonGenericDeserializerGenerator.deserializeNewtype(
+              context,
+              context.getData,
+              newtype.asType()
+            )
+          )
+          ifThen(result.call("isSuccess")) {
+            return_(result.cast(Types.Result(TypeRef.of(publicClassName))))
+          }
+        }
+      }
+    }
+
+  private def lookupTag(
+      context: StagedExpr[DeserializationContext],
+      key: String
+  )(using BlockBuilder): Var[?] =
+    declare(
+      Types.DataTree,
+      "tag",
+      context.getData
+        .cast(TypeRef.of(classOf[DataTree.DataTreeMap]))
+        .call("get", Expr.str(key))
+    )
+
+  private def tagString(value: String): Expr[?] =
+    Expr.staticCall(Types.DataTree, "string", Expr.str(value))
+
+  private def failWith(error: String, args: Expr[?]*): Expr[?] =
+    Expr.staticCall(
+      Types.Result,
+      "fail",
+      Expr.staticCall(TypeRef.of(classOf[ConfigLoadingErrors]), error, args*)
+    )
+
+  /** Loads exactly the alternative named by the tag */
+  private def dispatchOnTag(
+      context: StagedExpr[DeserializationContext],
+      tag: UnionTag,
+      publicClassName: TypeName
+  )(using BlockBuilder): Block[Terminated] =
+    val key = fieldNameGenerator.getConfigFieldName(tag.property)
+    val expected =
+      Expr.staticCall(
+        Types.List,
+        "of",
+        tag.values.map((_, value) => Expr.str(value))*
+      )
+    ifThen(
+      !context.getData.instanceOf(TypeRef.of(classOf[DataTree.DataTreeMap]))
+    ) {
+      return_(failWith("missingUnionTag", Expr.str(key), expected))
+    }
+    val actual = lookupTag(context, key)
+    ifThen(actual.isNull) {
+      return_(failWith("missingUnionTag", Expr.str(key), expected))
+    }
+    for (((alternative, value), idx) <- tag.values.zipWithIndex) {
+      ifThen(tagString(value).call("equals", actual)) {
+        loadAlternative(context, alternative, idx).foreach { result =>
+          return_(result.cast(Types.Result(TypeRef.of(publicClassName))))
+        }
+      }
+    }
+    return_(failWith("unknownUnionTag", Expr.str(key), actual, expected))
+
+  /** A variant loaded on its own may omit its tag, but not contradict it */
+  private def checkTag(
+      context: StagedExpr[DeserializationContext],
+      property: Property,
+      value: String,
+      publicClassName: TypeName
+  )(using BlockBuilder): Unit =
+    val key = fieldNameGenerator.getConfigFieldName(property)
+    ifThen(
+      context.getData.instanceOf(TypeRef.of(classOf[DataTree.DataTreeMap]))
+    ) {
+      val actual = lookupTag(context, key)
+      ifThen(actual.isNotNull && !tagString(value).call("equals", actual)) {
+        return_(
+          failWith(
+            "mismatchedUnionTag",
+            Expr.str(key),
+            actual,
+            Expr.str(value)
+          )
+        )
+      }
+    }
+
   /** Adds the {@@@@@codeapply} method to the loader, which orchestrates the
     * deserialization of all properties.
     */
@@ -309,72 +459,78 @@ class ConfigLoaderGenerator @Inject() (
 
       tryCatch(Types.Exception) {
         ast match {
-          case union: ConfigStructure.Union =>
-            def tryConfigAlternatives()(using BlockBuilder): Unit =
-              for ((alternative, idx) <- union.alternatives.zipWithIndex) {
-                val astOpt = configNameCache.lookupDomain(alternative.name)
-                if (astOpt.isDefined) {
-                  val loaderFieldName =
-                    Strings.uncapitalize(
-                      classNameGenerator
-                        .getDeserializerClassName(astOpt.get)
-                        .simpleName()
-                    ) + ConfigurationClassNameGenerator.PROVIDER_SUFFIX
-                  val varName = s"var$idx"
-                  val alternativePublicType =
-                    classNameGenerator.getPublicClassName(alternative)
-                  val resultType = Types.Result(
-                    TypeRef.of(
-                      WildcardTypeName.subtypeOf(alternativePublicType)
-                    )
-                  )
-                  val varRes = declare(
-                    resultType,
-                    s"${varName}Res",
-                    Expr.This
-                      .field(loaderFieldName)
-                      .call("get")
-                      .call("apply", context)
-                  )
+          case union: ConfigStructure.Union if union.tag.isDefined =>
+            dispatchOnTag(context, union.tag.get, publicClassName)
 
-                  ifThen(varRes.call("isSuccess")) {
-                    return_(
-                      varRes.cast(Types.Result(TypeRef.of(publicClassName)))
+          case union: ConfigStructure.Union =>
+            val failures = declare(
+              Types.List(Types.Exception),
+              "failures",
+              Expr.new_(TypeRef.of(classOf[JArrayList[?]]))
+            )
+
+            def tryVariant(result: Var[?])(using BlockBuilder): Unit = {
+              ifThen(result.call("isSuccess")) {
+                return_(result.cast(Types.Result(TypeRef.of(publicClassName))))
+              }
+              statement(
+                failures.call("add", result.call("error").call("get"))
+              )
+            }
+
+            def tryConfig(alternative: ConfigStructure, idx: Int)(using
+                BlockBuilder
+            ): Unit =
+              loadAlternative(context, alternative, idx).foreach(tryVariant)
+
+            tryExactScalars(context, union, publicClassName)
+
+            for ((variant, idx) <- union.variants.zipWithIndex) {
+              variant match {
+                // a nested union may accept scalars, and guards itself
+                case UnionVariant.Config(nested: ConfigStructure.Union) =>
+                  tryConfig(nested, idx)
+                case UnionVariant.Config(alternative) =>
+                  ifThen(
+                    context.getData.instanceOf(
+                      TypeRef.of(classOf[DataTree.DataTreeMap])
+                    )
+                  ) {
+                    tryConfig(alternative, idx)
+                  }
+                  ifThen(
+                    !context.getData.instanceOf(
+                      TypeRef.of(classOf[DataTree.DataTreeMap])
+                    )
+                  ) {
+                    statement(
+                      failures.call(
+                        "add",
+                        Expr.staticCall(
+                          TypeRef.of(classOf[ConfigLoadingErrors]),
+                          "unionAlternativeNeedsMap",
+                          Expr.str(alternative.name.simpleName()),
+                          context.getData
+                        )
+                      )
                     )
                   }
-                }
-              }
-
-            if (union.newtypeAlternatives.isEmpty) {
-              tryConfigAlternatives()
-            } else {
-              // config alternatives can only be loaded from maps
-              ifThen(
-                context.getData.instanceOf(
-                  TypeRef.of(classOf[DataTree.DataTreeMap])
-                )
-              ) {
-                tryConfigAlternatives()
-              }
-              for ((newtype, idx) <- union.newtypeAlternatives.zipWithIndex) {
-                val newtypeRes = declare(
-                  Types.Result(
-                    TypeRef.of(
-                      WildcardTypeName.subtypeOf(ClassName.get(newtype))
+                case UnionVariant.Newtype(newtype) =>
+                  tryVariant(
+                    declare(
+                      Types.Result(
+                        TypeRef.of(
+                          WildcardTypeName.subtypeOf(ClassName.get(newtype))
+                        )
+                      ),
+                      s"newtype${idx}Res",
+                      nonGenericDeserializerGenerator.deserializeNewtype(
+                        context,
+                        context.getData,
+                        newtype.asType()
+                      )
                     )
-                  ),
-                  s"newtype${idx}Res",
-                  nonGenericDeserializerGenerator.deserializeNewtype(
-                    context,
-                    context.getData,
-                    newtype.asType()
                   )
-                )
-                ifThen(newtypeRes.call("isSuccess")) {
-                  return_(
-                    newtypeRes.cast(Types.Result(TypeRef.of(publicClassName)))
-                  )
-                }
               }
             }
             return_(
@@ -383,7 +539,8 @@ class ConfigLoaderGenerator @Inject() (
                 "fail",
                 Expr.staticCall(
                   TypeRef.of(classOf[ConfigLoadingErrors]),
-                  "noUnionMatch"
+                  "noUnionMatch",
+                  failures
                 )
               )
             )
@@ -451,7 +608,15 @@ class ConfigLoaderGenerator @Inject() (
               }
             }
 
-            for ((property, idx) <- ast.properties.zipWithIndex) {
+            for (property <- ast.properties; value <- property.constValue) {
+              checkTag(context, property, value, publicClassName)
+            }
+
+            for (
+              (property, idx) <- ast.properties
+                .filter(_.constValue.isEmpty)
+                .zipWithIndex
+            ) {
               val varName = s"var$i"
               i += 1
 

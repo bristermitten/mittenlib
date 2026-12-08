@@ -10,6 +10,24 @@ object ConfigVerificationErrors:
       "Alternative in union ${0} MUST extend the union type when the union type has properties defined!"
     )
 
+  val UNION_ALTERNATIVE_SHADOWED: ValidationMessage =
+    PlainValidationMessage.create(
+      "UNION_ALTERNATIVE_SHADOWED",
+      "Alternative ${0} can never match: ${1} is tried first and requires no other keys."
+    )
+
+  val UNION_ALTERNATIVE_INDISTINGUISHABLE: ValidationMessage =
+    PlainValidationMessage.create(
+      "UNION_ALTERNATIVE_INDISTINGUISHABLE",
+      "Alternative ${0} may load as ${1} after saving: both are written the same way. Use a tagged union if they must stay distinct."
+    )
+
+  val UNION_ALTERNATIVE_IGNORED: ValidationMessage =
+    PlainValidationMessage.create(
+      "UNION_ALTERNATIVE_IGNORED",
+      "${0} is not a union alternative, so it will never be loaded. Annotate it with @Config or @Newtype."
+    )
+
   val ENUM_PARSING_SCHEME_NOT_ENUM: ValidationMessage =
     PlainValidationMessage.create(
       "ENUM_PARSING_SCHEME_NOT_ENUM",

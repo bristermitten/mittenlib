@@ -127,7 +127,8 @@ class AccessorGenerator @Inject() (
       typeSpecBuilder: TypeSpec.Builder,
       ast: ConfigStructure
   ): Unit =
-    for (field <- ast.properties) {
+    val settable = ast.properties.filter(_.constValue.isEmpty)
+    for (field <- settable) {
       val configImplClassName =
         configurationClassNameGenerator.translateConfigClassName(ast)
       val withMethodBuilder = MethodSpec
@@ -160,7 +161,7 @@ class AccessorGenerator @Inject() (
           typeSpecBuilder.addMethod(withMethodBuilder.build())
         case _ =>
           // Create a string representing the constructor parameters
-          val params = ast.properties.map { f2 =>
+          val params = settable.map { f2 =>
             if (f2.name == field.name) f2.name else "this." + f2.name
           }
           val constructorParams = (ast match {

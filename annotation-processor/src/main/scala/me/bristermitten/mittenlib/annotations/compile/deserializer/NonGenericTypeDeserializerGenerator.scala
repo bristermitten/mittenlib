@@ -195,8 +195,8 @@ class NonGenericTypeDeserializerGenerator @Inject() (
         ),
         loaderFieldName
       )
-      if (typesUtil.isUnionWithNewtypes(elementType)) {
-        // newtype alternatives may be scalars, so the data needn't be a map
+      if (typesUtil.isUnion(elementType)) {
+        // unions may accept scalars, and check the shape themselves
         return_(
           provider.get.apply(context.withData(DataTreeExpr.loadFrom(fm)))
         )

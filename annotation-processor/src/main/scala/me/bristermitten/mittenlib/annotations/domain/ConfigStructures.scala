@@ -51,7 +51,8 @@ case class Property(
     namingPattern: Option[NamingPattern],
     configName: Option[String],
     dtoType: ClassName,
-    element: Element
+    element: Element,
+    constValue: Option[String] = None
 ) {
   def typeMirror: TypeMirror = element match {
     case e: ExecutableElement => e.getReturnType
@@ -65,6 +66,21 @@ case class ConfigSettings(
     requireSerialization: Boolean,
     requireDynamicInitialization: Boolean,
     className: Option[String] = None
+)
+
+/** One shape a union can take, in the order it was declared */
+enum UnionVariant:
+  case Config(structure: ConfigStructure)
+  case Newtype(element: TypeElement)
+
+/** @param property
+  *   the root union's declaration of the tag
+  * @param values
+  *   each alternative with the value that selects it
+  */
+case class UnionTag(
+    property: Property,
+    values: List[(ConfigStructure, String)]
 )
 
 sealed trait ConfigStructure {
@@ -97,7 +113,10 @@ object ConfigStructure {
       settings: ConfigSettings,
       enclosed: List[ConfigStructure],
       properties: List[Property],
-      newtypeAlternatives: List[TypeElement]
+      variants: List[UnionVariant],
+      tag: Option[UnionTag]
   ) extends ConfigStructure:
     def alternatives: List[ConfigStructure] = enclosed
+    def newtypeAlternatives: List[TypeElement] =
+      variants.collect { case UnionVariant.Newtype(element) => element }
 }

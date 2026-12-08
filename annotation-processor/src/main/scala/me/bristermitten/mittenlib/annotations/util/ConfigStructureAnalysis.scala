@@ -29,7 +29,7 @@ class ConfigStructureAnalysis @Inject() (
     else
       val nextVisited = visited + name
       structure.properties.forall { p =>
-        p.hasDefault || p.isNullable || isTypeInitializable(
+        p.constValue.isDefined || p.hasDefault || p.isNullable || isTypeInitializable(
           p.propertyType,
           nextVisited
         )
@@ -80,6 +80,10 @@ class ConfigStructureAnalysis @Inject() (
         p.propertyType
       ) && !p.isNullable)
     }
+
+  /** Whether any property carries a constraint annotation */
+  def hasConstraints(structure: ConfigStructure): Boolean =
+    structure.properties.exists(p => hasConstraints(p.propertyType))
 
   private def hasConstraints(pt: PropertyType): Boolean = pt match {
     case PropertyType.Primitive(_, cs)       => cs.nonEmpty

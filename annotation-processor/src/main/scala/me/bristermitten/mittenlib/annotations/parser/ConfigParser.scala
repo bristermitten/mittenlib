@@ -14,10 +14,14 @@ import me.bristermitten.mittenlib.annotations.domain.{
   ConfigStructure,
   Constraint,
   Property,
-  PropertyType
+  PropertyType,
+  UnionTag,
+  UnionVariant,
+  DataKind
 }
 import me.bristermitten.mittenlib.annotations.compile.ConfigNameCache
 import me.bristermitten.mittenlib.annotations.compile.ConfigurationClassNameGenerator
+import me.bristermitten.mittenlib.annotations.compile.FieldNameGenerator
 import me.bristermitten.mittenlib.annotations.compile.GeneratedTypeCache
 import me.bristermitten.mittenlib.annotations.util.ElementsFinder
 import me.bristermitten.mittenlib.annotations.util.TypesUtil
@@ -48,6 +52,7 @@ import me.bristermitten.mittenlib.annotations.compile.SerializationCodeGenerator
 import me.bristermitten.mittenlib.annotations.util.ConfigStructureAnalysis
 import cats.data.NonEmptyList
 import cats.data.Validated
+import javax.lang.model.util.ElementFilter
 import io.toolisticon.aptk.common.ToolingProvider
 import java.lang.{Byte => JByte}
 import java.lang.{Double => JDouble}
@@ -68,7 +73,8 @@ class ConfigParser @Inject() (
     private val serializationCodeGenerator: SerializationCodeGenerator,
     private val configStructureAnalysis: ConfigStructureAnalysis,
     private val constraintChecker: ConstraintChecker,
-    processingEnv: ProcessingEnvironment
+    processingEnv: ProcessingEnvironment,
+    private val fieldNameGenerator: FieldNameGenerator
 ):
   ToolingProvider.setTooling(processingEnv)
 
@@ -159,45 +165,40 @@ class ConfigParser @Inject() (
     val structureV = if (wrapper.hasAnnotation(classOf[ConfigUnion])) {
       (enclosedConfigsV, propertiesV)
         .mapN { (enclosed, properties) =>
-          if (properties.nonEmpty) {
-            val invalidAlternatives =
+          // a root with properties needs every alternative to inherit them
+          val invalidAlternatives =
+            if (properties.isEmpty) Nil
+            else
               enclosed
                 .filter(alt => !configStructureParents(alt).contains(name))
-            if (invalidAlternatives.nonEmpty) {
-              val errors = invalidAlternatives.map { alt =>
-                val altElement =
-                  elements.getTypeElement(alt.name.canonicalName())
-                ParserError(
-                  altElement,
-                  s"Alternative in union ${name.canonicalName()} MUST extend the union type when the union type has properties defined!"
-                )
-              }
-              cats.data.Validated.invalid(errors.toNel.get)
-            } else {
-              cats.data.Validated.valid(
-                ConfigStructure
-                  .Union(
-                    name,
-                    parents,
-                    settings,
-                    enclosed,
-                    properties,
-                    NewtypeUtil.getUnionAlternatives(element)
-                  )
-              )
-            }
-          } else {
-            cats.data.Validated.valid(
-              ConfigStructure
-                .Union(
+          val errors = invalidAlternatives.map { alt =>
+            val altElement =
+              elements.getTypeElement(alt.name.canonicalName())
+            ParserError(
+              altElement,
+              s"Alternative in union ${name.canonicalName()} MUST extend the union type when the union type has properties defined!"
+            )
+          }
+          errors.toNel match {
+            case Some(nel) => Validated.invalid(nel)
+            case None      =>
+              val variants = unionVariants(element, enclosed)
+              warnAboutIgnored(element)
+              unionTag(element, properties, variants).map { tag =>
+                if (tag.isEmpty) {
+                  warnAboutShadowed(variants)
+                  warnAboutIndistinguishable(variants)
+                }
+                ConfigStructure.Union(
                   name,
                   parents,
                   settings,
                   enclosed,
                   properties,
-                  NewtypeUtil.getUnionAlternatives(element)
+                  variants,
+                  tag
                 )
-            )
+              }
           }
         }
         .andThen(identity)
@@ -250,12 +251,288 @@ class ConfigParser @Inject() (
       val c2 = verifySerializationRequirement(element, structure)
       val c3 = verifyDynamicInitializationRequirement(element, structure)
       val c4 = verifyTransientMethods(element)
+      val c5 = verifyConstValPlacement(element)
 
-      (c1, c2, c3, c4).mapN { (_, _, _, _) =>
+      (c1, c2, c3, c4, c5).mapN { (_, _, _, _, _) =>
         putInCache(structure, element)
         structure
       }
     }
+  }
+
+  private def unionVariants(
+      union: TypeElement,
+      enclosed: List[ConfigStructure]
+  ): List[UnionVariant] = {
+    val newtypes = NewtypeUtil.getUnionAlternatives(union)
+    val configs = enclosed.map(c => c.name -> c).toMap
+    ElementFilter
+      .typesIn(union.getEnclosedElements)
+      .asScala
+      .toList
+      .flatMap { nested =>
+        configs.get(ClassName.get(nested)).map(UnionVariant.Config(_)) ++
+          Option.when(newtypes.contains(nested))(UnionVariant.Newtype(nested))
+      }
+  }
+
+  private def warnAboutShadowed(variants: List[UnionVariant]): Unit = {
+    val configs = variants.collect {
+      case UnionVariant.Config(c: ConfigStructure.Atomic)       => c
+      case UnionVariant.Config(c: ConfigStructure.Intersection) => c
+    }
+    for ((later, idx) <- configs.zipWithIndex)
+      configs.take(idx).find(shadows(_, later)).foreach { earlier =>
+        MessagerUtils.warning(
+          elements.getTypeElement(later.name.canonicalName()),
+          ConfigVerificationErrors.UNION_ALTERNATIVE_SHADOWED,
+          later.name.simpleName(),
+          earlier.name.simpleName()
+        )
+      }
+  }
+
+  /** Whether anything that loads as {@code later} also loads as {@code earlier}
+    */
+  private def shadows(
+      earlier: ConfigStructure,
+      later: ConfigStructure
+  ): Boolean = {
+    def keys(properties: List[Property]) =
+      properties
+        .map(p =>
+          fieldNameGenerator.getConfigFieldName(p) -> p.typeMirror.toString
+        )
+        .toMap
+    def required(c: ConfigStructure) =
+      keys(c.properties.filter { p =>
+        !p.hasDefault && !p.isNullable && !p.propertyType
+          .isInstanceOf[PropertyType.OptionalProperty]
+      })
+
+    val laterRequired = required(later)
+    val laterKeys = keys(later.properties)
+    // constraints may reject what the later alternative accepts
+    !configStructureAnalysis.hasConstraints(earlier) &&
+    required(earlier).forall((k, t) => laterRequired.get(k).contains(t)) &&
+    keys(earlier.properties).forall((k, t) => laterKeys.get(k).forall(_ == t))
+  }
+
+  /** The tag shared by the alternatives, or None if the union is untagged */
+  private def unionTag(
+      union: TypeElement,
+      properties: List[Property],
+      variants: List[UnionVariant]
+  ): ValidatedNel[ParserError, Option[UnionTag]] = {
+    val configs = variants.collect { case UnionVariant.Config(c) => c }
+    def constants(c: ConfigStructure) =
+      c.properties.filter(_.constValue.isDefined)
+
+    if (configs.forall(constants(_).isEmpty)) return Validated.valid(None)
+
+    val unionName = union.getSimpleName.toString
+    def elementOf(c: ConfigStructure) =
+      elements.getTypeElement(c.name.canonicalName())
+
+    val newtypeErrors = variants.collect { case UnionVariant.Newtype(n) =>
+      ParserError(
+        n,
+        s"Tagged union $unionName cannot have @Newtype alternatives"
+      )
+    }
+    val shapeErrors = configs.flatMap {
+      case c: ConfigStructure.Union =>
+        Some(
+          ParserError(
+            elementOf(c),
+            s"An alternative of tagged union $unionName cannot itself be a union"
+          )
+        )
+      case c if constants(c).isEmpty =>
+        Some(
+          ParserError(
+            elementOf(c),
+            s"Every alternative of tagged union $unionName must declare @ConstVal"
+          )
+        )
+      case _ => None
+    }
+
+    (newtypeErrors ++ shapeErrors).toNel match {
+      case Some(errors) => Validated.invalid(errors)
+      case None         =>
+        val tagged = configs.flatMap(c => constants(c).map(c -> _))
+        val names = tagged.map(_._2.name).distinct
+        val duplicates = tagged
+          .groupBy(_._2.constValue.get)
+          .filter(_._2.size > 1)
+          .keys
+          .toList
+        if (names.size > 1) {
+          ParserError(
+            union,
+            s"Union $unionName can only have one @ConstVal tag, but found ${names.mkString(", ")}"
+          ).invalidNel
+        } else if (duplicates.nonEmpty) {
+          ParserError(
+            union,
+            s"Alternatives of union $unionName share the @ConstVal value \"${duplicates.head}\""
+          ).invalidNel
+        } else {
+          properties.find(_.name == names.head) match {
+            case Some(root) if root.hasDefault =>
+              ParserError(
+                root.element,
+                "A union tag cannot be a default method"
+              ).invalidNel
+            case Some(root) =>
+              Validated.valid(
+                Some(
+                  UnionTag(
+                    root,
+                    tagged.map((c, p) => c -> p.constValue.get)
+                  )
+                )
+              )
+            case None =>
+              ParserError(
+                union,
+                s"@ConstVal ${names.head}() must override a String method of a @ConfigUnion, but $unionName does not declare it"
+              ).invalidNel
+          }
+        }
+    }
+  }
+
+  /** The union method that a {@code @ConstVal} method overrides */
+  private def overriddenUnionMethod(
+      method: ExecutableElement
+  ): Option[(TypeElement, ExecutableElement)] =
+    method.getEnclosingElement
+      .asInstanceOf[TypeElement]
+      .getInterfaces
+      .asScala
+      .toList
+      .flatMap(TypeMirrorWrapper.wrap(_).getTypeElement.toScala)
+      .map(_.unwrap())
+      .filter(typesUtil.getAnnotation(_, classOf[ConfigUnion]) != null)
+      .flatMap(union =>
+        elementsFinder
+          .getPropertyMethods(union)
+          .find(_.getSimpleName == method.getSimpleName)
+          .map(union -> _)
+      )
+      .find(_._2.getReturnType.toString == "java.lang.String")
+
+  /** Rejects {@code @ConstVal} wherever it would otherwise be ignored */
+  private def verifyConstValPlacement(
+      element: TypeElement
+  ): ValidatedNel[ParserError, Unit] = {
+    def tagged(type_ : TypeElement) =
+      ElementFilter
+        .methodsIn(type_.getEnclosedElements)
+        .asScala
+        .toList
+        .filter(_.getAnnotation(classOf[ConstVal]) != null)
+
+    val unread = tagged(element)
+      .filter(m =>
+        element.getKind != ElementKind.INTERFACE || !m.getParameters.isEmpty
+      )
+      .map(
+        ParserError(
+          _,
+          "@ConstVal must override a String method of a @ConfigUnion"
+        )
+      )
+    val unprocessed = ElementFilter
+      .typesIn(element.getEnclosedElements)
+      .asScala
+      .toList
+      .filter(typesUtil.getAnnotation(_, classOf[Config]) == null)
+      .flatMap(nested =>
+        tagged(nested).map(
+          ParserError(
+            _,
+            s"${nested.getSimpleName} needs @Config, or its @ConstVal is ignored"
+          )
+        )
+      )
+
+    (unread ++ unprocessed).toNel match {
+      case Some(errors) => Validated.invalid(errors)
+      case None         => ().validNel
+    }
+  }
+
+  private def warnAboutIgnored(union: TypeElement): Unit =
+    ElementFilter
+      .typesIn(union.getEnclosedElements)
+      .asScala
+      .filter(nested =>
+        typesUtil.getAnnotation(nested, classOf[Config]) == null &&
+          !NewtypeUtil.isNewtype(nested) &&
+          nested.getInterfaces.asScala
+            .flatMap(TypeMirrorWrapper.wrap(_).getTypeElement.toScala)
+            .exists(_.unwrap() == union)
+      )
+      .foreach { nested =>
+        MessagerUtils.warning(
+          nested,
+          ConfigVerificationErrors.UNION_ALTERNATIVE_IGNORED,
+          nested.getSimpleName.toString
+        )
+      }
+
+  /** Newtypes that save in a form an earlier alternative also accepts */
+  private def warnAboutIndistinguishable(
+      variants: List[UnionVariant]
+  ): Unit = {
+    def newtypeKind(variant: UnionVariant) = variant match {
+      case UnionVariant.Newtype(n) => typesUtil.dataKind(n.asType())
+      case _                       => None
+    }
+    def kind(variant: UnionVariant) = variant match {
+      case UnionVariant.Config(_: ConfigStructure.Union) => None
+      case UnionVariant.Config(_) => Some(DataKind.Mapping)
+      case newtype                => newtypeKind(newtype)
+    }
+    def element(variant: UnionVariant) = variant match {
+      case UnionVariant.Newtype(n) => n
+      case UnionVariant.Config(c)  =>
+        elements.getTypeElement(c.name.canonicalName())
+    }
+
+    def flatten(variant: UnionVariant): List[UnionVariant] = variant match {
+      case UnionVariant.Config(union: ConfigStructure.Union) =>
+        union.variants.flatMap(flatten)
+      case other => List(other)
+    }
+    // pairs from the same nested union were reported when it was parsed
+    val flat =
+      variants.zipWithIndex.flatMap((v, origin) => flatten(v).map(_ -> origin))
+
+    for (((later, origin), idx) <- flat.zipWithIndex)
+      flat
+        .take(idx)
+        // two config alternatives are compared by their keys instead
+        .collectFirst {
+          case (earlier, from)
+              if from != origin && kind(earlier).isDefined &&
+                kind(earlier) == kind(later) &&
+                (newtypeKind(earlier).isDefined || newtypeKind(
+                  later
+                ).isDefined) =>
+            earlier
+        }
+        .foreach { earlier =>
+          MessagerUtils.warning(
+            element(later),
+            ConfigVerificationErrors.UNION_ALTERNATIVE_INDISTINGUISHABLE,
+            element(later).getSimpleName.toString,
+            element(earlier).getSimpleName.toString
+          )
+        }
   }
 
   private def verifyTransientMethods(
@@ -348,7 +625,7 @@ class ConfigParser @Inject() (
     ) {
       val missingDefaults = structure.properties
         .filter(p =>
-          !p.hasDefault && !p.isNullable && !configStructureAnalysis
+          p.constValue.isEmpty && !p.hasDefault && !p.isNullable && !configStructureAnalysis
             .isTypeInitializable(p.propertyType)
         )
         .map(_.name)
@@ -454,7 +731,7 @@ class ConfigParser @Inject() (
         parseType(propertyTypeMirror, propertyElement, constraints)
       }
 
-      defaultValueValidation.map { pType =>
+      val property = defaultValueValidation.map { pType =>
         Property(
           propertyName,
           pType,
@@ -465,6 +742,47 @@ class ConfigParser @Inject() (
           ClassName.get(element),
           propertyElement
         )
+      }
+
+      Option(propertyElement.getAnnotation(classOf[ConstVal])) match {
+        case None           => property
+        case Some(constVal) =>
+          val method = propertyElement.asInstanceOf[ExecutableElement]
+          overriddenUnionMethod(method) match {
+            case None =>
+              ParserError(
+                method,
+                "@ConstVal must override a String method of a @ConfigUnion"
+              ).invalidNel
+            case Some(_) if method.getAnnotation(classOf[ConfigName]) != null =>
+              ParserError(
+                method,
+                "@ConfigName cannot be used with @ConstVal; the key comes from the union root"
+              ).invalidNel
+            case Some(_) if method.isDefault =>
+              ParserError(
+                method,
+                "A union tag cannot be a default method"
+              ).invalidNel
+            case Some((union, root)) =>
+              // the union reads the tag, so its naming rules decide the key
+              property.map(
+                _.copy(
+                  hasDefault = false,
+                  constValue = Some(constVal.value()),
+                  configName = Option(
+                    typesUtil.getAnnotation(root, classOf[ConfigName])
+                  ).map(_.value()),
+                  namingPattern = Option(
+                    typesUtil.getAnnotation(root, classOf[NamingPattern])
+                  ).orElse(
+                    Option(
+                      typesUtil.getAnnotation(union, classOf[NamingPattern])
+                    )
+                  )
+                )
+              )
+          }
       }
     }.sequence
   }

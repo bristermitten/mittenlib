@@ -299,7 +299,19 @@ class ConfigSaverGenerator @Inject() (
         val key = fieldNameGenerator.getConfigFieldName(property)
         val propertyType = property.typeMirror
 
-        if (property.hasDefault) {
+        if (property.constValue.isDefined) {
+          statement(
+            map.call(
+              "put",
+              Expr.staticCall(Types.DataTree, "string", Expr.str(key)),
+              Expr.staticCall(
+                Types.DataTree,
+                "string",
+                Expr.str(property.constValue.get)
+              )
+            )
+          )
+        } else if (property.hasDefault) {
           val propAccessExpr = GeneratorUtil.getPropertyAccess(
             ast,
             property,

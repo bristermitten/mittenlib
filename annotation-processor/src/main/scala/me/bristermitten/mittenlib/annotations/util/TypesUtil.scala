@@ -22,6 +22,7 @@ import io.toolisticon.aptk.tools.TypeMirrorWrapper
 import me.bristermitten.mittenlib.annotations.compile.GeneratedTypeCache
 import me.bristermitten.mittenlib.annotations.exception.DTOReferenceException
 import me.bristermitten.mittenlib.config.Config
+import me.bristermitten.mittenlib.annotations.domain.DataKind
 import me.bristermitten.mittenlib.config.ConfigUnion
 import me.bristermitten.mittenlib.config.generate.CascadeToInnerClasses
 import me.bristermitten.mittenlib.config.tree.DataTree
@@ -140,13 +141,35 @@ class TypesUtil @Inject() (
       case _ =>
         false
 
-  def isUnionWithNewtypes(mirror: TypeMirror): Boolean =
+  /** How values of this type are written, if that can be told */
+  def dataKind(mirror: TypeMirror): Option[DataKind] =
+    if (isNewtype(mirror)) dataKind(getNewtypeUnderlyingType(mirror))
+    else if (isUnion(mirror)) None
+    else if (isConfigType(mirror)) Some(DataKind.Mapping)
+    else {
+      val wrapped = TypeMirrorWrapper.wrap(getBoxedType(mirror))
+      if (wrapped.isEnum) Some(DataKind.Text)
+      else
+        wrapped.erasure().getQualifiedName match {
+          case "java.lang.String" | "java.lang.Character" =>
+            Some(DataKind.Text)
+          case "java.lang.Integer" | "java.lang.Long" | "java.lang.Short" |
+              "java.lang.Byte" =>
+            Some(DataKind.Whole)
+          case "java.lang.Double" | "java.lang.Float" => Some(DataKind.Decimal)
+          case "java.lang.Boolean"                    => Some(DataKind.Flag)
+          case "java.util.List" | "java.util.Set"     => Some(DataKind.Sequence)
+          case "java.util.Map"                        => Some(DataKind.Mapping)
+          case _                                      => None
+        }
+    }
+
+  def isUnion(mirror: TypeMirror): Boolean =
     mirror match
       case declared: DeclaredType =>
         declared.asElement() match
           case element: TypeElement =>
-            getAnnotation(element, classOf[ConfigUnion]) != null &&
-            NewtypeUtil.getUnionAlternatives(element).nonEmpty
+            getAnnotation(element, classOf[ConfigUnion]) != null
           case _ => false
       case _ => false
 
