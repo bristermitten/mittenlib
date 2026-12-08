@@ -6,7 +6,7 @@ import me.bristermitten.mittenlib.util.Unit;
 /** A {@link ConfigInitializationStrategy} that does nothing. */
 public class NoOpConfigInitializationStrategy implements ConfigInitializationStrategy {
     @Override
-    public Result<Unit> initializeConfig(String filePath) {
+    public <T> Result<Unit> initializeConfig(String filePath, Class<T> configClass) {
         // No op
         return Unit.unitResult();
     }

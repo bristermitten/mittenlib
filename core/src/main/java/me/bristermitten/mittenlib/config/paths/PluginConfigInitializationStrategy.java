@@ -25,12 +25,6 @@ public class PluginConfigInitializationStrategy implements ConfigInitializationS
     }
 
     @Override
-    @Deprecated
-    public Result<Unit> initializeConfig(String filePath) {
-        return initializeConfig(filePath, Object.class);
-    }
-
-    @Override
     public <T> Result<Unit> initializeConfig(String filePath, Class<T> configClass) {
         final Path dataFolder = plugin.getDataFolder().toPath();
         final Path inDataFolder = dataFolder.resolve(filePath);
