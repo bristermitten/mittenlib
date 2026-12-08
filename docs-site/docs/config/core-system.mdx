@@ -21,19 +21,14 @@ public interface ConfigProvider<T> extends Provider<T> {
 
 By injecting a `ConfigProvider<T>` instead of the raw config class, your application supports **dynamic reloading**. When `get()` is called, the provider returns the current instance, which may be updated if the file changes.
 
-## 2. Configuration Lifecyle: Factory and Improver
+## 2. ConfigProviderFactory
 
-MittenLib uses a two-stage process to create configuration providers. This separation allows the library to create a basic "functional" loader first, and then "improve" it with features like caching and file watching.
+The `ConfigProviderFactory` creates every provider, both for registered configurations and for ones you load yourself.
 
-### ConfigProviderFactory
-The `ConfigProviderFactory` is responsible for creating the initial, raw `ConfigProvider`. 
-* **`FileBasedConfigProvider`**: The most common implementation. It handles reading from the filesystem, merging default values from the jar, and saving missing fields back to the disk.
-* **`StringReadingConfigProvider`**: Useful for unit tests or remote configurations, reading data from a raw String.
+* **`createProvider(configuration)`** returns a `SaveableConfigProvider` for a file. It reads the file once and caches the result, and re-reads it after the file changes. Equal configurations share one provider.
+* **`createStringReaderProvider(fileType, data, configuration)`** reads from a raw String instead, which is useful for unit tests.
 
-### ConfigProviderImprover
-Once a raw provider is created, it is passed through a `ConfigProviderImprover`. The default implementation, `SimpleConfigProviderImprover`, applies two main "improvements":
-1. **Caching**: Wraps the provider in a `CachingConfigProvider` so that the file isn't re-parsed every time `get()` is called.
-2. **Hot Reloading**: If the provider has a valid `path()`, it is further wrapped in a `FileWatchingConfigProvider`.
+A `Configuration` describes what to load: the file name, the type, and the generated deserializer and serializer. Every generated implementation class can create one with `config(fileName)`.
 
 ## 3. Hot Reloading with FileWatcher
 
@@ -50,9 +45,8 @@ This is a decorator that links a `CachingConfigProvider` to the `FileWatcherServ
 
 ## 4. Summary of Component Flow
 
-1. **`ConfigLoaderModule`** (Generated or manual) defines the **`Configuration`** (path, type).
-2. **`ConfigProviderFactory`** creates a **`FileBasedConfigProvider`**.
-3. **`ConfigProviderImprover`** wraps it:
+1. A **`Configuration`** says what to load. It is registered through the generated **`ConfigLoaderModule`** or `MittenLib#configs`.
+2. **`ConfigProviderFactory`** creates the provider:
    `FileBasedConfigProvider` → `CachingConfigProvider` → `FileWatchingConfigProvider`.
-4. The final `FileWatchingConfigProvider` is bound to the Guice `Injector`.
-5. Your code injects `ConfigProvider<MyConfig>` and calls `get()`.
+3. The provider is bound in the Guice `Injector`.
+4. Your code injects `ConfigProvider<MyConfig>` and calls `get()`.

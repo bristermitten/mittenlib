@@ -40,7 +40,7 @@ public class SearchingObjectLoader implements ObjectLoader {
         logger.warning(
                 () -> "SearchingObjectLoader used with load(Reader). "
                         + "This is not recommended as we can't efficiently determine which Loader to use, and so must try all of them."
-                        + "Consider using ConfigProviderFactory#createStringReaderProvider(FileType, String, Configuration<T>) to manually specify the file type.");
+                        + "Consider using ConfigProviderFactory#createStringReaderProvider(FileType, String, Configuration) to manually specify the file type.");
 
         for (FileType fileType : loaders) {
             Result<DataTree> res =
@@ -57,7 +57,7 @@ public class SearchingObjectLoader implements ObjectLoader {
         logger.warning(
                 () -> "SearchingObjectLoader used with load(String). "
                         + "This is not recommended as we can't efficiently determine which Loader to use, and so must try all of them."
-                        + "Consider using ConfigProviderFactory#createStringReaderProvider(FileType, String, Configuration<T>) to manually specify the file type.");
+                        + "Consider using ConfigProviderFactory#createStringReaderProvider(FileType, String, Configuration) to manually specify the file type.");
 
         for (FileType fileType : loaders) {
             Result<DataTree> res = fileType.loader().load(source);

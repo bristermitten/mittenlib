@@ -46,26 +46,26 @@ class ValidatorGeneratorTest extends AnyFunSuite with Matchers {
             |import java.util.Set;
             |
             |@Config
-            |public class ValidatorTestConfigDTO {
-            |    @Positive public int positiveInt;
-            |    @Negative public double negativeDouble;
-            |    @Min(10) public int minInt;
-            |    @Max(100) public long maxLong;
-            |    @Range(min = 1.0, max = 5.0) public double rangeDouble;
-            |    @NotBlank public String notBlankString;
-            |    @ValidateWith(MyCustomValidator.class) public String customValidated;
+            |public interface ValidatorTestConfigDTO {
+            |    @Positive int positiveInt();
+            |    @Negative double negativeDouble();
+            |    @Min(10) int minInt();
+            |    @Max(100) long maxLong();
+            |    @Range(min = 1.0, max = 5.0) double rangeDouble();
+            |    @NotBlank String notBlankString();
+            |    @ValidateWith(MyCustomValidator.class) String customValidated();
             |
             |    // Collection validations
-            |    public List<@NotBlank String> names;
-            |    public Set<@Positive Integer> values;
-            |    public Map<@NotBlank String, @Min(0) Integer> scores;
+            |    List<@NotBlank String> names();
+            |    Set<@Positive Integer> values();
+            |    Map<@NotBlank String, @Min(0) Integer> scores();
             |
             |    // Nullable elements inside collection
-            |    public List<@Nullable @NotBlank String> nullableNames;
+            |    List<@Nullable @NotBlank String> nullableNames();
             |
             |    // Custom validator on collection/map key & value
-            |    public List<@ValidateWith(MyCustomValidator.class) String> customList;
-            |    public Map<@ValidateWith(MyCustomValidator.class) String, @ValidateWith(MyCustomValidator.class) String> customMap;
+            |    List<@ValidateWith(MyCustomValidator.class) String> customList();
+            |    Map<@ValidateWith(MyCustomValidator.class) String, @ValidateWith(MyCustomValidator.class) String> customMap();
             |}
             |""".stripMargin
         )

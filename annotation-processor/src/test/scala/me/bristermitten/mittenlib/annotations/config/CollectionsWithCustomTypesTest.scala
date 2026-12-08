@@ -28,15 +28,15 @@ class CollectionsWithCustomTypesTest extends AnyFunSuite with Matchers {
           |@NamingPattern(NamingPatterns.LOWER_KEBAB_CASE)
           |@Source("list_custom.yml")
           |@Config(requireDynamicInitialization = false)
-          |public class ListWithCustomTypeConfigDTO {
+          |public interface ListWithCustomTypeConfigDTO {
           |    // List of custom config objects
-          |    public List<PlayerConfigDTO> players;
+          |    List<PlayerConfigDTO> players();
           |
           |    @Config
-          |    public static class PlayerConfigDTO {
-          |        public String name;
-          |        public int level = 1;
-          |        public double health = 20.0;
+          |    interface PlayerConfigDTO {
+          |        String name();
+          |        default int level() { return 1; }
+          |        default double health() { return 20.0; }
           |    }
           |}
           |""".stripMargin
@@ -77,15 +77,15 @@ class CollectionsWithCustomTypesTest extends AnyFunSuite with Matchers {
           |@NamingPattern(NamingPatterns.LOWER_KEBAB_CASE)
           |@Source("map_custom.yml")
           |@Config(requireDynamicInitialization = false)
-          |public class MapWithCustomTypeConfigDTO {
+          |public interface MapWithCustomTypeConfigDTO {
           |    // Map with string keys and custom config objects as values
-          |    public Map<String, RegionConfigDTO> regions;
+          |    Map<String, RegionConfigDTO> regions();
           |
           |    @Config
-          |    public static class RegionConfigDTO {
-          |        public String name;
-          |        public int minLevel = 1;
-          |        public boolean pvpEnabled = false;
+          |    interface RegionConfigDTO {
+          |        String name();
+          |        default int minLevel() { return 1; }
+          |        default boolean pvpEnabled() { return false; }
           |    }
           |}
           |""".stripMargin
@@ -127,17 +127,17 @@ class CollectionsWithCustomTypesTest extends AnyFunSuite with Matchers {
           |@NamingPattern(NamingPatterns.LOWER_KEBAB_CASE)
           |@Source("nested_collections.yml")
           |@Config(requireDynamicInitialization = false)
-          |public class NestedCollectionsConfigDTO {
+          |public interface NestedCollectionsConfigDTO {
           |    // Map with string keys and lists of custom config objects as values
-          |    public Map<String, List<QuestConfigDTO>> questsByCategory;
+          |    Map<String, List<QuestConfigDTO>> questsByCategory();
           |
           |    @Config
-          |    public static class QuestConfigDTO {
-          |        public String id;
-          |        public String name;
-          |        public int difficulty = 1;
-          |        public List<String> requirements;
-          |        public Map<String, Integer> rewards;
+          |    interface QuestConfigDTO {
+          |        String id();
+          |        String name();
+          |        default int difficulty() { return 1; }
+          |        List<String> requirements();
+          |        Map<String, Integer> rewards();
           |    }
           |}
           |""".stripMargin

@@ -38,22 +38,22 @@ class TypesUtilTest extends AnyFunSuite with Matchers {
           |@Config
           |@CascadingAnnotation
           |@PassIn
-          |public class TestConfigClass {
-          |    @Nullable String nullableField;
-          |    int nonNullableField;
+          |public interface TestConfigClass {
+          |    @Nullable String nullableField = null;
+          |    int nonNullableField = 0;
           |
-          |    @Nullable String nullableMethod() {
+          |    default @Nullable String nullableMethod() {
           |        return null;
           |    }
           |
-          |    String nonNullableMethod() {
+          |    default String nonNullableMethod() {
           |        return "";
           |    }
           |
           |    @Config
-          |    public static class InnerClass {}
+          |    interface InnerClass {}
           |
-          |    public static class NonConfigClass {}
+          |    class NonConfigClass {}
           |}
           |""".stripMargin
       )

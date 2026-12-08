@@ -73,7 +73,7 @@ class ConfigSaverGenerator @Inject() (
   private def createSaverBuilder(
       ast: ConfigStructure
   ): TypeSpec.Builder =
-    val publicClassName = classNameGenerator.getPublicClassName(ast)
+    val publicClassName = ast.name
     val saverClassName = classNameGenerator.getSerializerClassName(ast)
 
     val builder = TypeSpec
@@ -201,7 +201,6 @@ class ConfigSaverGenerator @Inject() (
           ast,
           property,
           config,
-          methodNames,
           true
         )
 
@@ -316,7 +315,6 @@ class ConfigSaverGenerator @Inject() (
             ast,
             property,
             daoVar.get,
-            methodNames,
             false
           )
 
@@ -431,20 +429,16 @@ class ConfigSaverGenerator @Inject() (
     if (astOpt.isEmpty) return
     val ast = astOpt.get
 
-    val publicChildClassName = classNameGenerator.getPublicClassName(ast)
     val fieldName = classNameGenerator.getSerializerProviderFieldName(tpe)
 
     if (builder.build().fieldSpecs().asScala.exists(_.name == fieldName)) {
       return
     }
 
-    val serializationFunctionType = ParameterizedTypeName.get(
-      ClassName.get(classOf[SerializationFunction[?]]),
-      publicChildClassName
-    )
+    // the concrete class, so that no Guice binding is needed to create it
     val providerType = ParameterizedTypeName.get(
       ClassName.get(classOf[Provider[?]]),
-      serializationFunctionType
+      classNameGenerator.getSerializerClassName(ast)
     )
 
     builder.addField(providerType, fieldName, Modifier.PRIVATE, Modifier.FINAL)

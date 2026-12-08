@@ -43,7 +43,7 @@ class ConfigClassParserCoverageTest extends AnyFunSuite with Matchers {
 
 object ConfigClassParserCoverageTest {
   @PassIn
-  class MissingConfigDTO {
-    var x: Int = 0
+  trait MissingConfigDTO {
+    def x(): Int
   }
 }

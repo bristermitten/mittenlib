@@ -1,7 +1,6 @@
 package me.bristermitten.mittenlib.annotations.integration
 
 import com.google.inject.{AbstractModule, Guice, Injector, Key, TypeLiteral}
-import com.google.inject.util.Types
 import java.io.IOException
 import java.nio.file.{Files, NoSuchFileException, Path}
 import java.util.List
@@ -9,7 +8,6 @@ import me.bristermitten.mittenlib.MittenLibConsumer
 import me.bristermitten.mittenlib.annotations.util.IntegrationTests.loadResourceString
 import me.bristermitten.mittenlib.config.{
   Configuration,
-  DeserializationFunction,
   SerializationContext,
   SerializationFunction
 }
@@ -74,31 +72,13 @@ class SaveDefaultsIntegrationTest
     }
   }
 
-  test("testSerializeClassConfig") {
+  test("testSerializeConfigWithDefaults") {
     val fileContents =
       loadResourceString("integration/InterfaceConfig_dummy.yml")
 
-    val loaderKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ClassConfigImpl]]]
+    val loaderKey = Key.get(classOf[SaveDefaultsConfigDeserializer])
 
-    val saverKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ClassConfigImpl]]]
+    val saverKey = Key.get(classOf[SaveDefaultsConfigSerializer])
 
     val loader = injector.getInstance(loaderKey)
     val saverFunc = injector.getInstance(saverKey)
@@ -108,25 +88,19 @@ class SaveDefaultsIntegrationTest
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(
-          null,
-          classOf[ClassConfigImpl],
-          classOf[ClassConfigImpl]
-        ),
-        loader,
-        saverFunc
+        SaveDefaultsConfigImpl.config(null)
       )
       .getOrThrow()
 
-    val classConfig = stringReaderProvider.get()
+    val config = stringReaderProvider.get()
 
     // Verify default value was applied
-    classConfig.defaultValue() shouldBe 1
+    config.defaultValue() shouldBe 1
 
     // Serialize the config back to a DataTree
     val saver = injector.getInstance(saverKey)
     val serialized = saver.apply(
-      classConfig,
+      config,
       new SerializationContext(injector.getInstance(classOf[ObjectMapper]))
     )
 
@@ -157,32 +131,14 @@ class SaveDefaultsIntegrationTest
     val writer = injector.getInstance(classOf[YamlObjectWriter])
     val saver = injector.getInstance(classOf[ConfigWriter])
 
-    val loaderKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ClassConfigImpl]]]
+    val loaderKey = Key.get(classOf[SaveDefaultsConfigDeserializer])
 
-    val saverKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ClassConfigImpl]]]
+    val saverKey = Key.get(classOf[SaveDefaultsConfigSerializer])
 
     val loader = injector.getInstance(loaderKey)
     val saverFunc = injector.getInstance(saverKey)
 
-    val provider = new FileBasedConfigProvider[ClassConfigImpl](
+    val provider = new FileBasedConfigProvider[SaveDefaultsConfig](
       configFile,
       reader,
       loader,
@@ -191,12 +147,12 @@ class SaveDefaultsIntegrationTest
       writer
     )
 
-    val classConfig = provider.get()
-    classConfig.defaultValue() shouldBe 1
-    classConfig.age() shouldBe 3
-    classConfig.name() shouldBe "a"
+    val config = provider.get()
+    config.defaultValue() shouldBe 1
+    config.age() shouldBe 3
+    config.name() shouldBe "a"
 
-    provider.save(classConfig).getOrThrow()
+    provider.save(config).getOrThrow()
 
     val savedContent = Files.readString(configFile)
     savedContent should include("defaultValue: 1")
@@ -219,32 +175,14 @@ class SaveDefaultsIntegrationTest
     val writer = injector.getInstance(classOf[YamlObjectWriter])
     val saver = injector.getInstance(classOf[ConfigWriter])
 
-    val loaderKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ClassConfigImpl]]]
+    val loaderKey = Key.get(classOf[SaveDefaultsConfigDeserializer])
 
-    val saverKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ClassConfigImpl]]]
+    val saverKey = Key.get(classOf[SaveDefaultsConfigSerializer])
 
     val loader = injector.getInstance(loaderKey)
     val saverFunc = injector.getInstance(saverKey)
 
-    val provider = new FileBasedConfigProvider[ClassConfigImpl](
+    val provider = new FileBasedConfigProvider[SaveDefaultsConfig](
       configFile,
       reader,
       loader,
@@ -253,10 +191,13 @@ class SaveDefaultsIntegrationTest
       writer
     )
 
-    val classConfig = provider.get()
-    classConfig.age() shouldBe 5
+    val config = provider.get()
+    config.age() shouldBe 5
 
-    val modifiedConfig = classConfig.withAge(10).withName("modified")
+    val modifiedConfig = config
+      .asInstanceOf[SaveDefaultsConfigImpl]
+      .withAge(10)
+      .withName("modified")
 
     provider.save(modifiedConfig, true).getOrThrow()
 
@@ -282,32 +223,14 @@ class SaveDefaultsIntegrationTest
     val writer = injector.getInstance(classOf[YamlObjectWriter])
     val saver = injector.getInstance(classOf[ConfigWriter])
 
-    val loaderKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ClassConfigImpl]]]
+    val loaderKey = Key.get(classOf[SaveDefaultsConfigDeserializer])
 
-    val saverKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ClassConfigImpl]]]
+    val saverKey = Key.get(classOf[SaveDefaultsConfigSerializer])
 
     val loader = injector.getInstance(loaderKey)
     val saverFunc = injector.getInstance(saverKey)
 
-    val provider = new FileBasedConfigProvider[ClassConfigImpl](
+    val provider = new FileBasedConfigProvider[SaveDefaultsConfig](
       configFile,
       reader,
       loader,
@@ -316,10 +239,10 @@ class SaveDefaultsIntegrationTest
       writer
     )
 
-    val classConfig = provider.get()
-    classConfig.defaultValue() shouldBe 99
+    val config = provider.get()
+    config.defaultValue() shouldBe 99
 
-    provider.save(classConfig, false).getOrThrow()
+    provider.save(config, false).getOrThrow()
 
     val savedContent = Files.readString(configFile)
     savedContent should include("defaultValue: 99")
@@ -335,32 +258,14 @@ class SaveDefaultsIntegrationTest
     val writer = injector.getInstance(classOf[YamlObjectWriter])
     val saver = injector.getInstance(classOf[ConfigWriter])
 
-    val loaderKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ClassConfigImpl]]]
+    val loaderKey = Key.get(classOf[SaveDefaultsConfigDeserializer])
 
-    val saverKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ClassConfigImpl]]]
+    val saverKey = Key.get(classOf[SaveDefaultsConfigSerializer])
 
     val loader = injector.getInstance(loaderKey)
     val saverFunc = injector.getInstance(saverKey)
 
-    val provider = new FileBasedConfigProvider[ClassConfigImpl](
+    val provider = new FileBasedConfigProvider[SaveDefaultsConfig](
       configFile,
       reader,
       loader,
@@ -369,9 +274,9 @@ class SaveDefaultsIntegrationTest
       writer
     )
 
-    val classConfig = new ClassConfigImpl("test", 42, 1, List.of(), null)
+    val config = new SaveDefaultsConfigImpl("test", 42, 1, List.of(), null)
 
-    provider.save(classConfig, false).getOrThrow()
+    provider.save(config, false).getOrThrow()
 
     Files.exists(configFile) shouldBe true
 
@@ -389,32 +294,14 @@ class SaveDefaultsIntegrationTest
     val writer = injector.getInstance(classOf[YamlObjectWriter])
     val saver = injector.getInstance(classOf[ConfigWriter])
 
-    val loaderKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[FullyDefaultConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[FullyDefaultConfigImpl]]]
+    val loaderKey = Key.get(classOf[FullyDefaultConfigDeserializer])
 
-    val saverKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[FullyDefaultConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[FullyDefaultConfigImpl]]]
+    val saverKey = Key.get(classOf[FullyDefaultConfigSerializer])
 
     val loader = injector.getInstance(loaderKey)
     val saverFunc = injector.getInstance(saverKey)
 
-    val provider = new FileBasedConfigProvider[FullyDefaultConfigImpl](
+    val provider = new FileBasedConfigProvider[FullyDefaultConfig](
       configFile,
       reader,
       loader,
@@ -442,27 +329,9 @@ class SaveDefaultsIntegrationTest
     val writer = injector.getInstance(classOf[YamlObjectWriter])
     val saver = injector.getInstance(classOf[ConfigWriter])
 
-    val loaderKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[NestedDefaultConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[NestedDefaultConfig]]]
+    val loaderKey = Key.get(classOf[NestedDefaultConfigDeserializer])
 
-    val saverKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[NestedDefaultConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[NestedDefaultConfig]]]
+    val saverKey = Key.get(classOf[NestedDefaultConfigSerializer])
 
     val loader = injector.getInstance(loaderKey)
     val saverFunc = injector.getInstance(saverKey)
@@ -489,32 +358,14 @@ class SaveDefaultsIntegrationTest
     val writer = injector.getInstance(classOf[YamlObjectWriter])
     val saver = injector.getInstance(classOf[ConfigWriter])
 
-    val loaderKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ClassConfigImpl]]]
+    val loaderKey = Key.get(classOf[SaveDefaultsConfigDeserializer])
 
-    val saverKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ClassConfigImpl]]]
+    val saverKey = Key.get(classOf[SaveDefaultsConfigSerializer])
 
     val loader = injector.getInstance(loaderKey)
     val saverFunc = injector.getInstance(saverKey)
 
-    val provider = new FileBasedConfigProvider[ClassConfigImpl](
+    val provider = new FileBasedConfigProvider[SaveDefaultsConfig](
       configFile,
       reader,
       loader,
@@ -534,7 +385,7 @@ class SaveDefaultsIntegrationTest
       injector.getInstance(classOf[PluginConfigInitializationStrategy])
     val result = strategy.initializeConfig(
       "non-existent-config.yml",
-      classOf[ClassConfigImpl]
+      classOf[SaveDefaultsConfigImpl]
     )
 
     result.isFailure shouldBe true
@@ -550,16 +401,7 @@ class SaveDefaultsIntegrationTest
   }
 
   test("testFeaturesConfigDefaultValueSerialization") {
-    val saverKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[FeaturesConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[FeaturesConfig]]]
+    val saverKey = Key.get(classOf[FeaturesConfigSerializer])
 
     val saver = injector.getInstance(saverKey)
 

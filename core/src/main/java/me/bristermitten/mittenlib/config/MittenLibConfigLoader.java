@@ -36,8 +36,9 @@ public abstract class MittenLibConfigLoader {
     /**
      * Get this configuration loader as a Guice {@link Module}.
      *
-     * <p><b>Warning:</b> Using this directly bypasses MittenLib's infrastructure setup. It should
-     * primarily be used for testing.
+     * <p><b>Warning:</b> Using this directly bypasses MittenLib's infrastructure setup, including the
+     * {@link ConfigDataModule} which binds the configurations themselves. It should primarily be used
+     * for testing.
      *
      * @return the Guice module
      */
@@ -54,6 +55,6 @@ public abstract class MittenLibConfigLoader {
      */
     @ApiStatus.Internal
     public final Module asModuleWithInfrastructure() {
-        return Modules.combine(asModule(), new ConfigInfrastructureModule());
+        return Modules.combine(asModule(), new ConfigDataModule(getConfigurations()), new ConfigInfrastructureModule());
     }
 }

@@ -34,7 +34,6 @@ import scala.collection.immutable.{List => SList}
 class ConfigValidatorGenerator @Inject (
     private val classNameGenerator: ConfigurationClassNameGenerator,
     private val fieldNameGenerator: FieldNameGenerator,
-    private val methodNames: MethodNames,
     private val typesUtil: TypesUtil
 ):
 
@@ -118,7 +117,7 @@ class ConfigValidatorGenerator @Inject (
       ast: ConfigStructure
   ): TypeSpec.Builder =
     val validatorClassName = classNameGenerator.getValidatorClassName(ast)
-    val publicClassName = classNameGenerator.getPublicClassName(ast)
+    val publicClassName = ast.name
 
     val builder = TypeSpec
       .classBuilder(validatorClassName.simpleName())
@@ -231,7 +230,7 @@ class ConfigValidatorGenerator @Inject (
         }
         val accessorCall = Expr.MethodCall(
           configParam,
-          methodNames.safeMethodName(property),
+          property.name,
           Nil
         )
         val configKey =

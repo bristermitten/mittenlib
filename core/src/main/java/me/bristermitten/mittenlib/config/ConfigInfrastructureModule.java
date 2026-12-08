@@ -10,9 +10,7 @@ import me.bristermitten.mittenlib.config.paths.JarResourcesConfigPathResolver;
 import me.bristermitten.mittenlib.config.paths.NoOpConfigInitializationStrategy;
 import me.bristermitten.mittenlib.config.provider.ConfigProvider;
 import me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactory;
-import me.bristermitten.mittenlib.config.provider.construct.ConfigProviderImprover;
 import me.bristermitten.mittenlib.config.provider.construct.SimpleConfigProviderFactory;
-import me.bristermitten.mittenlib.config.provider.construct.SimpleConfigProviderImprover;
 import me.bristermitten.mittenlib.config.reader.ObjectLoader;
 import me.bristermitten.mittenlib.config.reader.SearchingObjectLoader;
 import me.bristermitten.mittenlib.config.tree.DataTreeTypeAdapter;
@@ -57,7 +55,6 @@ public class ConfigInfrastructureModule extends AbstractModule {
         bind(ConfigPathResolver.class).to(pathResolver);
         bind(ConfigWriter.class);
         bind(ConfigProviderFactory.class).to(SimpleConfigProviderFactory.class);
-        bind(ConfigProviderImprover.class).to(SimpleConfigProviderImprover.class);
 
         Multibinder.newSetBinder(binder(), new TypeLiteral<ExtraTypeAdapter<?>>() {})
                 .addBinding()

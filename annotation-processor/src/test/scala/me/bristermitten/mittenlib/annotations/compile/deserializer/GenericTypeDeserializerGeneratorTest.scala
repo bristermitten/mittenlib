@@ -22,7 +22,7 @@ import org.assertj.core.api.Assertions.{assertThat, assertThatThrownBy}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 
-import javax.lang.model.element.{TypeElement, VariableElement}
+import javax.lang.model.element.{ElementKind, ExecutableElement, TypeElement}
 import scala.jdk.CollectionConverters.*
 
 class GenericTypeDeserializerGeneratorTest extends AnyFunSuite with Matchers {
@@ -42,8 +42,8 @@ class GenericTypeDeserializerGeneratorTest extends AnyFunSuite with Matchers {
           |
           |@Config(requireSerialization = false)
           |@PassIn
-          |public class UnexpectedGenericConfig {
-          |    public CompletableFuture<String> futureField;
+          |public interface UnexpectedGenericConfig {
+          |    CompletableFuture<String> futureField();
           |}
           |""".stripMargin
       )
@@ -63,27 +63,26 @@ class GenericTypeDeserializerGeneratorTest extends AnyFunSuite with Matchers {
           .filter(e => e.getSimpleName.toString == "futureField")
           .findFirst()
           .orElseThrow()
-          .asInstanceOf[VariableElement]
+          .asInstanceOf[ExecutableElement]
 
-        val wrapper = TypeMirrorWrapper.wrap(field.asType())
+        val wrapper = TypeMirrorWrapper.wrap(field.getReturnType)
         val property = ast.properties.head
         val typeElementWrapper = TypeElementWrapper.wrap(
           processingEnvironment.getTypeUtils
             .asElement(
-              processingEnvironment.getTypeUtils.erasure(field.asType())
+              processingEnvironment.getTypeUtils.erasure(field.getReturnType)
             )
             .asInstanceOf[TypeElement]
         )
 
         assertThatThrownBy(() =>
           generator.generateDeserializeMethod(
-            ast,
             property,
             ClassName.get(element),
-            field.asType(),
+            field.getReturnType,
             wrapper,
             typeElementWrapper,
-            get(field.asType()),
+            get(field.getReturnType),
             null,
             injector.getInstance(classOf[FieldNameGenerator]),
             injector.getInstance(classOf[MethodNames])
@@ -118,11 +117,11 @@ class GenericTypeDeserializerGeneratorTest extends AnyFunSuite with Matchers {
           |
           |@Config(requireSerialization = false)
           |@PassIn
-          |public class NestedGenericConfig {
-          |    public List<List<String>> listOfList;
-          |    public Set<Set<Integer>> setOfSet;
-          |    public Map<String, Map<String, Boolean>> mapOfMap;
-          |    public List<CustomType> listOfCustom;
+          |public interface NestedGenericConfig {
+          |    List<List<String>> listOfList();
+          |    Set<Set<Integer>> setOfSet();
+          |    Map<String, Map<String, Boolean>> mapOfMap();
+          |    List<CustomType> listOfCustom();
           |}
           |
           |class CustomType {}
@@ -160,28 +159,28 @@ class GenericTypeDeserializerGeneratorTest extends AnyFunSuite with Matchers {
         var i = 0
         element.getEnclosedElements
           .stream()
-          .filter(e => e.getKind.isField)
-          .map(e => e.asInstanceOf[VariableElement])
-          .forEach(field => {
-            val wrapper = TypeMirrorWrapper.wrap(field.asType())
+          .filter(e => e.getKind == ElementKind.METHOD)
+          .map(e => e.asInstanceOf[ExecutableElement])
+          .forEach(method => {
+            val wrapper = TypeMirrorWrapper.wrap(method.getReturnType)
             val property = ast.properties(i)
             i += 1
             val typeElementWrapper = TypeElementWrapper.wrap(
               processingEnvironment.getTypeUtils
                 .asElement(
-                  processingEnvironment.getTypeUtils.erasure(field.asType())
+                  processingEnvironment.getTypeUtils
+                    .erasure(method.getReturnType)
                 )
                 .asInstanceOf[TypeElement]
             )
 
             val result = generator.generateDeserializeMethod(
-              ast,
               property,
               ClassName.get(element),
-              field.asType(),
+              method.getReturnType,
               wrapper,
               typeElementWrapper,
-              get(field.asType()),
+              get(method.getReturnType),
               null,
               injector.getInstance(classOf[FieldNameGenerator]),
               injector.getInstance(classOf[MethodNames])
@@ -189,6 +188,7 @@ class GenericTypeDeserializerGeneratorTest extends AnyFunSuite with Matchers {
             assertThat(result).isNotNull
             assertThat(result.toString).isNotBlank()
           })
+        assertThat(i).isEqualTo(4)
       })
       .thenExpectThat()
       .compilationSucceeds()

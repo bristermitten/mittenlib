@@ -8,67 +8,41 @@ import org.bukkit.Material;
 
 @Config
 @NamingPattern(NamingPatterns.LOWER_KEBAB_CASE)
-public class TestDataDTO {
-    boolean a;
-    Material b;
-    int c;
-    int d;
-    int e;
-    Map<Integer, Material> f;
+public interface TestDataDTO {
+    boolean a();
 
-    int g;
+    Material b();
 
-    int h;
+    int c();
 
-    Material i;
+    int d();
 
-    int j;
-    int k;
+    int e();
 
-    LGsonDTO l;
-    Material m;
-    Material n;
-    Material o;
+    Map<Integer, Material> f();
 
-    @Override
-    public String toString() {
-        return "TestDataGson{"
-                + "a="
-                + a
-                + ", b="
-                + b
-                + ", c="
-                + c
-                + ", d="
-                + d
-                + ", e="
-                + e
-                + ", f="
-                + f
-                + ", g="
-                + g
-                + ", h="
-                + h
-                + ", i="
-                + i
-                + ", j="
-                + j
-                + ", k="
-                + k
-                + ", l="
-                + l
-                + ", m="
-                + m
-                + ", n="
-                + n
-                + ", o="
-                + o
-                + '}';
-    }
+    int g();
+
+    int h();
+
+    Material i();
+
+    int j();
+
+    int k();
+
+    LGsonDTO l();
+
+    Material m();
+
+    Material n();
+
+    Material o();
 
     @Config
-    static class LGsonDTO {
-        String p;
-        int q;
+    interface LGsonDTO {
+        String p();
+
+        int q();
     }
 }

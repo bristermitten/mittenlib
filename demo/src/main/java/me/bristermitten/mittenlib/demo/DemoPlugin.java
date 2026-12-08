@@ -23,14 +23,12 @@ public class DemoPlugin extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(this, this);
         injector = MittenLib.withDefaults(this)
                 .addModule(new GUIModule()) // setup the GUI features
-                .config(new ConfigLoaderModule()) // setup the config module
+                .configs(DemoConfigImpl.CONFIG) // setup the config
                 .setup();
 
         counterGUI = injector.getInstance(DemoCounterGUI.class);
 
         DemoConfig config = injector.getInstance(DemoConfig.class);
-
-        System.out.println(config);
     }
 
     @EventHandler

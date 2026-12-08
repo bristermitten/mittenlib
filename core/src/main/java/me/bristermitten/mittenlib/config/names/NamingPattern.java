@@ -5,14 +5,14 @@ import java.lang.annotation.Target;
 import me.bristermitten.mittenlib.config.generate.CascadeToInnerClasses;
 
 /**
- * Defines a naming pattern for a class or field. See {@link NamingPatterns} for the available
+ * Defines a naming pattern for a config or property. See {@link NamingPatterns} for the available
  * patterns and why they are useful.
  */
-@Target({ElementType.TYPE, ElementType.FIELD})
+@Target({ElementType.TYPE, ElementType.METHOD})
 @CascadeToInnerClasses
 public @interface NamingPattern {
     /**
-     * The naming pattern to use for the annotated class or field.
+     * The naming pattern to use for the annotated interface or method.
      *
      * @return the naming pattern to use
      */

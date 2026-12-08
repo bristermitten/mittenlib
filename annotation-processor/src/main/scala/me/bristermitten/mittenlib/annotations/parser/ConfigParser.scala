@@ -118,6 +118,13 @@ class ConfigParser @Inject() (
         s"Enums cannot be annotated with @Config"
       ).invalidNel
     }
+    if (element.getKind != ElementKind.INTERFACE) {
+      return ParserError(
+        element,
+        s"@Config can only be applied to interfaces, but ${element.getSimpleName} is not one. " +
+          "Declare it as an interface with a method per property, using default methods for default values."
+      ).invalidNel
+    }
     val wrapper = TypeElementWrapper.wrap(element)
     val name = ClassName.get(element)
 
@@ -150,17 +157,12 @@ class ConfigParser @Inject() (
     // Settings
     val settings = getSettings(element)
 
-    // Parents/Superclasses
-    val parentMirrors =
-      (element.getSuperclass :: element.getInterfaces.asScala.toList)
-        .filter(_.getKind != TypeKind.NONE)
-
-    val parents = parentMirrors
+    // Parent interfaces
+    val parents = element.getInterfaces.asScala.toList
       .map(TypeMirrorWrapper.wrap)
       .flatMap(_.getTypeElement.toScala)
       .map(_.unwrap())
       .map(ClassName.get)
-      .filter(_ != ClassName.OBJECT)
 
     val structureV = if (wrapper.hasAnnotation(classOf[ConfigUnion])) {
       (enclosedConfigsV, propertiesV)
@@ -204,56 +206,27 @@ class ConfigParser @Inject() (
         .andThen(identity)
     } else if (parents.isEmpty) {
       (enclosedConfigsV, propertiesV).mapN { (enclosed, properties) =>
-        ConfigStructure.Atomic(
+        ConfigStructure.Atomic(name, settings, properties, enclosed)
+      }
+    } else {
+      (enclosedConfigsV, propertiesV).mapN { (enclosed, properties) =>
+        ConfigStructure.Intersection(
           name,
-          wrapper.isInterface,
-          None,
+          parents,
           settings,
           properties,
           enclosed
         )
       }
-    } else {
-      if (wrapper.isClass) {
-        if (parents.size > 1) {
-          ParserError(
-            element,
-            s"Class ${element.getSimpleName} cannot extend more than one parent"
-          ).invalidNel
-        } else {
-          (enclosedConfigsV, propertiesV).mapN { (enclosed, properties) =>
-            ConfigStructure.Atomic(
-              name,
-              wrapper.isInterface,
-              Some(parents.head),
-              settings,
-              properties,
-              enclosed
-            )
-          }
-        }
-      } else {
-        (enclosedConfigsV, propertiesV).mapN { (enclosed, properties) =>
-          ConfigStructure.Intersection(
-            name,
-            parents,
-            settings,
-            properties,
-            enclosed
-          )
-        }
-      }
     }
 
     structureV.andThen { structure =>
-      val properties = structure.properties
-      val c1 = verifyZeroArgConstructor(element, properties)
-      val c2 = verifySerializationRequirement(element, structure)
-      val c3 = verifyDynamicInitializationRequirement(element, structure)
-      val c4 = verifyTransientMethods(element)
-      val c5 = verifyConstValPlacement(element)
+      val c1 = verifySerializationRequirement(element, structure)
+      val c2 = verifyDynamicInitializationRequirement(element, structure)
+      val c3 = verifyTransientMethods(element)
+      val c4 = verifyConstValPlacement(element)
 
-      (c1, c2, c3, c4, c5).mapN { (_, _, _, _, _) =>
+      (c1, c2, c3, c4).mapN { (_, _, _, _) =>
         putInCache(structure, element)
         structure
       }
@@ -558,35 +531,6 @@ class ConfigParser @Inject() (
     }
   }
 
-  private def verifyZeroArgConstructor(
-      element: TypeElement,
-      properties: List[Property]
-  ): ValidatedNel[ParserError, Unit] = {
-    val hasAnyDefault = properties.exists(_.hasDefault)
-    if (hasAnyDefault && element.getKind == ElementKind.CLASS) {
-      val noArgConstructor = element.getEnclosedElements.asScala
-        .filter(_.getKind == ElementKind.CONSTRUCTOR)
-        .map(_.asInstanceOf[ExecutableElement])
-        .find(_.getParameters.isEmpty)
-
-      noArgConstructor match {
-        case None =>
-          ParserError(
-            element,
-            s"Class ${element.getSimpleName} has fields with default values, but is missing an accessible (non-private) zero-arguments constructor"
-          ).invalidNel
-        case Some(c) if c.getModifiers.contains(Modifier.PRIVATE) =>
-          ParserError(
-            element,
-            s"Class ${element.getSimpleName} has fields with default values, but is missing an accessible (non-private) zero-arguments constructor"
-          ).invalidNel
-        case _ => ().validNel
-      }
-    } else {
-      ().validNel
-    }
-  }
-
   private def verifySerializationRequirement(
       element: TypeElement,
       structure: ConfigStructure
@@ -662,129 +606,107 @@ class ConfigParser @Inject() (
       element: TypeElement,
       namingPattern: Option[NamingPattern]
   ): ValidatedNel[ParserError, List[Property]] = {
-    val wrapper = TypeElementWrapper.wrap(element)
-    val elementsList = if (wrapper.isClass) {
-      elementsFinder.getApplicableVariableElements(element)
-    } else if (wrapper.isInterface) {
-      elementsFinder.getPropertyMethods(element)
-    } else {
-      Nil
-    }
+    elementsFinder
+      .getPropertyMethods(element)
+      .map { propertyElement =>
+        val propertyName = propertyElement.getSimpleName.toString
+        val propertyTypeMirror = TypesUtil.getType(propertyElement)
 
-    elementsList.map { propertyElement =>
-      val propertyName = propertyElement.getSimpleName.toString
-      val propertyTypeMirror = TypesUtil.getType(propertyElement)
+        val configName = Option(
+          typesUtil.getAnnotation(propertyElement, classOf[ConfigName])
+        ).map(_.value())
+        val namingPatternSub = Option(
+          typesUtil.getAnnotation(propertyElement, classOf[NamingPattern])
+        ).orElse(namingPattern)
+        val isNullable = typesUtil.isNullable(propertyElement)
 
-      val configName = Option(
-        typesUtil.getAnnotation(propertyElement, classOf[ConfigName])
-      ).map(_.value())
-      val namingPatternSub = Option(
-        typesUtil.getAnnotation(propertyElement, classOf[NamingPattern])
-      ).orElse(namingPattern)
-      val isNullable = typesUtil.isNullable(propertyElement)
-
-      val enumParsingScheme = Option(
-        typesUtil.getAnnotation(propertyElement, classOf[EnumParsingScheme])
-      )
-      if (
-        enumParsingScheme.isDefined &&
-        propertyElement.getAnnotation(classOf[EnumParsingScheme]) != null &&
-        !TypeMirrorWrapper.wrap(propertyTypeMirror).isEnum
-      ) {
-        MessagerUtils.warning(
-          propertyElement,
-          ConfigVerificationErrors.ENUM_PARSING_SCHEME_NOT_ENUM
+        val enumParsingScheme = Option(
+          typesUtil.getAnnotation(propertyElement, classOf[EnumParsingScheme])
         )
-      }
+        if (
+          enumParsingScheme.isDefined &&
+          propertyElement.getAnnotation(classOf[EnumParsingScheme]) != null &&
+          !TypeMirrorWrapper.wrap(propertyTypeMirror).isEnum
+        ) {
+          MessagerUtils.warning(
+            propertyElement,
+            ConfigVerificationErrors.ENUM_PARSING_SCHEME_NOT_ENUM
+          )
+        }
 
-      val hasDefault = propertyElement match {
-        case m: ExecutableElement => m.isDefault
-        case f: VariableElement   =>
-          trees
-            .flatMap { t =>
-              Option(t.getPath(f)).map { path =>
-                val tree = path.getLeaf.asInstanceOf[VariableTree]
-                tree.getInitializer != null
+        val hasDefault = propertyElement.isDefault
+
+        val constraints = parseConstraints(propertyElement)
+
+        val defaultLiteral =
+          if (hasDefault) getLiteralReturnValue(propertyElement) else None
+        val defaultValueValidation =
+          parseType(propertyTypeMirror, propertyElement, constraints)
+            .andThen { pType =>
+              defaultLiteral match {
+                case Some(dv) =>
+                  validateDefaultValue(propertyElement, propertyName, pType, dv)
+                    .map(_ => pType)
+                case None => pType.validNel
               }
             }
-            .getOrElse(true)
-      }
 
-      val constraints = parseConstraints(propertyElement)
-
-      val defaultValueValidation = if (hasDefault) {
-        val dvOpt = propertyElement match {
-          case f: VariableElement   => getLiteralInitializerValue(f)
-          case m: ExecutableElement => getLiteralReturnValue(m)
+        val property = defaultValueValidation.map { pType =>
+          Property(
+            propertyName,
+            pType,
+            isNullable,
+            hasDefault,
+            namingPatternSub,
+            configName,
+            ClassName.get(element),
+            propertyElement
+          )
         }
-        dvOpt match {
-          case Some(dv) =>
-            parseType(propertyTypeMirror, propertyElement, constraints)
-              .andThen { pType =>
-                validateDefaultValue(propertyElement, propertyName, pType, dv)
-                  .map(_ => pType)
-              }
-          case None =>
-            parseType(propertyTypeMirror, propertyElement, constraints)
-        }
-      } else {
-        parseType(propertyTypeMirror, propertyElement, constraints)
-      }
 
-      val property = defaultValueValidation.map { pType =>
-        Property(
-          propertyName,
-          pType,
-          isNullable,
-          hasDefault,
-          namingPatternSub,
-          configName,
-          ClassName.get(element),
-          propertyElement
-        )
-      }
-
-      Option(propertyElement.getAnnotation(classOf[ConstVal])) match {
-        case None           => property
-        case Some(constVal) =>
-          val method = propertyElement.asInstanceOf[ExecutableElement]
-          overriddenUnionMethod(method) match {
-            case None =>
-              ParserError(
-                method,
-                "@ConstVal must override a String method of a @ConfigUnion"
-              ).invalidNel
-            case Some(_) if method.getAnnotation(classOf[ConfigName]) != null =>
-              ParserError(
-                method,
-                "@ConfigName cannot be used with @ConstVal; the key comes from the union root"
-              ).invalidNel
-            case Some(_) if method.isDefault =>
-              ParserError(
-                method,
-                "A union tag cannot be a default method"
-              ).invalidNel
-            case Some((union, root)) =>
-              // the union reads the tag, so its naming rules decide the key
-              property.map(
-                _.copy(
-                  hasDefault = false,
-                  constValue = Some(constVal.value()),
-                  configName = Option(
-                    typesUtil.getAnnotation(root, classOf[ConfigName])
-                  ).map(_.value()),
-                  namingPattern = Option(
-                    typesUtil.getAnnotation(root, classOf[NamingPattern])
-                  ).orElse(
-                    Option(
-                      typesUtil.getAnnotation(union, classOf[NamingPattern])
+        Option(propertyElement.getAnnotation(classOf[ConstVal])) match {
+          case None           => property
+          case Some(constVal) =>
+            val method = propertyElement.asInstanceOf[ExecutableElement]
+            overriddenUnionMethod(method) match {
+              case None =>
+                ParserError(
+                  method,
+                  "@ConstVal must override a String method of a @ConfigUnion"
+                ).invalidNel
+              case Some(_)
+                  if method.getAnnotation(classOf[ConfigName]) != null =>
+                ParserError(
+                  method,
+                  "@ConfigName cannot be used with @ConstVal; the key comes from the union root"
+                ).invalidNel
+              case Some(_) if method.isDefault =>
+                ParserError(
+                  method,
+                  "A union tag cannot be a default method"
+                ).invalidNel
+              case Some((union, root)) =>
+                // the union reads the tag, so its naming rules decide the key
+                property.map(
+                  _.copy(
+                    hasDefault = false,
+                    constValue = Some(constVal.value()),
+                    configName = Option(
+                      typesUtil.getAnnotation(root, classOf[ConfigName])
+                    ).map(_.value()),
+                    namingPattern = Option(
+                      typesUtil.getAnnotation(root, classOf[NamingPattern])
+                    ).orElse(
+                      Option(
+                        typesUtil.getAnnotation(union, classOf[NamingPattern])
+                      )
                     )
                   )
                 )
-              )
-          }
+            }
+        }
       }
-    }.sequence
+      .sequence
   }
 
   private def getSettings(element: TypeElement): ConfigSettings = {
@@ -969,18 +891,6 @@ class ConfigParser @Inject() (
     trees.flatMap { t =>
       Option(t.getPath(element)).map(_.getLeaf)
     }
-
-  private def getLiteralInitializerValue(
-      element: VariableElement
-  ): Option[Any] = {
-    getASTLeaf(element).flatMap {
-      case vt: VariableTree =>
-        Option(vt.getInitializer).flatMap { init =>
-          getExpressionValue(init)
-        }
-      case _ => None
-    }
-  }
 
   private def getLiteralReturnValue(element: ExecutableElement): Option[Any] = {
     getASTLeaf(element).flatMap {
@@ -1230,7 +1140,7 @@ class ConfigParser @Inject() (
       structure: ConfigStructure
   ): List[ClassName] =
     structure match {
-      case a: ConfigStructure.Atomic       => a.parentClass.toList
+      case _: ConfigStructure.Atomic       => Nil
       case i: ConfigStructure.Intersection => i.roots
       case u: ConfigStructure.Union        => u.parents
     }
@@ -1250,6 +1160,6 @@ class ConfigParser @Inject() (
 
     generatedTypeCache.put(
       element,
-      classNameGenerator.getConcreteConfigClassName(ast).canonicalName()
+      classNameGenerator.translateConfigClassName(ast).canonicalName()
     )
   }

@@ -20,8 +20,8 @@ class UsingInvalidTypesTest extends AnyFunSuite with Matchers {
           |import java.util.Map;
           |import me.bristermitten.mittenlib.config.*;
           |@Config
-          |public class OverriddenNameDTO {
-          |    public int clone;
+          |public interface OverriddenNameDTO {
+          |    int clone();
           |}
           |""".stripMargin
       )
@@ -33,8 +33,8 @@ class UsingInvalidTypesTest extends AnyFunSuite with Matchers {
           |import java.util.Map;
           |import me.bristermitten.mittenlib.config.*;
           |@Config
-          |public class OtherDTO {
-          |    public me.bristermitten.mittenlib.tests.OverriddenName fail;
+          |public interface OtherDTO {
+          |    me.bristermitten.mittenlib.tests.OverriddenName fail();
           |}
           |""".stripMargin
       )
@@ -56,8 +56,8 @@ class UsingInvalidTypesTest extends AnyFunSuite with Matchers {
           |import java.util.Map;
           |import me.bristermitten.mittenlib.config.*;
           |@Config
-          |public class OverriddenNameDTO {
-          |    public DefinitelyAnInvalidNameIHope what;
+          |public interface OverriddenNameDTO {
+          |    DefinitelyAnInvalidNameIHope what();
           |}
           |""".stripMargin
       )

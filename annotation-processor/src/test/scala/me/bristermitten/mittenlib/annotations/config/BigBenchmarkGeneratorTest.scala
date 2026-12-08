@@ -1,6 +1,8 @@
 package me.bristermitten.mittenlib.annotations.config
 
 import com.palantir.javapoet.ClassName
+import com.palantir.javapoet.MethodSpec
+import javax.lang.model.element.Modifier
 import com.palantir.javapoet.TypeName
 import com.palantir.javapoet.TypeSpec
 import io.toolisticon.cute.Cute
@@ -27,14 +29,22 @@ class BigBenchmarkGeneratorTest
 
   test("generateFullConfigClassName") {
     val builder = TypeSpec
-      .classBuilder(
+      .interfaceBuilder(
         ClassName.get("me.bristermitten.mittenlib.tests", "BenchmarkDTO")
       )
       .addAnnotation(classOf[Config])
 
     alphabetNames
       .limit(250)
-      .forEach(name => builder.addField(TypeName.INT, name))
+      .forEach(name =>
+        builder.addMethod(
+          MethodSpec
+            .methodBuilder(name)
+            .addModifiers(Modifier.PUBLIC, Modifier.ABSTRACT)
+            .returns(TypeName.INT)
+            .build()
+        )
+      )
 
     val build = builder.build()
 

@@ -88,20 +88,6 @@ class ConfigurationClassNameGenerator @Inject() (
         ConfigurationClassNameGenerator.translateConfigClassName(className)
     }
 
-  def getPublicClassName(ast: ConfigStructure): ClassName =
-    ast match {
-      case a: ConfigStructure.Atomic if a.isInterface => a.name
-      case _: ConfigStructure.Intersection            => ast.name
-      case _: ConfigStructure.Union                   => ast.name
-      case _ => translateConfigClassName(ast)
-    }
-
-  def getConcreteConfigClassName(ast: ConfigStructure): ClassName =
-    ast match {
-      case a: ConfigStructure.Atomic if !a.isInterface => a.name
-      case _ => translateConfigClassName(ast)
-    }
-
   private def translateDTOParameters(
       mirror: TypeMirror,
       getConfigClassName: TypeMirror => TypeName
@@ -132,7 +118,7 @@ class ConfigurationClassNameGenerator @Inject() (
     publicPropertyClassName(p.typeMirror)
 
   def publicPropertyClassName(mirror: TypeMirror): TypeName =
-    getPropertyClassName(mirror, getPublicClassName, publicPropertyClassName)
+    getPropertyClassName(mirror, _.name, publicPropertyClassName)
 
   private def getPropertyClassName(
       mirror: TypeMirror,
@@ -179,7 +165,7 @@ class ConfigurationClassNameGenerator @Inject() (
     property.name + "KeyValidationError"
 
   def getDefaultMethodAccessClassName(ast: ConfigStructure): ClassName =
-    val concreteConfigClassName = getConcreteConfigClassName(ast)
+    val concreteConfigClassName = translateConfigClassName(ast)
     val simpleName = ast.name.simpleName()
     val cleanName =
       if (simpleName.endsWith("DTO")) simpleName.dropRight(3) else simpleName
@@ -189,9 +175,6 @@ class ConfigurationClassNameGenerator @Inject() (
 
   def getLoaderModuleClassName(packageName: String): ClassName =
     ClassName.get(packageName, CONFIG_LOADER_MODULE_NAME)
-
-  def getProvidesProviderMethodName(simpleName: String): String =
-    "provide" + simpleName + PROVIDER_SUFFIX
 
   def getProvidesMethodName(simpleName: String): String =
     "provide" + simpleName
@@ -233,7 +216,7 @@ class ConfigurationClassNameGenerator @Inject() (
       .getOrElse(
         throw new IllegalStateException("Not a config type: " + typeMirror)
       )
-    val publicName = getPublicClassName(ast)
+    val publicName = ast.name
     val safePkg = publicName.packageName().replace('.', '_')
     val prefix = if (safePkg.isEmpty) "" else safePkg + "_"
     Strings.uncapitalize(
@@ -279,12 +262,8 @@ class ConfigurationClassNameGenerator @Inject() (
     }
 
   def getInnerDaoName(ast: ConfigStructure): ClassName =
-    val isInterface = ast match {
-      case a: ConfigStructure.Atomic       => a.isInterface
-      case _: ConfigStructure.Intersection => true
-      case _: ConfigStructure.Union        => false
-    }
     val hasAnyDefaultValue = ast.properties
       .exists(configStructureAnalysis.hasDefaultOrIsInitializable)
-    if (isInterface && hasAnyDefaultValue) getDefaultMethodAccessClassName(ast)
+    if (!ast.isInstanceOf[ConfigStructure.Union] && hasAnyDefaultValue)
+      getDefaultMethodAccessClassName(ast)
     else null

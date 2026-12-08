@@ -23,12 +23,12 @@ class NestedDefaultsTest extends AnyFunSuite with Matchers {
             |
             |@Source("config.yml")
             |@Config
-            |public class NestedDefaultsConfigDTO {
-            |    public NestedConfigDTO nestedConfig;
+            |public interface NestedDefaultsConfigDTO {
+            |    NestedConfigDTO nestedConfig();
             |
             |    @Config
-            |    public static class NestedConfigDTO {
-            |        public int value = 5;
+            |    interface NestedConfigDTO {
+            |        default int value() { return 5; }
             |    }
             |}
             |""".stripMargin
@@ -52,16 +52,16 @@ class NestedDefaultsTest extends AnyFunSuite with Matchers {
             |
             |@Source("config.yml")
             |@Config
-            |public class DeeplyNestedDefaultsConfigDTO {
-            |    public Level1 level1;
+            |public interface DeeplyNestedDefaultsConfigDTO {
+            |    Level1 level1();
             |
             |    @Config
-            |    public static class Level1 {
-            |        public Level2 level2;
+            |    interface Level1 {
+            |        Level2 level2();
             |
             |        @Config
-            |        public static class Level2 {
-            |            public int value = 5;
+            |        interface Level2 {
+            |            default int value() { return 5; }
             |        }
             |    }
             |}

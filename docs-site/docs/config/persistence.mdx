@@ -4,14 +4,14 @@ MittenLib's configuration system supports both deserialization (reading from a f
 
 ## Saving Default Values
 
-When a configuration file is loaded, fields that are not present in the file will use their default values (if specified in your DTO or Interface). You can save these default values back to the config file using the `save()` method on a `ReadingConfigProvider`.
+When a configuration file is loaded, fields that are not present in the file will use their default values (from `default` methods). You can save these default values back to the config file using the `save()` method on a `SaveableConfigProvider`.
 
 By default, `save()` merges missing fields into the configuration file without overriding existing values. This ensures that user modifications are preserved while "upgrading" the file with new settings.
 
 ```java
-// Inject a ConfigProvider (specifically a ReadingConfigProvider)
+// Inject a SaveableConfigProvider to be able to save
 @Inject
-private ReadingConfigProvider<SQLConfig> configProvider;
+private SaveableConfigProvider<SQLConfig> configProvider;
 
 public void saveDefaults() {
         SQLConfig config = configProvider.get();

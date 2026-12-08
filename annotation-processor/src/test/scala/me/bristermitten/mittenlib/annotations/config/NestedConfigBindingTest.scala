@@ -14,7 +14,7 @@ class NestedConfigBindingTest extends AnyFunSuite with Matchers {
       .withProcessors(new ConfigProcessor())
       .compile(
         JavaFileObjects.forSourceString(
-          "me.bristermitten.mittenlib.tests.RootConfigDTO",
+          "me.bristermitten.mittenlib.tests.RootConfig",
           """
           |package me.bristermitten.mittenlib.tests;
           |
@@ -23,17 +23,17 @@ class NestedConfigBindingTest extends AnyFunSuite with Matchers {
           |
           |@Source("config.yml")
           |@Config(requireDynamicInitialization = false)
-          |public class RootConfigDTO {
-          |    public ChildConfigDTO child;
+          |public interface RootConfig {
+          |    ChildConfig child();
           |
           |    @Config
-          |    public static class ChildConfigDTO {
-          |        public int i;
-          |        public GrandChildConfigDTO grandChild;
+          |    interface ChildConfig {
+          |        int i();
+          |        GrandChildConfig grandChild();
           |
           |        @Config
-          |        public static class GrandChildConfigDTO {
-          |            public String s;
+          |        interface GrandChildConfig {
+          |            String s();
           |        }
           |    }
           |}
@@ -104,7 +104,7 @@ class NestedConfigBindingTest extends AnyFunSuite with Matchers {
       .withProcessors(new ConfigProcessor())
       .compile(
         JavaFileObjects.forSourceString(
-          "me.bristermitten.mittenlib.tests.AmbiguousConfigDTO",
+          "me.bristermitten.mittenlib.tests.AmbiguousConfig",
           """
           |package me.bristermitten.mittenlib.tests;
           |
@@ -113,13 +113,13 @@ class NestedConfigBindingTest extends AnyFunSuite with Matchers {
           |
           |@Source("config.yml")
           |@Config(requireDynamicInitialization = false)
-          |public class AmbiguousConfigDTO {
-          |    public ChildConfigDTO first;
-          |    public ChildConfigDTO second;
+          |public interface AmbiguousConfig {
+          |    ChildConfig first();
+          |    ChildConfig second();
           |
           |    @Config
-          |    public static class ChildConfigDTO {
-          |        public int i;
+          |    interface ChildConfig {
+          |        int i();
           |    }
           |}
           |""".stripMargin
@@ -142,7 +142,7 @@ class NestedConfigBindingTest extends AnyFunSuite with Matchers {
       .withProcessors(new ConfigProcessor())
       .compile(
         JavaFileObjects.forSourceString(
-          "me.bristermitten.mittenlib.tests.OverrideAmbiguousConfigDTO",
+          "me.bristermitten.mittenlib.tests.OverrideAmbiguousConfig",
           """
           |package me.bristermitten.mittenlib.tests;
           |
@@ -152,14 +152,14 @@ class NestedConfigBindingTest extends AnyFunSuite with Matchers {
           |
           |@Source("config.yml")
           |@Config(requireDynamicInitialization = false)
-          |public class OverrideAmbiguousConfigDTO {
+          |public interface OverrideAmbiguousConfig {
           |    @BindProperty
-          |    public ChildConfigDTO first;
-          |    public ChildConfigDTO second;
+          |    ChildConfig first();
+          |    ChildConfig second();
           |
           |    @Config
-          |    public static class ChildConfigDTO {
-          |        public int i;
+          |    interface ChildConfig {
+          |        int i();
           |    }
           |}
           |""".stripMargin
@@ -185,7 +185,7 @@ class NestedConfigBindingTest extends AnyFunSuite with Matchers {
       .withProcessors(new ConfigProcessor())
       .compile(
         JavaFileObjects.forSourceString(
-          "me.bristermitten.mittenlib.tests.DoubleOverrideConfigDTO",
+          "me.bristermitten.mittenlib.tests.DoubleOverrideConfig",
           """
           |package me.bristermitten.mittenlib.tests;
           |
@@ -195,15 +195,15 @@ class NestedConfigBindingTest extends AnyFunSuite with Matchers {
           |
           |@Source("config.yml")
           |@Config(requireDynamicInitialization = false)
-          |public class DoubleOverrideConfigDTO {
+          |public interface DoubleOverrideConfig {
           |    @BindProperty
-          |    public ChildConfigDTO first;
+          |    ChildConfig first();
           |    @BindProperty
-          |    public ChildConfigDTO second;
+          |    ChildConfig second();
           |
           |    @Config
-          |    public static class ChildConfigDTO {
-          |        public int i;
+          |    interface ChildConfig {
+          |        int i();
           |    }
           |}
           |""".stripMargin

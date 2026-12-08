@@ -1,13 +1,11 @@
 package me.bristermitten.mittenlib.annotations.integration.enums
 
-import com.google.inject.{AbstractModule, Guice, Injector, Key, TypeLiteral}
-import com.google.inject.util.Types
+import com.google.inject.{AbstractModule, Guice, Injector, Key}
 import me.bristermitten.mittenlib.MittenLibConsumer
 import me.bristermitten.mittenlib.annotations.integration.ConfigLoaderModule
 import me.bristermitten.mittenlib.annotations.util.IntegrationTests.loadResourceString
 import me.bristermitten.mittenlib.config.{
   Configuration,
-  DeserializationFunction,
   SerializationContext,
   SerializationFunction
 }
@@ -49,40 +47,16 @@ class EnumIntegrationTest
     val fileContents =
       loadResourceString("integration/enums/TestEnumConfig_1.yml")
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[TestEnumConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[TestEnumConfig]]]
+    val deserializerKey = Key.get(classOf[TestEnumConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[TestEnumConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[TestEnumConfig]]]
+    val serializerKey = Key.get(classOf[TestEnumConfigSerializer])
 
     val config = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(
-          null,
-          classOf[TestEnumConfig],
-          classOf[TestEnumConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        TestEnumConfigImpl.config(null)
       )
       .getOrThrow()
       .get()
@@ -96,40 +70,16 @@ class EnumIntegrationTest
     val fileContents =
       loadResourceString("integration/enums/TestEnumConfig_1.yml")
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[TestEnumCascadeConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[TestEnumCascadeConfig]]]
+    val deserializerKey = Key.get(classOf[TestEnumCascadeConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[TestEnumCascadeConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[TestEnumCascadeConfig]]]
+    val serializerKey = Key.get(classOf[TestEnumCascadeConfigSerializer])
 
     val config = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(
-          null,
-          classOf[TestEnumCascadeConfig],
-          classOf[TestEnumCascadeConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        TestEnumCascadeConfigImpl.config(null)
       )
       .getOrThrow()
       .get()
@@ -143,40 +93,16 @@ class EnumIntegrationTest
     val fileContents =
       loadResourceString("integration/enums/TestEnumConfig_invalid.yml")
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[TestEnumConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[TestEnumConfig]]]
+    val deserializerKey = Key.get(classOf[TestEnumConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[TestEnumConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[TestEnumConfig]]]
+    val serializerKey = Key.get(classOf[TestEnumConfigSerializer])
 
     val provider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(
-          null,
-          classOf[TestEnumConfig],
-          classOf[TestEnumConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        TestEnumConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -189,40 +115,16 @@ class EnumIntegrationTest
     val fileContents =
       loadResourceString("integration/enums/TestEnumConfig_1.yml")
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[TestEnumConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[TestEnumConfig]]]
+    val deserializerKey = Key.get(classOf[TestEnumConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[TestEnumConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[TestEnumConfig]]]
+    val serializerKey = Key.get(classOf[TestEnumConfigSerializer])
 
     val provider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(
-          null,
-          classOf[TestEnumConfig],
-          classOf[TestEnumConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        TestEnumConfigImpl.config(null)
       )
       .getOrThrow()
 

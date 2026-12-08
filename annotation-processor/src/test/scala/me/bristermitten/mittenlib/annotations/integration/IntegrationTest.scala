@@ -1,7 +1,6 @@
 package me.bristermitten.mittenlib.annotations.integration
 
-import com.google.inject.{AbstractModule, Guice, Injector, Key, TypeLiteral}
-import com.google.inject.util.Types
+import com.google.inject.{AbstractModule, Guice, Injector, Key}
 import java.io.IOException
 import java.util.HashMap
 import java.util.List
@@ -11,7 +10,6 @@ import me.bristermitten.mittenlib.MittenLibConsumer
 import me.bristermitten.mittenlib.annotations.util.IntegrationTests.loadResourceString
 import me.bristermitten.mittenlib.config.{
   Configuration,
-  DeserializationFunction,
   SerializationContext,
   SerializationFunction
 }
@@ -51,16 +49,7 @@ class IntegrationTest
   }
 
   test("testBindingExists") {
-    val key = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[InterfaceConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[InterfaceConfig]]]
+    val key = Key.get(classOf[InterfaceConfigDeserializer])
     val instance = injector.getInstance(key)
     instance should not be null
   }
@@ -69,40 +58,16 @@ class IntegrationTest
     val fileContents =
       loadResourceString("integration/InterfaceConfig_dummy.yml")
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[InterfaceConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[InterfaceConfig]]]
+    val deserializerKey = Key.get(classOf[InterfaceConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[InterfaceConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[InterfaceConfig]]]
+    val serializerKey = Key.get(classOf[InterfaceConfigSerializer])
 
     val stringReaderProvider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(
-          null,
-          classOf[InterfaceConfig],
-          classOf[InterfaceConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        InterfaceConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -125,203 +90,20 @@ class IntegrationTest
     interfaceConfig.child().id() shouldBe "pee"
   }
 
-  test("testClassConfig") {
-    val fileContents =
-      loadResourceString("integration/InterfaceConfig_dummy.yml")
-
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ClassConfigImpl]]]
-
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ClassConfigImpl]]]
-
-    val stringReaderProvider = injector
-      .getInstance(classOf[ConfigProviderFactory])
-      .createStringReaderProvider(
-        injector.getInstance(classOf[YamlFileType]),
-        fileContents,
-        new Configuration(
-          null,
-          classOf[ClassConfigImpl],
-          classOf[ClassConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
-      )
-      .getOrThrow()
-
-    val classConfig = stringReaderProvider.get()
-
-    classConfig should not be null
-    classConfig.name() shouldBe "a"
-
-    import scala.jdk.CollectionConverters.*
-    val children = classConfig.children().asScala.toList
-    children should have size 1
-    children.head shouldBe new InterfaceConfigImpl(
-      "b",
-      4,
-      List.of(new InterfaceConfigImpl("c", 5, List.of(), null)),
-      null
-    )
-
-    classConfig.child() should not be null
-    classConfig.child().id() shouldBe "pee"
-    classConfig.defaultValue() shouldBe 1
-  }
-
-  test("testClassConfigIdenticalToInterface") {
-    val fileContents =
-      loadResourceString("integration/InterfaceConfig_dummy.yml")
-
-    val classDeserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ClassConfigImpl]]]
-
-    val classSerializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ClassConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ClassConfigImpl]]]
-
-    val interfaceDeserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[InterfaceConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[InterfaceConfig]]]
-
-    val interfaceSerializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[InterfaceConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[InterfaceConfig]]]
-
-    val classStringReaderProvider = injector
-      .getInstance(classOf[ConfigProviderFactory])
-      .createStringReaderProvider(
-        injector.getInstance(classOf[YamlFileType]),
-        fileContents,
-        new Configuration(
-          null,
-          classOf[ClassConfigImpl],
-          classOf[ClassConfigImpl]
-        ),
-        injector.getInstance(classDeserializerKey),
-        injector.getInstance(classSerializerKey)
-      )
-      .getOrThrow()
-
-    val interfaceStringReaderProvider = injector
-      .getInstance(classOf[ConfigProviderFactory])
-      .createStringReaderProvider(
-        injector.getInstance(classOf[YamlFileType]),
-        fileContents,
-        new Configuration(
-          null,
-          classOf[InterfaceConfig],
-          classOf[InterfaceConfigImpl]
-        ),
-        injector.getInstance(interfaceDeserializerKey),
-        injector.getInstance(interfaceSerializerKey)
-      )
-      .getOrThrow()
-
-    val interfaceConfig = interfaceStringReaderProvider.get()
-    val config = classStringReaderProvider.get()
-
-    interfaceConfig.name() shouldBe config.name()
-    interfaceConfig.age() shouldBe config.age()
-
-    assertThat(interfaceConfig.children())
-      .usingRecursiveComparison()
-      .withEqualsForFields(
-        (a: InterfaceConfig.ChildConfig, b: ClassConfigImpl.ChildConfigImpl) =>
-          a.id() == b.id()
-      )
-      .isEqualTo(config.children())
-
-    assertThat(interfaceConfig.child())
-      .isNotNull()
-      .usingRecursiveComparison()
-      .isEqualTo(config.child())
-  }
-
   test("testIntersectionConfigParsing") {
     val fileContents =
       loadResourceString("integration/IntersectionConfig_1.yml")
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[IntersectionConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[IntersectionConfig]]]
+    val deserializerKey = Key.get(classOf[IntersectionConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[IntersectionConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[IntersectionConfig]]]
+    val serializerKey = Key.get(classOf[IntersectionConfigSerializer])
 
     val intersectionConfig = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(
-          null,
-          classOf[IntersectionConfig],
-          classOf[IntersectionConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        IntersectionConfigImpl.config(null)
       )
       .getOrThrow()
       .get()
@@ -334,44 +116,22 @@ class IntegrationTest
     val fileContents =
       loadResourceString("integration/IntersectionConfig_2.yml")
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[IntersectionConfig.ChildIntersectionConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[
-        DeserializationFunction[IntersectionConfig.ChildIntersectionConfig]
-      ]]
+    val deserializerKey = Key.get(
+      classOf[
+        IntersectionConfigDeserializer.ChildIntersectionConfigDeserializer
+      ]
+    )
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[IntersectionConfig.ChildIntersectionConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[
-        SerializationFunction[IntersectionConfig.ChildIntersectionConfig]
-      ]]
+    val serializerKey = Key.get(
+      classOf[IntersectionConfigSerializer.ChildIntersectionConfigSerializer]
+    )
 
     val intersectionConfig2 = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(
-          null,
-          classOf[IntersectionConfig.ChildIntersectionConfig],
-          classOf[IntersectionConfigImpl.ChildIntersectionConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        IntersectionConfigImpl.ChildIntersectionConfigImpl.config(null)
       )
       .getOrThrow()
       .get()
@@ -385,36 +145,16 @@ class IntegrationTest
   test("testUnionConfigParsing") {
     val fileContents = loadResourceString("integration/UnionConfig_dummy.yml")
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[UnionConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[UnionConfig]]]
+    val deserializerKey = Key.get(classOf[UnionConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[UnionConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[UnionConfig]]]
+    val serializerKey = Key.get(classOf[UnionConfigSerializer])
 
     val classStringReaderProvider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(null, classOf[UnionConfig], classOf[UnionConfigImpl]),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        UnionConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -423,104 +163,6 @@ class IntegrationTest
     unionConfig should not be null
     unionConfig shouldBe a[UnionConfig.Child1Config]
     unionConfig.asInstanceOf[UnionConfig.Child1Config].hello() shouldBe "hi"
-  }
-
-  test("testNoNoArgConstructorClassConfig") {
-    val fileContents = "id: 42\nname: \"hello\""
-
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[NoNoArgConstructorConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[NoNoArgConstructorConfigImpl]]]
-
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[NoNoArgConstructorConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[NoNoArgConstructorConfigImpl]]]
-
-    val stringReaderProvider = injector
-      .getInstance(classOf[ConfigProviderFactory])
-      .createStringReaderProvider(
-        injector.getInstance(classOf[YamlFileType]),
-        fileContents,
-        new Configuration(
-          null,
-          classOf[NoNoArgConstructorConfigImpl],
-          classOf[NoNoArgConstructorConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
-      )
-      .getOrThrow()
-
-    val config = stringReaderProvider.get()
-
-    config should not be null
-    config.id() shouldBe 42
-    config.name() shouldBe "hello"
-  }
-
-  test("testConstructorAndDefaultValueConfig") {
-    val fileContents = "y: 42"
-
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ConstructorAndDefaultValueConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[
-        DeserializationFunction[ConstructorAndDefaultValueConfigImpl]
-      ]]
-
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ConstructorAndDefaultValueConfigImpl]
-          )
-        )
-      )
-      .asInstanceOf[Key[
-        SerializationFunction[ConstructorAndDefaultValueConfigImpl]
-      ]]
-
-    val stringReaderProvider = injector
-      .getInstance(classOf[ConfigProviderFactory])
-      .createStringReaderProvider(
-        injector.getInstance(classOf[YamlFileType]),
-        fileContents,
-        new Configuration(
-          null,
-          classOf[ConstructorAndDefaultValueConfigImpl],
-          classOf[ConstructorAndDefaultValueConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
-      )
-      .getOrThrow()
-
-    val config = stringReaderProvider.get()
-
-    config should not be null
-    config.x() shouldBe 3
-    config.y() shouldBe 42
   }
 
   test("testValidationConfigSuccess") {
@@ -535,36 +177,16 @@ class IntegrationTest
         |customValidated: "mitten-lib"
         |""".stripMargin
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ValidationConfig]]]
+    val deserializerKey = Key.get(classOf[ValidationConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ValidationConfig]]]
+    val serializerKey = Key.get(classOf[ValidationConfigSerializer])
 
     val stringReaderProvider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(null, classOf[ValidationConfig]),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        ValidationConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -592,36 +214,16 @@ class IntegrationTest
         |customValidated: "not-mitten"
         |""".stripMargin
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ValidationConfig]]]
+    val deserializerKey = Key.get(classOf[ValidationConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ValidationConfig]]]
+    val serializerKey = Key.get(classOf[ValidationConfigSerializer])
 
     val provider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(null, classOf[ValidationConfig]),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        ValidationConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -630,7 +232,7 @@ class IntegrationTest
     }
     val message = exception.getMessage
     message should include(
-      "Configuration validation failed for class ValidationConfig with 7 violation(s):"
+      "Configuration validation failed for class ValidationConfigImpl with 7 violation(s):"
     )
     message should include(
       "Property 'positiveInt' (invalid value: -5): Must be positive"
@@ -683,36 +285,16 @@ class IntegrationTest
         |customValidated: "guice-mitten-lib"
         |""".stripMargin
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ValidationConfig]]]
+    val deserializerKey = Key.get(classOf[ValidationConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ValidationConfig]]]
+    val serializerKey = Key.get(classOf[ValidationConfigSerializer])
 
     val provider = localInjector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         localInjector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(null, classOf[ValidationConfig]),
-        localInjector.getInstance(deserializerKey),
-        localInjector.getInstance(serializerKey)
+        ValidationConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -733,40 +315,16 @@ class IntegrationTest
         |customValidated: null
         |""".stripMargin
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[ValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[ValidationConfig]]]
+    val deserializerKey = Key.get(classOf[ValidationConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[ValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[ValidationConfig]]]
+    val serializerKey = Key.get(classOf[ValidationConfigSerializer])
 
     val provider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(
-          null,
-          classOf[ValidationConfig],
-          classOf[ValidationConfig]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        ValidationConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -775,7 +333,7 @@ class IntegrationTest
     }
     val message = exception.getMessage
     message should include(
-      "Configuration validation failed for class ValidationConfig with 2 violation(s):"
+      "Configuration validation failed for class ValidationConfigImpl with 2 violation(s):"
     )
     message should include(
       "Property 'notBlankString' (invalid value: null): Must not be null"
@@ -786,7 +344,7 @@ class IntegrationTest
   }
 
   test("testValidationConfigProgrammatic") {
-    val config = new ValidationConfig(
+    val config = new ValidationConfigImpl(
       -5, // positiveInt (invalid)
       2.5, // negativeDouble (invalid)
       5, // minInt (invalid)
@@ -804,7 +362,7 @@ class IntegrationTest
 
     val message = exception.getMessage
     message should include(
-      "Configuration validation failed for class ValidationConfig with 7 violation(s):"
+      "Configuration validation failed for class ValidationConfigImpl with 7 violation(s):"
     )
     message should include(
       "Property 'positiveInt' (invalid value: -5): Must be positive"
@@ -851,36 +409,17 @@ class IntegrationTest
         |  alex: "mitten-lib-3"
         |""".stripMargin
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[CollectionValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[CollectionValidationConfig]]]
+    val deserializerKey =
+      Key.get(classOf[CollectionValidationConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[CollectionValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[CollectionValidationConfig]]]
+    val serializerKey = Key.get(classOf[CollectionValidationConfigSerializer])
 
     val provider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(null, classOf[CollectionValidationConfig]),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        CollectionValidationConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -918,36 +457,17 @@ class IntegrationTest
         |  alex: "invalid-2"
         |""".stripMargin
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[CollectionValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[CollectionValidationConfig]]]
+    val deserializerKey =
+      Key.get(classOf[CollectionValidationConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[CollectionValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[CollectionValidationConfig]]]
+    val serializerKey = Key.get(classOf[CollectionValidationConfigSerializer])
 
     val provider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(null, classOf[CollectionValidationConfig]),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        CollectionValidationConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -998,36 +518,17 @@ class IntegrationTest
         |  alex: null
         |""".stripMargin
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[CollectionValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[CollectionValidationConfig]]]
+    val deserializerKey =
+      Key.get(classOf[CollectionValidationConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[CollectionValidationConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[CollectionValidationConfig]]]
+    val serializerKey = Key.get(classOf[CollectionValidationConfigSerializer])
 
     val provider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(null, classOf[CollectionValidationConfig]),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        CollectionValidationConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -1056,7 +557,7 @@ class IntegrationTest
     val scores = new HashMap[String, Integer]()
     scores.put(null, 10)
 
-    val config = new CollectionValidationConfig(
+    val config = new CollectionValidationConfigImpl(
       List.of("alex"),
       Set.of(1),
       scores,
@@ -1079,36 +580,16 @@ class IntegrationTest
   test("testNewtypeConfig") {
     val fileContents = "recordKey: \"hello\"\ninterfaceKey: 42\n"
 
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[NewtypeConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[NewtypeConfig]]]
+    val deserializerKey = Key.get(classOf[NewtypeConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[NewtypeConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[NewtypeConfig]]]
+    val serializerKey = Key.get(classOf[NewtypeConfigSerializer])
 
     val stringReaderProvider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         fileContents,
-        new Configuration(null, classOf[NewtypeConfig], classOf[NewtypeConfig]),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        NewtypeConfigImpl.config(null)
       )
       .getOrThrow()
 

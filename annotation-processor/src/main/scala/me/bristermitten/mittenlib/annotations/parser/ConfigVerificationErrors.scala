@@ -34,12 +34,6 @@ object ConfigVerificationErrors:
       "This property's type is not an enum, so the @EnumParsingScheme annotation will have no effect."
     )
 
-  val CLASS_DTO_MISSING_NO_ARG_CONSTRUCTOR: ValidationMessage =
-    PlainValidationMessage.create(
-      "CLASS_DTO_MISSING_NO_ARG_CONSTRUCTOR",
-      "Class DTO ${0} has fields with default values, but is missing an accessible (non-private) zero-arguments constructor. Please define an accessible zero-arguments constructor (package-private, protected, or public) so MittenLib can read the default values."
-    )
-
   val CONSTRAINT_TYPE_MISMATCH: ValidationMessage =
     PlainValidationMessage.create(
       "CONSTRAINT_TYPE_MISMATCH",

@@ -3,13 +3,7 @@ package me.bristermitten.mittenlib.annotations.compile
 import com.google.inject.Inject
 import com.palantir.javapoet.*
 import io.toolisticon.aptk.tools.wrapper.AnnotationMirrorWrapper
-import javax.lang.model.element.{
-  AnnotationMirror,
-  ExecutableElement,
-  Modifier,
-  TypeElement,
-  VariableElement
-}
+import javax.lang.model.element.{ExecutableElement, Modifier}
 import me.bristermitten.mittenlib.annotations.domain.ConfigStructure
 import me.bristermitten.mittenlib.annotations.util.{
   PrivateAnnotations,
@@ -25,46 +19,8 @@ import scala.jdk.CollectionConverters.*
   * overriding and annotation preservation when generating accessor methods.
   */
 class AccessorGenerator @Inject() (
-    private val methodNames: MethodNames,
     private val configurationClassNameGenerator: ConfigurationClassNameGenerator
 ):
-
-  /** Creates a getter method for a field.
-    *
-    * @param typeSpecBuilder
-    *   The builder for the type spec
-    * @param element
-    *   The variable element
-    * @param field
-    *   The field spec
-    */
-  def createGetterMethod(
-      typeSpecBuilder: TypeSpec.Builder,
-      element: VariableElement,
-      field: FieldSpec
-  ): Unit =
-    val safeName = getFieldAccessorName(element)
-
-    val builder = MethodSpec
-      .methodBuilder(safeName)
-      .addJavadoc(
-        """Gets the value of the {@code $L} property.
-          |
-          |@return the value of the property
-          |""".stripMargin,
-        field.name
-      )
-      .addModifiers(Modifier.PUBLIC)
-      .returns(field.`type`)
-      .addStatement("return " + field.name)
-
-    builder.addAnnotation(
-      AnnotationSpec
-        .builder(classOf[Contract])
-        .addMember("pure", CodeBlock.of("true"))
-        .build()
-    )
-    typeSpecBuilder.addMethod(builder.build())
 
   /** Creates a getter method that overrides an existing method. This method
     * preserves annotations from the original method (except for private
@@ -164,33 +120,13 @@ class AccessorGenerator @Inject() (
           val params = settable.map { f2 =>
             if (f2.name == field.name) f2.name else "this." + f2.name
           }
-          val constructorParams = (ast match {
-            case atomic: ConfigStructure.Atomic
-                if !atomic.isInterface && atomic.parentClass.isDefined =>
-              "this.parent" +: params
-            case _ => params
-          }).mkString(", ")
-
           typeSpecBuilder.addMethod(
             withMethodBuilder
               .addStatement(
-                "return new $T(" + constructorParams + ")",
+                "return new $T(" + params.mkString(", ") + ")",
                 configImplClassName
               )
               .build()
           )
       }
     }
-
-  /** Gets the accessor name for a field.
-    *
-    * @param variableElement
-    *   The variable element
-    * @return
-    *   The accessor name
-    */
-  private def getFieldAccessorName(variableElement: VariableElement): String =
-    methodNames.safeMethodName(
-      variableElement,
-      variableElement.getEnclosingElement.asInstanceOf[TypeElement]
-    )

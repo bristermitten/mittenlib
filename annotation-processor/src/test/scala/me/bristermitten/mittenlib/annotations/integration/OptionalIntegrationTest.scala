@@ -1,12 +1,10 @@
 package me.bristermitten.mittenlib.annotations.integration
 
-import com.google.inject.{AbstractModule, Guice, Key, TypeLiteral}
-import com.google.inject.util.Types
+import com.google.inject.{AbstractModule, Guice, Key}
 import java.util.Optional
 import me.bristermitten.mittenlib.MittenLibConsumer
 import me.bristermitten.mittenlib.config.{
   Configuration,
-  DeserializationFunction,
   SerializationContext,
   SerializationFunction
 }
@@ -34,19 +32,8 @@ class OptionalIntegrationTest extends AnyFunSuite with Matchers {
     }
   )
 
-  private def instanceOf[T](function: Class[?]): T =
-    injector
-      .getInstance(
-        Key.get(
-          TypeLiteral.get(
-            Types.newParameterizedType(function, classOf[OptionalConfig])
-          )
-        )
-      )
-      .asInstanceOf[T]
-
   private val serializer: SerializationFunction[OptionalConfig] =
-    instanceOf(classOf[SerializationFunction[?]])
+    injector.getInstance(classOf[OptionalConfigSerializer])
 
   private def load(yaml: String): OptionalConfig =
     injector
@@ -54,15 +41,7 @@ class OptionalIntegrationTest extends AnyFunSuite with Matchers {
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         yaml,
-        new Configuration(
-          null,
-          classOf[OptionalConfig],
-          classOf[OptionalConfigImpl]
-        ),
-        instanceOf[DeserializationFunction[OptionalConfig]](
-          classOf[DeserializationFunction[?]]
-        ),
-        serializer
+        OptionalConfigImpl.config(null)
       )
       .getOrThrow()
       .get()
@@ -126,43 +105,4 @@ class OptionalIntegrationTest extends AnyFunSuite with Matchers {
     loaded.greeting() shouldBe Optional.empty()
   }
 
-  test("class configs treat missing optionals the same way") {
-    def classKey[T](function: Class[?]): T =
-      injector
-        .getInstance(
-          Key.get(
-            TypeLiteral.get(
-              Types
-                .newParameterizedType(
-                  function,
-                  classOf[OptionalClassConfigImpl]
-                )
-            )
-          )
-        )
-        .asInstanceOf[T]
-
-    val loaded = injector
-      .getInstance(classOf[ConfigProviderFactory])
-      .createStringReaderProvider(
-        injector.getInstance(classOf[YamlFileType]),
-        "id: a",
-        new Configuration(
-          null,
-          classOf[OptionalClassConfigImpl],
-          classOf[OptionalClassConfigImpl]
-        ),
-        classKey[DeserializationFunction[OptionalClassConfigImpl]](
-          classOf[DeserializationFunction[?]]
-        ),
-        classKey[SerializationFunction[OptionalClassConfigImpl]](
-          classOf[SerializationFunction[?]]
-        )
-      )
-      .getOrThrow()
-      .get()
-
-    loaded.name() shouldBe Optional.empty()
-    loaded.greeting() shouldBe Optional.of("hello")
-  }
 }
