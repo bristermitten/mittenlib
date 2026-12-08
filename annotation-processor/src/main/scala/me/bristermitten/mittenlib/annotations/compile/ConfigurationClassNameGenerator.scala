@@ -279,11 +279,12 @@ class ConfigurationClassNameGenerator @Inject() (
     }
 
   def getInnerDaoName(ast: ConfigStructure): ClassName =
-    ast match {
-      case a: ConfigStructure.Atomic if a.isInterface =>
-        val hasAnyDefaultValue = ast.properties
-          .exists(configStructureAnalysis.hasDefaultOrIsInitializable)
-        if (!hasAnyDefaultValue) null
-        else getDefaultMethodAccessClassName(ast)
-      case _ => null
+    val isInterface = ast match {
+      case a: ConfigStructure.Atomic       => a.isInterface
+      case _: ConfigStructure.Intersection => true
+      case _: ConfigStructure.Union        => false
     }
+    val hasAnyDefaultValue = ast.properties
+      .exists(configStructureAnalysis.hasDefaultOrIsInitializable)
+    if (isInterface && hasAnyDefaultValue) getDefaultMethodAccessClassName(ast)
+    else null

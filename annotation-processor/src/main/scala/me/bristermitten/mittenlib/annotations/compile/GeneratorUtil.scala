@@ -32,6 +32,8 @@ object GeneratorUtil:
     ast match {
       case a: ConfigStructure.Atomic if a.isInterface =>
         classNameGenerator.getInnerDaoName(ast)
+      case _: ConfigStructure.Intersection =>
+        classNameGenerator.getInnerDaoName(ast)
       case _ => ast.name
     }
 
@@ -54,6 +56,9 @@ object GeneratorUtil:
   ): Expr[?] =
     ast match {
       case a: ConfigStructure.Atomic if a.isInterface =>
+        configExpr.call(property.name)
+      // the defaults of an interface are methods, not fields
+      case _: ConfigStructure.Intersection if !useGetters =>
         configExpr.call(property.name)
       case _ =>
         if (useGetters) {
