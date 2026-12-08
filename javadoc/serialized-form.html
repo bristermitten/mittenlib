@@ -53,26 +53,88 @@ loadScripts(document, 'script');</script>
 <ul class="block-list">
 <li>
 <section class="serialized-package-container">
-<h2 title="Package">Package&nbsp;<a href="me/bristermitten/mittenlib/annotations/exception/package-summary.html">me.bristermitten.mittenlib.annotations.exception</a></h2>
+<h2 title="Package">Package&nbsp;<a href="me/bristermitten/mittenlib/annotations/parser/package-summary.html">me.bristermitten.mittenlib.annotations.parser</a></h2>
 <ul class="block-list">
 <li>
-<section class="serialized-class-details" id="me.bristermitten.mittenlib.annotations.exception.ConfigProcessingException">
-<h3>Exception Class&nbsp;<a href="me/bristermitten/mittenlib/annotations/exception/ConfigProcessingException.html" title="class in me.bristermitten.mittenlib.annotations.exception">me.bristermitten.mittenlib.annotations.exception.ConfigProcessingException</a></h3>
-<div class="type-signature">class ConfigProcessingException extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a> implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a></div>
+<section class="serialized-class-details" id="me.bristermitten.mittenlib.annotations.parser.ConfigVerificationErrors$">
+<h3>Class&nbsp;me.bristermitten.mittenlib.annotations.parser.ConfigVerificationErrors$</h3>
+<div class="type-signature">class ConfigVerificationErrors$ extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a> implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a></div>
+<ul class="block-list">
+<li>
+<section class="detail">
+<h4>Serialization Methods</h4>
+<ul class="block-list">
+<li>
+<h5>writeReplace</h5>
+<div class="member-signature"><span class="modifiers">private</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">writeReplace</span>()</div>
+</li>
+</ul>
+</section>
+</li>
+</ul>
 </section>
 </li>
 <li>
-<section class="serialized-class-details" id="me.bristermitten.mittenlib.annotations.exception.DTOReferenceException">
-<h3>Exception Class&nbsp;<a href="me/bristermitten/mittenlib/annotations/exception/DTOReferenceException.html" title="class in me.bristermitten.mittenlib.annotations.exception">me.bristermitten.mittenlib.annotations.exception.DTOReferenceException</a></h3>
-<div class="type-signature">class DTOReferenceException extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a> implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a></div>
+<section class="serialized-class-details" id="me.bristermitten.mittenlib.annotations.parser.ParserError">
+<h3>Class&nbsp;me.bristermitten.mittenlib.annotations.parser.ParserError</h3>
+<div class="type-signature">class ParserError extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a> implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a></div>
 <ul class="block-list">
 <li>
 <section class="detail">
 <h4>Serialized Fields</h4>
 <ul class="block-list">
 <li class="block-list">
-<h5>replaceWith</h5>
-<pre>@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt; replaceWith</pre>
+<h5>element</h5>
+<pre><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.compiler/javax/lang/model/element/Element.html" title="class or interface in javax.lang.model.element" class="external-link">Element</a> element</pre>
+</li>
+<li class="block-list">
+<h5>message</h5>
+<pre><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a> message</pre>
+</li>
+</ul>
+</section>
+</li>
+</ul>
+</section>
+</li>
+<li>
+<section class="serialized-class-details" id="me.bristermitten.mittenlib.annotations.parser.ParserError$">
+<h3>Class&nbsp;me.bristermitten.mittenlib.annotations.parser.ParserError$</h3>
+<div class="type-signature">class ParserError$ extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a> implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a></div>
+<ul class="block-list">
+<li>
+<section class="detail">
+<h4>Serialization Methods</h4>
+<ul class="block-list">
+<li>
+<h5>writeReplace</h5>
+<div class="member-signature"><span class="modifiers">private</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">writeReplace</span>()</div>
+</li>
+</ul>
+</section>
+</li>
+</ul>
+</section>
+</li>
+</ul>
+</section>
+</li>
+<li>
+<section class="serialized-package-container">
+<h2 title="Package">Package&nbsp;<a href="me/bristermitten/mittenlib/codegen/package-summary.html">me.bristermitten.mittenlib.codegen</a></h2>
+<ul class="block-list">
+<li>
+<section class="serialized-class-details" id="me.bristermitten.mittenlib.codegen.BoilerplateGenerator$">
+<h3>Class&nbsp;me.bristermitten.mittenlib.codegen.BoilerplateGenerator$</h3>
+<div class="type-signature">class BoilerplateGenerator$ extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a> implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a></div>
+<ul class="block-list">
+<li>
+<section class="detail">
+<h4>Serialization Methods</h4>
+<ul class="block-list">
+<li>
+<h5>writeReplace</h5>
+<div class="member-signature"><span class="modifiers">private</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">writeReplace</span>()</div>
 </li>
 </ul>
 </section>

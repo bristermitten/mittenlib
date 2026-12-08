@@ -65,6 +65,8 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#withDefaults(T)" tabindex="0">withDefaults(T)</a></li>
 <li><a href="#empty(T)" tabindex="0">empty(T)</a></li>
+<li><a href="#overrideWith(com.google.inject.Module...)" tabindex="0">overrideWith(Module...)</a></li>
+<li><a href="#overrideWith(java.util.Collection)" tabindex="0">overrideWith(Collection)</a></li>
 <li><a href="#addDefaultModules()" tabindex="0">addDefaultModules()</a></li>
 <li><a href="#config(me.bristermitten.mittenlib.config.MittenLibConfigLoader)" tabindex="0">config(MittenLibConfigLoader)</a></li>
 <li><a href="#config(me.bristermitten.mittenlib.config.Configuration)" tabindex="0">config(Configuration)</a></li>
@@ -74,6 +76,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#configs(java.util.Collection)" tabindex="0">configs(Collection)</a></li>
 <li><a href="#addModule(com.google.inject.Module)" tabindex="0">addModule(Module)</a></li>
 <li><a href="#addModules(com.google.inject.Module...)" tabindex="0">addModules(Module...)</a></li>
+<li><a href="#addModules(java.lang.Iterable)" tabindex="0">addModules(Iterable)</a></li>
 <li><a href="#removeModule(java.lang.Class)" tabindex="0">removeModule(Class)</a></li>
 <li><a href="#setup()" tabindex="0">setup()</a></li>
 </ol>
@@ -89,6 +92,10 @@ loadScripts(document, 'script');</script>
 <div class="inheritance">me.bristermitten.mittenlib.MittenLib&lt;T&gt;</div>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>Direct Known Subclasses:</dt>
+<dd><code><a href="testing/TestMittenLib.html" title="class in me.bristermitten.mittenlib.testing">TestMittenLib</a></code></dd>
+</dl>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">MittenLib&lt;T extends <a href="https://helpch.at/docs/1.8.8/org/bukkit/plugin/Plugin.html" title="class or interface in org.bukkit.plugin" class="external-link">Plugin</a>&gt;</span>
@@ -130,55 +137,64 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addModules(com.google.inject.Module...)" class="member-name-link">addModules</a><wbr>(<a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>...&nbsp;modules)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;C&gt;&nbsp;<a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#config(java.lang.String,java.lang.Class)" class="member-name-link">config</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addModules(java.lang.Iterable)" class="member-name-link">addModules</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Iterable.html" title="class or interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>&gt;&nbsp;modules)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;C&gt;&nbsp;<a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#config(java.lang.String,java.lang.Class)" class="member-name-link">config</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;C&gt;&nbsp;type)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Register a configuration that will be loaded from a file.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;C&gt;&nbsp;<a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#config(java.lang.String,java.lang.Class,java.lang.Class)" class="member-name-link">config</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;C&gt;&nbsp;<a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#config(java.lang.String,java.lang.Class,java.lang.Class)" class="member-name-link">config</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;C&gt;&nbsp;type,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;? extends C&gt;&nbsp;implementationType)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Register a configuration that will be loaded from a file.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#config(me.bristermitten.mittenlib.config.Configuration)" class="member-name-link">config</a><wbr>(@NotNull <a href="config/Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;?&gt;&nbsp;config)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Register a configuration that will be loaded from a file.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#config(me.bristermitten.mittenlib.config.MittenLibConfigLoader)" class="member-name-link">config</a><wbr>(@NotNull <a href="config/MittenLibConfigLoader.html" title="class in me.bristermitten.mittenlib.config">MittenLibConfigLoader</a>&nbsp;module)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#config(me.bristermitten.mittenlib.config.Configuration)" class="member-name-link">config</a><wbr>(@NotNull <a href="config/Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;?&gt;&nbsp;config)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Register a configuration that will be loaded from a file.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#config(me.bristermitten.mittenlib.config.MittenLibConfigLoader)" class="member-name-link">config</a><wbr>(@NotNull <a href="config/MittenLibConfigLoader.html" title="class in me.bristermitten.mittenlib.config">MittenLibConfigLoader</a>&nbsp;module)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Register a module which installs certain config types.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configs(java.util.Collection)" class="member-name-link">configs</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="config/Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;?&gt;&gt;&nbsp;configs)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Register multiple configurations.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configs(java.util.Collection)" class="member-name-link">configs</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="config/Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;?&gt;&gt;&nbsp;configs)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configs(me.bristermitten.mittenlib.config.Configuration...)" class="member-name-link">configs</a><wbr>(@NotNull <a href="config/Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;?&gt;...&nbsp;configs)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Register multiple configurations.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configs(me.bristermitten.mittenlib.config.Configuration...)" class="member-name-link">configs</a><wbr>(@NotNull <a href="config/Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;?&gt;...&nbsp;configs)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Register multiple configurations.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T extends <a href="https://helpch.at/docs/1.8.8/org/bukkit/plugin/Plugin.html" title="class or interface in org.bukkit.plugin" class="external-link">Plugin</a>&gt;<br><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;T&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#empty(T)" class="member-name-link">empty</a><wbr>(T&nbsp;plugin)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeModule(java.lang.Class)" class="member-name-link">removeModule</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;? extends <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>&gt;&nbsp;moduleClass)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Removes a module by class.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Injector.html" title="class or interface in com.google.inject" class="external-link">Injector</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setup()" class="member-name-link">setup</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Finalizes the setup process and returns the <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Injector.html" title="class or interface in com.google.inject" class="external-link"><code>Injector</code></a></div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T extends <a href="https://helpch.at/docs/1.8.8/org/bukkit/plugin/Plugin.html" title="class or interface in org.bukkit.plugin" class="external-link">Plugin</a>&gt;<br><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;T&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withDefaults(T)" class="member-name-link">withDefaults</a><wbr>(T&nbsp;plugin)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#empty(T)" class="member-name-link">empty</a><wbr>(T&nbsp;plugin)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#overrideWith(com.google.inject.Module...)" class="member-name-link">overrideWith</a><wbr>(<a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>...&nbsp;modules)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#overrideWith(java.util.Collection)" class="member-name-link">overrideWith</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;? extends <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>&gt;&nbsp;modules)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeModule(java.lang.Class)" class="member-name-link">removeModule</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;? extends <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>&gt;&nbsp;moduleClass)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Removes a module by class.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Injector.html" title="class or interface in com.google.inject" class="external-link">Injector</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setup()" class="member-name-link">setup</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Finalizes the setup process and returns the <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Injector.html" title="class or interface in com.google.inject" class="external-link"><code>Injector</code></a></div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T extends <a href="https://helpch.at/docs/1.8.8/org/bukkit/plugin/Plugin.html" title="class or interface in org.bukkit.plugin" class="external-link">Plugin</a>&gt;<br><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withDefaults(T)" class="member-name-link">withDefaults</a><wbr>(T&nbsp;plugin)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -227,6 +243,22 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T extends <a href="https://helpch.at/docs/1.8.8/org/bukkit/plugin/Plugin.html" title="class or interface in org.bukkit.plugin" class="external-link">Plugin</a>&gt;</span>&nbsp;<span class="return-type"><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a>&lt;T&gt;</span>&nbsp;<span class="element-name">empty</span><wbr><span class="parameters">(@NotNull
  T&nbsp;plugin)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="overrideWith(com.google.inject.Module...)">
+<h3>overrideWith</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</span>&nbsp;<span class="element-name">overrideWith</span><wbr><span class="parameters">(<a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>...&nbsp;modules)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="overrideWith(java.util.Collection)">
+<h3>overrideWith</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</span>&nbsp;<span class="element-name">overrideWith</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;? extends <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>&gt;&nbsp;modules)</span></div>
 </div>
 </section>
 </li>
@@ -362,6 +394,14 @@ plugin-specific <a href="config/PluginConfigModule.html" title="class in me.bris
 <h3>addModules</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</span>&nbsp;<span class="element-name">addModules</span><wbr><span class="parameters">(<a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>...&nbsp;modules)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addModules(java.lang.Iterable)">
+<h3>addModules</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="MittenLib.html" title="class in me.bristermitten.mittenlib">MittenLib</a>&lt;<a href="#type-param-T" title="type parameter in MittenLib">T</a>&gt;</span>&nbsp;<span class="element-name">addModules</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Iterable.html" title="class or interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a>&gt;&nbsp;modules)</span></div>
 </div>
 </section>
 </li>

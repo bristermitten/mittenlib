@@ -63,7 +63,11 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="horizontal-scroll">
-<div class="package-signature">package <span class="element-name">me.bristermitten.mittenlib.util</span></div>
+<div class="package-signature"><span class="annotations">@NullMarked
+</span>package <span class="element-name">me.bristermitten.mittenlib.util</span></div>
+<section class="package-description" id="package-description">
+<div class="block">General utility functions and data types.</div>
+</section>
 </div>
 <section class="summary">
 <ul class="summary-list">
@@ -99,46 +103,54 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">A <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/ParameterizedType.html" title="class or interface in java.lang.reflect" class="external-link"><code>ParameterizedType</code></a> that can take a dynamic number of type arguments.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Enums.html" title="class in me.bristermitten.mittenlib.util">Enums</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="Either.html" title="interface in me.bristermitten.mittenlib.util">Either</a>&lt;L,<wbr>R&gt;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="block">A value that can be exactly one of two possible types, encapsulated in a "left" and "right" value.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Either.Left.html" title="class in me.bristermitten.mittenlib.util">Either.Left</a>&lt;L,<wbr>R&gt;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Either.Right.html" title="class in me.bristermitten.mittenlib.util">Either.Right</a>&lt;L,<wbr>R&gt;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Enums.html" title="class in me.bristermitten.mittenlib.util">Enums</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Utility class for enums</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Errors.html" title="class in me.bristermitten.mittenlib.util">Errors</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Errors.html" title="class in me.bristermitten.mittenlib.util">Errors</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Utility class for dealing with <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link"><code>Throwable</code></a>s</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Futures.html" title="class in me.bristermitten.mittenlib.util">Futures</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Futures.html" title="class in me.bristermitten.mittenlib.util">Futures</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Utility class for working with <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html" title="class or interface in java.util.concurrent" class="external-link"><code>Future</code></a>s and <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class or interface in java.util.concurrent" class="external-link"><code>CompletableFuture</code></a>s</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab5"><a href="MultipleFailuresException.html" title="class in me.bristermitten.mittenlib.util">MultipleFailuresException</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab5">
+<div class="col-first odd-row-color class-summary class-summary-tab5"><a href="MultipleFailuresException.html" title="class in me.bristermitten.mittenlib.util">MultipleFailuresException</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab5">
 <div class="block">Exception representing multiple failures that occur simultaneously.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Null.html" title="class in me.bristermitten.mittenlib.util">Null</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Null.html" title="class in me.bristermitten.mittenlib.util">Null</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Utility class for working with nullable values without having to use <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link"><code>Optional</code></a>.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="PathUtil.html" title="class in me.bristermitten.mittenlib.util">PathUtil</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="PathUtil.html" title="class in me.bristermitten.mittenlib.util">PathUtil</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Utility class for working with <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link"><code>Path</code></a>s</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
 <div class="block">A <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> encapsulates a computation that may fail, throwing an exception.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util">Result.Fail</a>&lt;T, E extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;</div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util">Result.Ok</a>&lt;T&gt;</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util">Result.Fail</a>&lt;T, E extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;</div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Strings.html" title="class in me.bristermitten.mittenlib.util">Strings</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util">Result.Ok</a>&lt;T&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Strings.html" title="class in me.bristermitten.mittenlib.util">Strings</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Unit value</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Version.html" title="class in me.bristermitten.mittenlib.util">Version</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Version.html" title="class in me.bristermitten.mittenlib.util">Version</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Minecraft versions "enum"</div>
 </div>
 </div>

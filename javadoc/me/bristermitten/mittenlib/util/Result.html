@@ -73,6 +73,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#map(java.util.function.Function)" tabindex="0">map(Function)</a></li>
 <li><a href="#ifOk(me.bristermitten.mittenlib.util.lambda.SafeConsumer)" tabindex="0">ifOk(SafeConsumer)</a></li>
 <li><a href="#orElse(java.util.function.Supplier)" tabindex="0">orElse(Supplier)</a></li>
+<li><a href="#orElseGet(java.util.function.Supplier)" tabindex="0">orElseGet(Supplier)</a></li>
 <li><a href="#flatMap(me.bristermitten.mittenlib.util.lambda.SafeFunction)" tabindex="0">flatMap(SafeFunction)</a></li>
 <li><a href="#flatMapPure(java.util.function.Function)" tabindex="0">flatMapPure(Function)</a></li>
 <li><a href="#replace(R)" tabindex="0">replace(R)</a></li>
@@ -139,29 +140,29 @@ a value of type <a href="#type-param-T" title="type parameter in Result"><code>T
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#computeCatching(me.bristermitten.mittenlib.util.lambda.SafeSupplier)" class="member-name-link">computeCatching</a><wbr>(@NotNull <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;supplier)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#computeCatching(me.bristermitten.mittenlib.util.lambda.SafeSupplier)" class="member-name-link">computeCatching</a><wbr>(<a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;supplier)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Safely executes a <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda"><code>SafeSupplier</code></a> that returns another <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>, wrapping the
 returned <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>'s value or any thrown exception in a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a></div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#error()" class="member-name-link">error</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">If this <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>, returns the exception.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static @NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#execCatching(me.bristermitten.mittenlib.util.lambda.SafeRunnable)" class="member-name-link">execCatching</a><wbr>(<a href="lambda/SafeRunnable.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeRunnable</a>&nbsp;runnable)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Safely executes a <a href="lambda/SafeRunnable.html" title="interface in me.bristermitten.mittenlib.util.lambda"><code>SafeRunnable</code></a>, ignoring the result and wrapping any thrown exception
 in a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a></div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T, E extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;<br>@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T, E extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;<br><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#fail(E)" class="member-name-link">fail</a><wbr>(E&nbsp;e)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Create a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> from a given exception.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;R&gt;&nbsp;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;R&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#flatMap(me.bristermitten.mittenlib.util.lambda.SafeFunction)" class="member-name-link">flatMap</a><wbr>(<a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;&gt;&nbsp;function)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Applies a function to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>, passing through the exception if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>
@@ -172,7 +173,7 @@ is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Like <a href="#flatMap(me.bristermitten.mittenlib.util.lambda.SafeFunction)"><code>flatMap(SafeFunction)</code></a>, but handles the exception case with a function.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#flatMapPure(java.util.function.Function)" class="member-name-link">flatMapPure</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;&gt;&nbsp;function)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Like <a href="#flatMap(me.bristermitten.mittenlib.util.lambda.SafeFunction)"><code>flatMap(SafeFunction)</code></a>, but the function cannot throw checked exceptions</div>
@@ -189,7 +190,7 @@ is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><
 <div class="block">Handle the 2 cases of the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> separately with 2 functions If the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is
 <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a>, the first function is applied to the value.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#ifOk(me.bristermitten.mittenlib.util.lambda.SafeConsumer)" class="member-name-link">ifOk</a><wbr>(<a href="lambda/SafeConsumer.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeConsumer</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;&nbsp;t)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Applies the given <a href="lambda/SafeConsumer.html" title="interface in me.bristermitten.mittenlib.util.lambda"><code>SafeConsumer</code></a> if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a>.</div>
@@ -204,77 +205,82 @@ is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Checks if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is a success.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;R&gt;&nbsp;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;R&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#map(java.util.function.Function)" class="member-name-link">map</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>,<wbr>R&gt;&nbsp;function)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Applies a given function to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>, threading through the exception if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#mapUnsafe(me.bristermitten.mittenlib.util.lambda.SafeFunction)" class="member-name-link">mapUnsafe</a><wbr>(<a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>,<wbr>R&gt;&nbsp;function)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Applies a given function to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>, threading through the exception if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#ok(T)" class="member-name-link">ok</a><wbr>(T&nbsp;t)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Create a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> from a given value.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#orElse(java.util.function.Supplier)" class="member-name-link">orElse</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;&gt;&nbsp;supplier)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Applies an "or" operation to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#type-param-T" title="type parameter in Result">T</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#recover(java.util.function.Function)" class="member-name-link">recover</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>, <a href="#type-param-T" title="type parameter in Result">T</a>&gt;&nbsp;exceptionHandler)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#orElseGet(java.util.function.Supplier)" class="member-name-link">orElseGet</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;&nbsp;supplier)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Applies an "or" operation to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#type-param-T" title="type parameter in Result">T</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#recover(java.util.function.Function)" class="member-name-link">recover</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>, <a href="#type-param-T" title="type parameter in Result">T</a>&gt;&nbsp;exceptionHandler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Handles the exception case of the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> with a function.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replace(R)" class="member-name-link">replace</a><wbr>(R&nbsp;r)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replace(R)" class="member-name-link">replace</a><wbr>(R&nbsp;r)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Replaces the value of the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> with a new value.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#runCatching(me.bristermitten.mittenlib.util.lambda.SafeSupplier)" class="member-name-link">runCatching</a><wbr>(@NotNull <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;T&gt;&nbsp;supplier)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#runCatching(me.bristermitten.mittenlib.util.lambda.SafeSupplier)" class="member-name-link">runCatching</a><wbr>(<a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;T&gt;&nbsp;supplier)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Safely runs a <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda"><code>SafeSupplier</code></a>, encapsulating the returned value or any thrown exception in
 a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a></div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;T&gt;&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#sequence(java.util.Collection)" class="member-name-link">sequence</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;results)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;T&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#sequence(java.util.Collection)" class="member-name-link">sequence</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;results)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Turns a collection of <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>s into a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> of a collection of the same type If
 any of the results are <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>s, the whole result will be <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a> Otherwise, the
 result will be <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a> with the collection of values The returned collection is not
 guaranteed to be the same type as the input collection</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#toOptional()" class="member-name-link">toOptional</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#toOptional()" class="member-name-link">toOptional</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Turns the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> into an <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link"><code>Optional</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T, R extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html" title="class or interface in java.lang" class="external-link">AutoCloseable</a>&gt;<br>@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#tryWithResources(me.bristermitten.mittenlib.util.lambda.SafeSupplier,me.bristermitten.mittenlib.util.lambda.SafeFunction)" class="member-name-link">tryWithResources</a><wbr>(@NotNull <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;R&gt;&nbsp;resourceSupplier,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T, R extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html" title="class or interface in java.lang" class="external-link">AutoCloseable</a>&gt;<br><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#tryWithResources(me.bristermitten.mittenlib.util.lambda.SafeSupplier,me.bristermitten.mittenlib.util.lambda.SafeFunction)" class="member-name-link">tryWithResources</a><wbr>(<a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;R&gt;&nbsp;resourceSupplier,
  <a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;R, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;function)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Executes a function with a lazily generated resource, closing the resource afterwards, and
 handling any exceptions.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T, R extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html" title="class or interface in java.lang" class="external-link">AutoCloseable</a>&gt;<br>@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#tryWithResources(R,me.bristermitten.mittenlib.util.lambda.SafeFunction)" class="member-name-link">tryWithResources</a><wbr>(R&nbsp;resource,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T, R extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html" title="class or interface in java.lang" class="external-link">AutoCloseable</a>&gt;<br><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#tryWithResources(R,me.bristermitten.mittenlib.util.lambda.SafeFunction)" class="member-name-link">tryWithResources</a><wbr>(R&nbsp;resource,
  <a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;R, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;function)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Executes a function with a resource, closing the resource afterwards, and handling any
 exceptions</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#value()" class="member-name-link">value</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#value()" class="member-name-link">value</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Retrieves the value wrapped in an <code>Optional</code>, if present.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#void_()" class="member-name-link">void_</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#void_()" class="member-name-link">void_</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Replaces the value of the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> with the <a href="Unit.html" title="class in me.bristermitten.mittenlib.util"><code>Unit</code></a> value.</div>
 </div>
 </div>
@@ -297,9 +303,7 @@ exceptions</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract(pure=true,
           value="_ -&gt; new")
-@NotNull
-</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">ok</span><wbr><span class="parameters">(@NotNull
- T&nbsp;t)</span></div>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">ok</span><wbr><span class="parameters">(T&nbsp;t)</span></div>
 <div class="block">Create a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> from a given value. This will always be an <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a>.</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
@@ -318,9 +322,7 @@ exceptions</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract(pure=true,
           value="_ -&gt; new")
-@NotNull
-</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T, E extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">fail</span><wbr><span class="parameters">(@NotNull
- E&nbsp;e)</span></div>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T, E extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">fail</span><wbr><span class="parameters">(E&nbsp;e)</span></div>
 <div class="block">Create a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> from a given exception. This will always be a <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>.</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
@@ -339,9 +341,7 @@ exceptions</div>
 <h3>runCatching</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract("_ -&gt; new")
-@NotNull
-</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">runCatching</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;T&gt;&nbsp;supplier)</span></div>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">runCatching</span><wbr><span class="parameters">(<a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;T&gt;&nbsp;supplier)</span></div>
 <div class="block">Safely runs a <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda"><code>SafeSupplier</code></a>, encapsulating the returned value or any thrown exception in
 a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a></div>
 <dl class="notes">
@@ -360,8 +360,7 @@ a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><co
 <h3>execCatching</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract("_ -&gt; new")
-@NotNull
-</span><span class="modifiers">static</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</span>&nbsp;<span class="element-name">execCatching</span><wbr><span class="parameters">(<a href="lambda/SafeRunnable.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeRunnable</a>&nbsp;runnable)</span></div>
+</span><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</span>&nbsp;<span class="element-name">execCatching</span><wbr><span class="parameters">(<a href="lambda/SafeRunnable.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeRunnable</a>&nbsp;runnable)</span></div>
 <div class="block">Safely executes a <a href="lambda/SafeRunnable.html" title="interface in me.bristermitten.mittenlib.util.lambda"><code>SafeRunnable</code></a>, ignoring the result and wrapping any thrown exception
 in a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a></div>
 <dl class="notes">
@@ -378,9 +377,7 @@ in a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">
 <h3>computeCatching</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract("_ -&gt; new")
-@NotNull
-</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">computeCatching</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;supplier)</span></div>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">computeCatching</span><wbr><span class="parameters">(<a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;supplier)</span></div>
 <div class="block">Safely executes a <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda"><code>SafeSupplier</code></a> that returns another <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>, wrapping the
 returned <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>'s value or any thrown exception in a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>
 
@@ -401,10 +398,7 @@ runCatching(supplier).flatMap(Function.identity())</code></div>
 <section class="detail" id="tryWithResources(me.bristermitten.mittenlib.util.lambda.SafeSupplier,me.bristermitten.mittenlib.util.lambda.SafeFunction)">
 <h3>tryWithResources</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@NotNull
-</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T, R extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html" title="class or interface in java.lang" class="external-link">AutoCloseable</a>&gt;</span>
-<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">tryWithResources</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;R&gt;&nbsp;resourceSupplier,
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T, R extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html" title="class or interface in java.lang" class="external-link">AutoCloseable</a>&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">tryWithResources</span><wbr><span class="parameters">(<a href="lambda/SafeSupplier.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeSupplier</a>&lt;R&gt;&nbsp;resourceSupplier,
  <a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;R, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;function)</span></div>
 <div class="block">Executes a function with a lazily generated resource, closing the resource afterwards, and
 handling any exceptions. Unlike <a href="#tryWithResources(R,me.bristermitten.mittenlib.util.lambda.SafeFunction)"><code>tryWithResources(AutoCloseable, SafeFunction)</code></a>, this
@@ -426,10 +420,7 @@ method handles exceptions thrown in the resource supplier.</div>
 <section class="detail" id="tryWithResources(R,me.bristermitten.mittenlib.util.lambda.SafeFunction)">
 <h3 id="tryWithResources(java.lang.AutoCloseable,me.bristermitten.mittenlib.util.lambda.SafeFunction)">tryWithResources</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@NotNull
-</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T, R extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html" title="class or interface in java.lang" class="external-link">AutoCloseable</a>&gt;</span>
-<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">tryWithResources</span><wbr><span class="parameters">(@NotNull
- R&nbsp;resource,
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T, R extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html" title="class or interface in java.lang" class="external-link">AutoCloseable</a>&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;</span>&nbsp;<span class="element-name">tryWithResources</span><wbr><span class="parameters">(R&nbsp;resource,
  <a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;R, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;function)</span></div>
 <div class="block">Executes a function with a resource, closing the resource afterwards, and handling any
 exceptions</div>
@@ -451,9 +442,7 @@ exceptions</div>
 <h3>sequence</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract("_ -&gt; new")
-@NotNull
-</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;T&gt;&gt;</span>&nbsp;<span class="element-name">sequence</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;results)</span></div>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;T&gt;&gt;</span>&nbsp;<span class="element-name">sequence</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;T&gt;&gt;&nbsp;results)</span></div>
 <div class="block">Turns a collection of <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>s into a <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> of a collection of the same type If
 any of the results are <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>s, the whole result will be <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a> Otherwise, the
 result will be <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a> with the collection of values The returned collection is not
@@ -480,9 +469,8 @@ any of the results are <a href="Result.Fail.html" title="class in me.bristermitt
 <section class="detail" id="toOptional()">
 <h3>toOptional</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@NotNull
-@Contract(pure=true)
-</span><span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</span>&nbsp;<span class="element-name">toOptional</span>()</div>
+<div class="member-signature"><span class="annotations">@Contract(pure=true)
+</span><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</span>&nbsp;<span class="element-name">toOptional</span>()</div>
 <div class="block">Turns the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> into an <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link"><code>Optional</code></a>. If the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a>, the
 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link"><code>Optional</code></a> will contain the value. If the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>, the <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link"><code>Optional</code></a> will be empty.</div>
 <dl class="notes">
@@ -496,9 +484,8 @@ any of the results are <a href="Result.Fail.html" title="class in me.bristermitt
 <section class="detail" id="value()">
 <h3>value</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@NotNull
-@Contract(pure=true)
-</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</span>&nbsp;<span class="element-name">value</span>()</div>
+<div class="member-signature"><span class="annotations">@Contract(pure=true)
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</span>&nbsp;<span class="element-name">value</span>()</div>
 <div class="block">Retrieves the value wrapped in an <code>Optional</code>, if present.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -514,9 +501,8 @@ present</dd>
 <section class="detail" id="error()">
 <h3>error</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@NotNull
-@Contract(pure=true)
-</span><span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;</span>&nbsp;<span class="element-name">error</span>()</div>
+<div class="member-signature"><span class="annotations">@Contract(pure=true)
+</span><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&gt;</span>&nbsp;<span class="element-name">error</span>()</div>
 <div class="block">If this <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>, returns the exception. Otherwise, returns an empty
 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link"><code>Optional</code></a></div>
 <dl class="notes">
@@ -531,8 +517,7 @@ present</dd>
 <h3>mapUnsafe</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract(pure=true)
-@NotNull
-</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;</span>&nbsp;<span class="element-name">mapUnsafe</span><wbr><span class="parameters">(<a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>,<wbr>R&gt;&nbsp;function)</span></div>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;</span>&nbsp;<span class="element-name">mapUnsafe</span><wbr><span class="parameters">(<a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>,<wbr>R&gt;&nbsp;function)</span></div>
 <div class="block">Applies a given function to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>, threading through the exception if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>. This ends up being more of a specialized overload of <a href="#flatMap(me.bristermitten.mittenlib.util.lambda.SafeFunction)"><code>flatMap(SafeFunction)</code></a> than a traditional "map".
 If you know the function is safe/pure, consider using <a href="#map(java.util.function.Function)"><code>map(Function)</code></a> instead which is safer and more efficient.
 
@@ -559,8 +544,7 @@ If you know the function is safe/pure, consider using <a href="#map(java.util.fu
 <h3>map</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract(pure=true)
-@NotNull
-</span><span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;</span>&nbsp;<span class="element-name">map</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>,<wbr>R&gt;&nbsp;function)</span></div>
+</span><span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;</span>&nbsp;<span class="element-name">map</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>,<wbr>R&gt;&nbsp;function)</span></div>
 <div class="block">Applies a given function to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>, threading through the exception if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>.</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
@@ -578,8 +562,7 @@ If you know the function is safe/pure, consider using <a href="#map(java.util.fu
 <h3>ifOk</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract(pure=true)
-@NotNull
-</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</span>&nbsp;<span class="element-name">ifOk</span><wbr><span class="parameters">(<a href="lambda/SafeConsumer.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeConsumer</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;&nbsp;t)</span></div>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</span>&nbsp;<span class="element-name">ifOk</span><wbr><span class="parameters">(<a href="lambda/SafeConsumer.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeConsumer</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;&nbsp;t)</span></div>
 <div class="block">Applies the given <a href="lambda/SafeConsumer.html" title="interface in me.bristermitten.mittenlib.util.lambda"><code>SafeConsumer</code></a> if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a>. If the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>, the result is returned unchanged.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -595,8 +578,7 @@ If you know the function is safe/pure, consider using <a href="#map(java.util.fu
 <h3>orElse</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract(pure=true)
-@NotNull
-</span><span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</span>&nbsp;<span class="element-name">orElse</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;&gt;&nbsp;supplier)</span></div>
+</span><span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;</span>&nbsp;<span class="element-name">orElse</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;&gt;&nbsp;supplier)</span></div>
 <div class="block">Applies an "or" operation to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>. If either <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a>, <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a> is returned, prioritizing the left <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>. Otherwise, the exception from the left
 <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is returned in a <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a></div>
 <dl class="notes">
@@ -609,12 +591,29 @@ If you know the function is safe/pure, consider using <a href="#map(java.util.fu
 </section>
 </li>
 <li>
+<section class="detail" id="orElseGet(java.util.function.Supplier)">
+<h3>orElseGet</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@Contract(pure=true)
+</span><span class="return-type"><a href="#type-param-T" title="type parameter in Result">T</a></span>&nbsp;<span class="element-name">orElseGet</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>&gt;&nbsp;supplier)</span></div>
+<div class="block">Applies an "or" operation to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>. If the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a>, the <a href="#getOrThrow()"><code>getOrThrow()</code></a> is returned.
+If the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>, the result of the supplier is returned.
+Analogous to <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html#orElseGet(java.util.function.Supplier)" title="class or interface in java.util" class="external-link"><code>Optional.orElseGet(Supplier)</code></a></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>supplier</code> - A supplier for the fallback value.</dd>
+<dt>Returns:</dt>
+<dd>The result's value, or the fallback value if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a>.</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="flatMap(me.bristermitten.mittenlib.util.lambda.SafeFunction)">
 <h3>flatMap</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract(pure=true)
-@NotNull
-</span><span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMap</span><wbr><span class="parameters">(<a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;&gt;&nbsp;function)</span></div>
+</span><span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMap</span><wbr><span class="parameters">(<a href="lambda/SafeFunction.html" title="interface in me.bristermitten.mittenlib.util.lambda">SafeFunction</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;&gt;&nbsp;function)</span></div>
 <div class="block">Applies a function to the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>, passing through the exception if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>
 is <a href="Result.Fail.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Fail</code></a> This allows the composition of <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a>-ful functions, making <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> a monad (technically not a lawful monad because the function can throw exceptions)
 
@@ -643,8 +642,7 @@ result is returned. If the function throws an exception, it is caught and return
 <h3>flatMapPure</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Contract(pure=true)
-@NotNull
-</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMapPure</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;&gt;&nbsp;function)</span></div>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMapPure</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="#type-param-T" title="type parameter in Result">T</a>, <a href="Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;R&gt;&gt;&nbsp;function)</span></div>
 <div class="block">Like <a href="#flatMap(me.bristermitten.mittenlib.util.lambda.SafeFunction)"><code>flatMap(SafeFunction)</code></a>, but the function cannot throw checked exceptions</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
@@ -701,8 +699,7 @@ returned unchanged.</div>
 <section class="detail" id="getOrThrow()">
 <h3>getOrThrow</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@NotNull
-</span><span class="return-type"><a href="#type-param-T" title="type parameter in Result">T</a></span>&nbsp;<span class="element-name">getOrThrow</span>()
+<div class="member-signature"><span class="return-type"><a href="#type-param-T" title="type parameter in Result">T</a></span>&nbsp;<span class="element-name">getOrThrow</span>()
       throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a></span></div>
 <div class="block">Returns the value if the <a href="Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> is <a href="Result.Ok.html" title="class in me.bristermitten.mittenlib.util"><code>Result.Ok</code></a>, otherwise throws the exception</div>
 <dl class="notes">
