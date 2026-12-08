@@ -5,7 +5,6 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -121,7 +120,7 @@ public class CollectionsUtils {
                 TypeToken.get(new GenericParameterizedType(Map.class, keyType, MAP_STRING_OBJECT_TOKEN.getType())));
 
         return rawMapRes.flatMap(rawMap -> {
-            Map<DataTree, DataTree> treeMap = new HashMap<>();
+            Map<DataTree, DataTree> treeMap = new LinkedHashMap<>();
             // turn keys and values back into DataTrees and then send to the helper
             for (Map.Entry<K, DataTree> entry : rawMap.entrySet()) {
                 treeMap.put(DataTreeTransforms.loadFrom(entry.getKey()), entry.getValue());
@@ -135,7 +134,7 @@ public class CollectionsUtils {
             Map<DataTree, DataTree> rawMap,
             DeserializationContext baseContext,
             DeserializationFunction<V> deserializationFunction) {
-        final Map<K, V> res = new HashMap<>();
+        final Map<K, V> res = new LinkedHashMap<>();
         final List<Throwable> errors = new ArrayList<>();
 
         for (Map.Entry<DataTree, DataTree> entry : rawMap.entrySet()) {
@@ -273,7 +272,7 @@ public class CollectionsUtils {
      * @return a {@link DataTree} representation of the optional
      */
     public static <T> DataTree serializeOptional(
-            @Nullable Optional<? extends T> optional,
+            @SuppressWarnings("OptionalUsedAsFieldOrParameterType") @Nullable Optional<? extends T> optional,
             SerializationContext context,
             BiFunction<T, SerializationContext, DataTree> elementSerializer) {
         if (optional == null || !optional.isPresent()) {
@@ -293,7 +292,7 @@ public class CollectionsUtils {
      */
     public static <T> Result<Optional<T>> deserializeOptional(
             Object rawData, DeserializationContext baseContext, DeserializationFunction<T> deserializationFunction) {
-        if (rawData == null || rawData instanceof DataTree.DataTreeNull) {
+        if (rawData instanceof DataTree.DataTreeNull) {
             return Result.ok(Optional.empty());
         }
         if (rawData instanceof Optional) {

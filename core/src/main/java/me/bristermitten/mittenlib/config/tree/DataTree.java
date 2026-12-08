@@ -222,7 +222,7 @@ public abstract class DataTree {
         private final Map<DataTree, DataTree> values;
 
         public DataTreeMap(Map<DataTree, DataTree> values) {
-            this.values = Collections.unmodifiableMap(new HashMap<>(values));
+            this.values = Collections.unmodifiableMap(new LinkedHashMap<>(values));
         }
 
         public @Unmodifiable Map<DataTree, DataTree> values() {
