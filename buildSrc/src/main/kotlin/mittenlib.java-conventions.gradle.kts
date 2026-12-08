@@ -17,7 +17,7 @@ plugins {
 val libs = versionCatalogs.named("libs")
 
 group = "me.bristermitten"
-version = "6.0.0-SNAPSHOT"
+version = "6.1.0-SNAPSHOT"
 
 spotless {
     java {
