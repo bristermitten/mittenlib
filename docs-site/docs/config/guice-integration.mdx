@@ -87,7 +87,7 @@ public class AntiGriefService {
         AntiGriefConfig config = provider.get();
         
         // Get the path to the config file (e.g. plugins/MyPlugin/anti-grief.yml)
-        Path path = provider.path();
+        Optional<Path> path = provider.path();
         
         // Manually clear the cache to force a reload from disk on next get()
         provider.clearCache();
@@ -125,14 +125,44 @@ With `FileWatcherModule` active:
 The `ConfigLoaderModule` automatically finds and registers every `@Config` interface in your project that has a `@Source`. One line of setup works no matter how large your plugin gets!
 
 ```java
-public class MyPluginModule extends AbstractModule {
-    @Override
-    protected void configure() {
-        // Registers AntiGriefConfig, DatabaseConfig, and any others automatically
-        install(new ConfigLoaderModule());
+// Registers AntiGriefConfig, DatabaseConfig, and any others automatically
+Injector injector = MittenLib.withDefaults(this)
+        .config(new ConfigLoaderModule())
+        .setup();
+```
+
+You can also register configurations one at a time, for example when the file name is decided during startup:
+
+```java
+MittenLib.withDefaults(this)
+        .configs(AntiGriefConfigImpl.config(worldName + "/anti-grief.yml"))
+        .setup();
+```
+
+Only one file per type can be registered this way, as Guice binds each type once.
+
+## Loading Files at Runtime
+
+To load many files of one type, inject the <Javadoc type="ConfigProviderFactory [me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactory]"/>:
+
+```java
+public class Shops {
+    private final ConfigProviderFactory configs;
+
+    @Inject
+    public Shops(ConfigProviderFactory configs) {
+        this.configs = configs;
+    }
+
+    public SaveableConfigProvider<ShopConfig> shop(String id) {
+        return configs
+                .createProvider(ShopConfigImpl.config("shops/" + id + ".yml"))
+                .getOrThrow();
     }
 }
 ```
+
+These providers cache and hot reload just like injected ones.
 
 ## Next Steps
 
