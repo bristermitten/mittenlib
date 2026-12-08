@@ -26,12 +26,12 @@ class CollectionDTOTransformationTest extends AnyFunSuite with Matchers {
           |@NamingPattern(value = NamingPatterns.LOWER_KEBAB_CASE)
           |@Source(value = "lang.yml")
           |@Config
-          |public class CollectionConfig {
-          |    public final Map<String, SubConfig> map = null;
+          |public interface CollectionConfig {
+          |    default Map<String, SubConfig> map() { return null; }
           |    @Config
-          |    public static class SubConfig {
-          |        int i;
-          |        String s;
+          |    interface SubConfig {
+          |        int i();
+          |        String s();
           |    }
           |}
           |""".stripMargin

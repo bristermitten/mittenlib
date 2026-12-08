@@ -4,8 +4,6 @@ import com.google.inject.AbstractModule
 import com.google.inject.Binder
 import com.google.inject.Inject
 import com.google.inject.Provides
-import com.google.inject.Singleton
-import com.google.inject.TypeLiteral
 import com.google.inject.multibindings.ProvidesIntoSet
 import com.palantir.javapoet.*
 import io.toolisticon.aptk.tools.MessagerUtils
@@ -16,13 +14,9 @@ import me.bristermitten.mittenlib.annotations.domain.{ConfigStructure, Property}
 import me.bristermitten.mittenlib.annotations.util.ConfigStructureAnalysis
 import me.bristermitten.mittenlib.config.BindProperty
 import me.bristermitten.mittenlib.config.Configuration
-import me.bristermitten.mittenlib.config.DeserializationFunction
 import me.bristermitten.mittenlib.config.MittenLibConfigLoader
-import me.bristermitten.mittenlib.config.SerializationFunction
 import me.bristermitten.mittenlib.config.provider.ConfigProvider
 import me.bristermitten.mittenlib.config.provider.SaveableConfigProvider
-import me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactory
-import me.bristermitten.mittenlib.config.provider.construct.ConfigProviderImprover
 import org.jspecify.annotations.Nullable
 import scala.jdk.CollectionConverters.*
 import com.google.inject.Module
@@ -33,7 +27,6 @@ import scala.collection.immutable.{List => SList}
 
 class ConfigLoaderModuleGenerator @Inject() (
     private val classNameGenerator: ConfigurationClassNameGenerator,
-    private val methodNames: MethodNames,
     private val configStructureAnalysis: ConfigStructureAnalysis
 ):
 
@@ -61,7 +54,7 @@ class ConfigLoaderModuleGenerator @Inject() (
     val configureMethod = MethodSpec
       .methodBuilder("configure")
       .addJavadoc(
-        """Configures Guice bindings for serializer and deserializer functions.
+        """Configures Guice bindings for validators.
           |
           |@param binder the Guice binder
           |""".stripMargin
@@ -70,9 +63,9 @@ class ConfigLoaderModuleGenerator @Inject() (
       .addModifiers(Modifier.PROTECTED)
       .addParameter(classOf[Binder], "binder")
 
-    // Bindings for functions
+    // Bindings for validators
     for (ast <- asts) {
-      addFunctionBindings(configureMethod, ast)
+      addValidatorBindings(configureMethod, ast)
     }
 
     builder.addMethod(configureMethod.build())
@@ -165,42 +158,17 @@ class ConfigLoaderModuleGenerator @Inject() (
       .skipJavaLangImports(true)
       .build()
 
-  private def addFunctionBindings(
+  private def addValidatorBindings(
       configureMethod: MethodSpec.Builder,
       ast: ConfigStructure
   ): Unit =
-    val publicClassName = classNameGenerator.getPublicClassName(ast)
-    val loaderClassName = classNameGenerator.getDeserializerClassName(ast)
-    val saverClassName = classNameGenerator.getSerializerClassName(ast)
-
-    configureMethod.addCode("\n")
-    configureMethod.addComment("Function bindings for $T", publicClassName)
-
-    // Bind DeserializationFunction<Public> -> Loader
-    configureMethod.addStatement(
-      "binder.bind(new $1T<$2T<$3T>>() {}).to($4T.class)",
-      classOf[TypeLiteral[?]],
-      classOf[DeserializationFunction[?]],
-      publicClassName,
-      loaderClassName
-    )
-
-    // Bind SerializationFunction<Public> -> Saver
-    configureMethod.addStatement(
-      "binder.bind(new $1T<$2T<$3T>>() {}).to($4T.class)",
-      classOf[TypeLiteral[?]],
-      classOf[SerializationFunction[?]],
-      publicClassName,
-      saverClassName
-    )
-
     if (configStructureAnalysis.needsValidation(ast)) {
       val validatorClassName = classNameGenerator.getValidatorClassName(ast)
       configureMethod.addStatement("binder.bind($T.class)", validatorClassName)
     }
 
     for (enclosed <- ast.enclosed) {
-      addFunctionBindings(configureMethod, enclosed)
+      addValidatorBindings(configureMethod, enclosed)
     }
 
   private def addProvidesMethods(
@@ -209,92 +177,13 @@ class ConfigLoaderModuleGenerator @Inject() (
       parent: ConfigStructure,
       isParentProvided: Boolean
   ): Unit =
-    val publicClassName = classNameGenerator.getPublicClassName(ast)
+    val publicClassName = ast.name
     var isCurrentProvided = false
 
     if (ast.settings.source.isDefined) {
       isCurrentProvided = true
       val implClassName = classNameGenerator.translateConfigClassName(ast)
       val name = publicClassName.simpleName()
-
-      // @Provides SaveableConfigProvider<Public>
-      val saveableProviderMethod = MethodSpec
-        .methodBuilder("provide" + name + "SaveableProvider")
-        .addJavadoc(
-          "Provides a {@link $T} for {@link $T}.",
-          classOf[SaveableConfigProvider[?]],
-          publicClassName
-        )
-        .addAnnotation(classOf[Provides])
-        .addAnnotation(classOf[Singleton])
-        .addAnnotation(
-          AnnotationSpec
-            .builder(classOf[SuppressWarnings])
-            .addMember("value", "$S", "unchecked")
-            .build()
-        )
-        .addModifiers(Modifier.PUBLIC)
-        .returns(
-          ParameterizedTypeName.get(
-            ClassName.get(classOf[SaveableConfigProvider[?]]),
-            publicClassName
-          )
-        )
-        .addParameter(classOf[ConfigProviderFactory], "factory")
-        .addParameter(classOf[ConfigProviderImprover], "improver")
-        .addParameter(
-          ParameterizedTypeName.get(
-            ClassName.get(classOf[DeserializationFunction[?]]),
-            publicClassName
-          ),
-          "deserializer"
-        )
-        .addParameter(
-          ParameterizedTypeName.get(
-            ClassName.get(classOf[SerializationFunction[?]]),
-            publicClassName
-          ),
-          "serializer"
-        )
-        .addStatement(
-          "return ($T) improver.improve(factory.createProvider(($T)(Object)$T.CONFIG, deserializer, serializer).getOrThrow())",
-          ParameterizedTypeName.get(
-            ClassName.get(classOf[SaveableConfigProvider[?]]),
-            publicClassName
-          ),
-          ParameterizedTypeName.get(
-            ClassName.get(classOf[Configuration[?]]),
-            publicClassName
-          ),
-          implClassName
-        )
-
-      builder.addMethod(saveableProviderMethod.build())
-
-      // @Provides ConfigProvider<Public>
-      val providerMethod = MethodSpec
-        .methodBuilder(classNameGenerator.getProvidesProviderMethodName(name))
-        .addJavadoc(
-          "Provides a {@link $T} for {@link $T}.",
-          classOf[ConfigProvider[?]],
-          publicClassName
-        )
-        .addAnnotation(classOf[Provides])
-        .addModifiers(Modifier.PUBLIC)
-        .returns(
-          ParameterizedTypeName
-            .get(ClassName.get(classOf[ConfigProvider[?]]), publicClassName)
-        )
-        .addParameter(
-          ParameterizedTypeName.get(
-            ClassName.get(classOf[SaveableConfigProvider[?]]),
-            publicClassName
-          ),
-          "provider"
-        )
-        .addStatement("return provider")
-
-      builder.addMethod(providerMethod.build())
 
       if (publicClassName != implClassName) {
         // @Provides SaveableConfigProvider<Impl>
@@ -382,22 +271,6 @@ class ConfigLoaderModuleGenerator @Inject() (
           .addStatement("return provider.get()")
         builder.addMethod(implMethod.build())
       }
-
-      // @Provides Public
-      val configMethod = MethodSpec
-        .methodBuilder(classNameGenerator.getProvidesMethodName(name))
-        .addJavadoc("Provides the {@link $T} instance.", publicClassName)
-        .addAnnotation(classOf[Provides])
-        .addModifiers(Modifier.PUBLIC)
-        .returns(publicClassName)
-        .addParameter(
-          ParameterizedTypeName
-            .get(ClassName.get(classOf[ConfigProvider[?]]), publicClassName),
-          "provider"
-        )
-        .addStatement("return provider.get()")
-
-      builder.addMethod(configMethod.build())
     } else if (isParentProvided && parent != null) {
       isCurrentProvided = addNestedProvidesMethod(builder, parent, ast)
     }
@@ -411,8 +284,8 @@ class ConfigLoaderModuleGenerator @Inject() (
       parent: ConfigStructure,
       child: ConfigStructure
   ): Boolean =
-    val parentPublicName = classNameGenerator.getPublicClassName(parent)
-    val childPublicName = classNameGenerator.getPublicClassName(child)
+    val parentPublicName = parent.name
+    val childPublicName = child.name
 
     val matchingProperties = parent.properties.filter(property =>
       classNameGenerator.publicPropertyClassName(property) == childPublicName
@@ -461,7 +334,7 @@ class ConfigLoaderModuleGenerator @Inject() (
       .addParameter(parentPublicName, "parent")
       .addStatement(
         "return parent.$L()",
-        methodNames.safeMethodName(propertyToBind)
+        propertyToBind.name
       )
     builder.addMethod(configMethod.build())
     true

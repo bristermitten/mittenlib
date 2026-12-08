@@ -165,7 +165,6 @@ class GenericTypeDeserializerGenerator @Inject() (
     }
 
   def generateDeserializeMethod(
-      propertyAST: ConfigStructure,
       property: Property,
       dtoType: ClassName,
       elementType: TypeMirror,
@@ -216,7 +215,6 @@ class GenericTypeDeserializerGenerator @Inject() (
       val fromMap =
         GeneratorUtil
           .declareAndCheckFromMap(
-            propertyAST,
             property,
             dtoType,
             elementType,

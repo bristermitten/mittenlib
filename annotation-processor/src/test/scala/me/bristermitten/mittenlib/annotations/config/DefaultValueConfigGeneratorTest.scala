@@ -22,10 +22,10 @@ class DefaultValueConfigGeneratorTest extends AnyFunSuite with Matchers {
           |import me.bristermitten.mittenlib.config.Config;
           |
           |@Config
-          |public class DefaultValueConfigDTO {
-          |    int x = 3;
-          |    int y;
-          |    Integer z = null;
+          |public interface DefaultValueConfigDTO {
+          |    default int x() { return 3; }
+          |    int y();
+          |    default Integer z() { return null; }
           |}
           |""".stripMargin
         )
@@ -106,171 +106,6 @@ class DefaultValueConfigGeneratorTest extends AnyFunSuite with Matchers {
       .executeTest()
   }
 
-  test("testClassDTOWithoutNoArgConstructorAndNoDefaults") {
-    Cute
-      .blackBoxTest()
-      .`given`()
-      .processor(classOf[ConfigProcessor])
-      .andSourceFile(
-        "NoArgConstructorDTO",
-        """
-          |package me.bristermitten.mittenlib.tests;
-          |
-          |import me.bristermitten.mittenlib.config.Config;
-          |
-          |@Config
-          |public class NoArgConstructorDTO {
-          |    public int x;
-          |
-          |    public NoArgConstructorDTO(int x) {
-          |        this.x = x;
-          |    }
-          |}
-          |""".stripMargin
-      )
-      .whenCompiled()
-      .thenExpectThat()
-      .compilationSucceeds()
-      .andThat()
-      .generatedClass("me.bristermitten.mittenlib.tests.NoArgConstructor")
-      .exists()
-      .executeTest()
-  }
-
-  test("testClassDTOWithNonPublicConstructor") {
-    Cute
-      .blackBoxTest()
-      .`given`()
-      .processor(classOf[ConfigProcessor])
-      .andSourceFile(
-        "NonPublicConstructorDTO",
-        """
-          |package me.bristermitten.mittenlib.tests;
-          |
-          |import me.bristermitten.mittenlib.config.Config;
-          |
-          |@Config
-          |public class NonPublicConstructorDTO {
-          |    public int x;
-          |
-          |    NonPublicConstructorDTO(int x) {
-          |        this.x = x;
-          |    }
-          |}
-          |""".stripMargin
-      )
-      .whenCompiled()
-      .thenExpectThat()
-      .compilationSucceeds()
-      .andThat()
-      .generatedClass("me.bristermitten.mittenlib.tests.NonPublicConstructor")
-      .exists()
-      .executeTest()
-  }
-
-  test("testClassDTOWithConstructorAndDefaultValueAndNoArgConstructor") {
-    Cute
-      .blackBoxTest()
-      .`given`()
-      .processor(classOf[ConfigProcessor])
-      .andSourceFile(
-        "ConstructorAndDefaultValueDTO",
-        """
-          |package me.bristermitten.mittenlib.tests;
-          |
-          |import me.bristermitten.mittenlib.config.Config;
-          |
-          |@Config
-          |public class ConstructorAndDefaultValueDTO {
-          |    public int x = 3;
-          |    public int y;
-          |
-          |    ConstructorAndDefaultValueDTO() {}
-          |
-          |    public ConstructorAndDefaultValueDTO(int y) {
-          |        this.y = y;
-          |    }
-          |}
-          |""".stripMargin
-      )
-      .whenCompiled()
-      .thenExpectThat()
-      .compilationSucceeds()
-      .andThat()
-      .generatedClass(
-        "me.bristermitten.mittenlib.tests.ConstructorAndDefaultValue"
-      )
-      .exists()
-      .executeTest()
-  }
-
-  test("testClassDTOWithConstructorAndDefaultValueAndNoNoArgConstructorFails") {
-    Cute
-      .blackBoxTest()
-      .`given`()
-      .processor(classOf[ConfigProcessor])
-      .andSourceFile(
-        "ConstructorAndDefaultValueNoNoArgDTO",
-        """
-          |package me.bristermitten.mittenlib.tests;
-          |
-          |import me.bristermitten.mittenlib.config.Config;
-          |
-          |@Config
-          |public class ConstructorAndDefaultValueNoNoArgDTO {
-          |    public int x = 3;
-          |    public int y;
-          |
-          |    public ConstructorAndDefaultValueNoNoArgDTO(int y) {
-          |        this.y = y;
-          |    }
-          |}
-          |""".stripMargin
-      )
-      .whenCompiled()
-      .thenExpectThat()
-      .compilationFails()
-      .andThat()
-      .compilerMessage()
-      .ofKindError()
-      .contains(
-        "has fields with default values, but is missing an accessible (non-private) zero-arguments constructor"
-      )
-      .executeTest()
-  }
-
-  test("testClassDTOWithPrivateNoArgConstructorFails") {
-    Cute
-      .blackBoxTest()
-      .`given`()
-      .processor(classOf[ConfigProcessor])
-      .andSourceFile(
-        "PrivateNoArgDTO",
-        """
-          |package me.bristermitten.mittenlib.tests;
-          |
-          |import me.bristermitten.mittenlib.config.Config;
-          |
-          |@Config
-          |public class PrivateNoArgDTO {
-          |    public int x = 3;
-          |
-          |    private PrivateNoArgDTO() {}
-          |}
-          |""".stripMargin
-      )
-      .whenCompiled()
-      .thenExpectThat()
-      .compilationFails()
-      .andThat()
-      .compilerMessage()
-      .ofKindError()
-      .contains(
-        "has fields with default values, but is missing an accessible (non-private) zero-arguments constructor"
-      )
-      .executeTest()
-  }
-
   test("testConstraintTypeMismatchNumeric") {
     Cute
       .blackBoxTest()
@@ -285,8 +120,8 @@ class DefaultValueConfigGeneratorTest extends AnyFunSuite with Matchers {
           |import me.bristermitten.mittenlib.config.validation.Positive;
           |
           |@Config
-          |public class InvalidNumericConstraintDTO {
-          |    @Positive public String name;
+          |public interface InvalidNumericConstraintDTO {
+          |    @Positive String name();
           |}
           |""".stripMargin
       )
@@ -316,8 +151,8 @@ class DefaultValueConfigGeneratorTest extends AnyFunSuite with Matchers {
           |import me.bristermitten.mittenlib.config.validation.NotBlank;
           |
           |@Config
-          |public class InvalidStringConstraintDTO {
-          |    @NotBlank public int age;
+          |public interface InvalidStringConstraintDTO {
+          |    @NotBlank int age();
           |}
           |""".stripMargin
       )
@@ -347,9 +182,9 @@ class DefaultValueConfigGeneratorTest extends AnyFunSuite with Matchers {
           |import me.bristermitten.mittenlib.config.validation.ValidateWith;
           |
           |@Config
-          |public class InvalidValidateWithDTO {
+          |public interface InvalidValidateWithDTO {
           |    @ValidateWith(DummyValidator.class)
-          |    public int age;
+          |    int age();
           |}
           |""".stripMargin
       )

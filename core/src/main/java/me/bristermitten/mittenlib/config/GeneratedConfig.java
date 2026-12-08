@@ -4,7 +4,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
 /**
- * Marks a class as being generated from a config DTO. <b>You probably should not use this
+ * Marks a class as being generated from a config interface. <b>You probably should not use this
  * annotation!</b>
  *
  * <p>

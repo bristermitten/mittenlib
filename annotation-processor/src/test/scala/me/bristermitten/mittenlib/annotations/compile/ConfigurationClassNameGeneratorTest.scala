@@ -37,35 +37,35 @@ class ConfigurationClassNameGeneratorTest extends AnyFunSuite with Matchers {
           |@Source(value = "lang.yml")
           |@Config
           |@UseObjectMapperSerialization
-          |public class LangConfigDTO {
-          |    public final ErrorsDTO errors = null;
-          |    public final CommandsDTO commands = null;
+          |public interface LangConfigDTO {
+          |    default ErrorsDTO errors() { return null; }
+          |    default CommandsDTO commands() { return null; }
           |
           |    @Config
-          |    public static class CommandsDTO {
-          |        public final SelectionDTO selection = null;
+          |    interface CommandsDTO {
+          |        default SelectionDTO selection() { return null; }
           |
           |        @Config
-          |        public static class SelectionDTO {
-          |            public final LangMessage rename = null;
-          |            public final LangMessage created = null;
-          |            public final LangMessage deleted = null;
-          |            public final LangMessage addedZone = null;
-          |            public final LangMessage removedZone = null;
+          |        interface SelectionDTO {
+          |            default LangMessage rename() { return null; }
+          |            default LangMessage created() { return null; }
+          |            default LangMessage deleted() { return null; }
+          |            default LangMessage addedZone() { return null; }
+          |            default LangMessage removedZone() { return null; }
           |        }
           |    }
           |
           |    @Config
-          |    public static class ErrorsDTO {
-          |        public final LangMessage noSelection = null;
-          |        public final SelectionDTO selection = null;
+          |    interface ErrorsDTO {
+          |        default LangMessage noSelection() { return null; }
+          |        default SelectionDTO selection() { return null; }
           |
           |        @Config
-          |        public static class SelectionDTO {
-          |            public final LangMessage nodeExists = null;
-          |            public final LangMessage alreadyHaveSelection = null;
-          |            public final LangMessage duplicateZone = null;
-          |            public final LangMessage zoneNotPresent = null;
+          |        interface SelectionDTO {
+          |            default LangMessage nodeExists() { return null; }
+          |            default LangMessage alreadyHaveSelection() { return null; }
+          |            default LangMessage duplicateZone() { return null; }
+          |            default LangMessage zoneNotPresent() { return null; }
           |        }
           |    }
           |
@@ -104,7 +104,7 @@ class ConfigurationClassNameGeneratorTest extends AnyFunSuite with Matchers {
           |import io.toolisticon.cute.PassIn;
           |@Config
           |@PassIn
-          |public class TestConfig {}
+          |public interface TestConfig {}
           |""".stripMargin
       )
       .intoUnitTest((processingEnvironment, element) => {

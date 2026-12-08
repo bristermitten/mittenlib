@@ -1,12 +1,10 @@
 package me.bristermitten.mittenlib.annotations.integration.extension
 
-import com.google.inject.{AbstractModule, Guice, Injector, Key, TypeLiteral}
-import com.google.inject.util.Types
+import com.google.inject.{AbstractModule, Guice, Injector, Key}
 import me.bristermitten.mittenlib.MittenLibConsumer
 import me.bristermitten.mittenlib.annotations.integration.ConfigLoaderModule
 import me.bristermitten.mittenlib.config.{
   Configuration,
-  DeserializationFunction,
   SerializationContext,
   SerializationFunction
 }
@@ -45,16 +43,7 @@ class CustomSerializerIntegrationTest
   }
 
   test("testSerialization") {
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[SerializerCustomTypeConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[SerializerCustomTypeConfig]]]
+    val serializerKey = Key.get(classOf[SerializerCustomTypeConfigSerializer])
 
     val saver = injector.getInstance(serializerKey)
 
@@ -113,27 +102,10 @@ class CustomSerializerIntegrationTest
   }
 
   test("testDeserialization") {
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[SerializerCustomTypeConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[SerializerCustomTypeConfig]]]
+    val deserializerKey =
+      Key.get(classOf[SerializerCustomTypeConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[SerializerCustomTypeConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[SerializerCustomTypeConfig]]]
+    val serializerKey = Key.get(classOf[SerializerCustomTypeConfigSerializer])
 
     val stringReaderProvider = injector
       .getInstance(classOf[ConfigProviderFactory])
@@ -144,9 +116,7 @@ class CustomSerializerIntegrationTest
           |customTypeList: ['anything1', 'anything2']
           |nestedCustomTypeList: [['anything3'], ['anything4', 'anything5']]
           |""".stripMargin,
-        new Configuration(null, classOf[SerializerCustomTypeConfig]),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        SerializerCustomTypeConfigImpl.config(null)
       )
       .getOrThrow()
 

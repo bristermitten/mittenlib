@@ -35,7 +35,6 @@ class DeserializationCodeGenerator @Inject() (
 
   def createDeserializeMethodFor(
       dtoClassName: ClassName,
-      propertyAST: ConfigStructure,
       property: Property,
       @Nullable daoName: ClassName
   ): MethodSpec =
@@ -52,7 +51,6 @@ class DeserializationCodeGenerator @Inject() (
 
     if (isGenericType && typeElementOpt.isDefined) {
       genericTypeDeserializerGenerator.generateDeserializeMethod(
-        propertyAST,
         property,
         dtoClassName,
         elementType,
@@ -65,7 +63,6 @@ class DeserializationCodeGenerator @Inject() (
       )
     } else {
       nonGenericTypeDeserializerGenerator.generateDeserializeMethod(
-        propertyAST,
         property,
         dtoClassName,
         elementType,

@@ -7,12 +7,11 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.{Optional => JOptional}
 import javax.annotation.processing.Generated
-import javax.lang.model.element.{Modifier, TypeElement, Element}
+import javax.lang.model.element.{ExecutableElement, Modifier, TypeElement}
 import javax.lang.model.`type`.TypeMirror
 import me.bristermitten.mittenlib.annotations.domain.*
 import me.bristermitten.mittenlib.annotations.config.ConfigProcessor
 import me.bristermitten.mittenlib.annotations.util.ConfigStructureAnalysis
-import me.bristermitten.mittenlib.annotations.util.ElementsFinder
 import me.bristermitten.mittenlib.config.Configuration
 import me.bristermitten.mittenlib.config.GeneratedConfig
 import me.bristermitten.mittenlib.config.Source
@@ -30,9 +29,7 @@ class ConfigImplGenerator @Inject() (
     private val equalsHashCodeGenerator: EqualsHashCodeGenerator,
     private val configurationClassNameGenerator: ConfigurationClassNameGenerator,
     private val configNameCache: ConfigNameCache,
-    private val methodNames: MethodNames,
     private val configStructureAnalysis: ConfigStructureAnalysis,
-    private val elementsFinder: ElementsFinder,
     processingEnv: ProcessingEnvironment
 ):
   private val elements = processingEnv.getElementUtils
@@ -71,33 +68,26 @@ class ConfigImplGenerator @Inject() (
       ast: ConfigStructure,
       source: TypeSpec.Builder
   ): Unit =
-    val dtoType = elements.getTypeElement(ast.name.canonicalName())
     val configImplClassName =
       configurationClassNameGenerator.translateConfigClassName(ast)
     source.addModifiers(Modifier.PUBLIC)
     makeAbstractIfUnion(ast, source)
     addSourceElement(ast, source)
-    addInheritance(ast, source)
+    source.addSuperinterface(ast.name)
     addInnerDefaultMethodImpl(source, ast)
     addGeneratedConfigAnnotations(ast, source)
     addNestedClassModifiers(ast, source)
     addProperties(ast, source)
-    addSuperClassField(ast, source)
     configNameCache
       .lookupDomain(ast.name)
       .foreach(rawAst => accessorGenerator.createWithMethods(source, rawAst))
     addAllArgsConstructor(source, ast)
+    // with only constants, the all-args constructor already takes no arguments
     if (
-      configStructureAnalysis.isDynamicallyInitializable(ast) && !ast
-        .isInstanceOf[ConfigStructure.Union]
+      configStructureAnalysis.isDynamicallyInitializable(ast) &&
+      ast.properties.exists(_.constValue.isEmpty)
     ) {
-      // with only constants, the all-args constructor already takes no arguments
-      if (
-        ast.properties.exists(_.constValue.isEmpty) ||
-        getParentConfig(ast).isDefined
-      ) {
-        addNoArgsConstructor(source, ast)
-      }
+      addNoArgsConstructor(source, ast)
     }
     addStandardObjectMethods(ast, configImplClassName, source)
     addChildClasses(ast, source)
@@ -112,66 +102,45 @@ class ConfigImplGenerator @Inject() (
       case _ =>
     }
 
-  /** Adds the {@code CONFIG} static field to the class if a {@link Source} is
-    * defined.
+  /** Adds the static {@code config(fileName)} factory, and the {@code CONFIG}
+    * field if a {@link Source} is defined.
     */
   private def addSourceElement(
       ast: ConfigStructure,
       builder: TypeSpec.Builder
   ): Unit =
-    ast.settings.source.foreach { sourceVal =>
-      val dtoType = elements.getTypeElement(ast.name.canonicalName())
-      val publicClassName =
-        configurationClassNameGenerator.getPublicClassName(ast)
-      val implementationClassName =
-        configurationClassNameGenerator.translateConfigClassName(ast)
+    val configurationType = ParameterizedTypeName
+      .get(ClassName.get(classOf[Configuration[?]]), ast.name)
 
-      val configFieldBuilder = FieldSpec
-        .builder(
-          ParameterizedTypeName
-            .get(ClassName.get(classOf[Configuration[?]]), publicClassName),
-          "CONFIG"
+    builder.addMethod(
+      MethodSpec
+        .methodBuilder("config")
+        .addJavadoc(
+          "Describes a {@link $T} loaded from the given file.\n",
+          ast.name
         )
-        .addModifiers(Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
+        .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
+        .returns(configurationType)
+        .addParameter(classOf[String], "fileName")
+        .addStatement(
+          "return new $T<>(fileName, $T.class, $T.class, $T.class, $T.class)",
+          classOf[Configuration[?]],
+          ast.name,
+          configurationClassNameGenerator.translateConfigClassName(ast),
+          configurationClassNameGenerator.getDeserializerClassName(ast),
+          configurationClassNameGenerator.getSerializerClassName(ast)
+        )
+        .build()
+    )
 
-      configFieldBuilder.initializer(
-        "new $T<>($S, $T.class, $T.class)",
-        classOf[Configuration[?]],
-        sourceVal,
-        publicClassName,
-        implementationClassName
+    ast.settings.source.foreach { sourceVal =>
+      builder.addField(
+        FieldSpec
+          .builder(configurationType, "CONFIG")
+          .addModifiers(Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
+          .initializer("config($S)", sourceVal)
+          .build()
       )
-
-      builder.addField(configFieldBuilder.build())
-    }
-
-  /** Adds inheritance information to the generated implementation class.
-    */
-  private def addInheritance(
-      ast: ConfigStructure,
-      source: TypeSpec.Builder
-  ): Unit =
-    ast match {
-      case ConfigStructure.Atomic(name, isInterface, superClass, _, _, _) =>
-        if (isInterface) {
-          source.addSuperinterface(name)
-        } else {
-          for {
-            parentAst <- superClass.flatMap(s =>
-              configNameCache.lookupDomain(s)
-            )
-          } {
-            source.superclass(
-              configurationClassNameGenerator.translateConfigClassName(
-                parentAst
-              )
-            )
-          }
-        }
-      case ConfigStructure.Intersection(name, _, _, _, _) =>
-        source.addSuperinterface(name)
-      case ConfigStructure.Union(name, _, _, _, _, _, _) =>
-        source.addSuperinterface(name)
     }
 
   /** Adds {@link GeneratedConfig} and {@link Generated} annotations to the
@@ -227,9 +196,8 @@ class ConfigImplGenerator @Inject() (
       ast: ConfigStructure,
       source: TypeSpec.Builder
   ): Unit =
-    val dtoType = elements.getTypeElement(ast.name.canonicalName())
     for (property <- ast.properties) {
-      addProperty(ast, property, dtoType, source)
+      addProperty(property, source)
     }
 
   /** Adds {@code equals} and {@code hashCode} methods, and {@code toString}
@@ -282,9 +250,7 @@ class ConfigImplGenerator @Inject() (
     * getter.
     */
   private def addProperty(
-      ast: ConfigStructure,
       property: Property,
-      dtoType: TypeElement,
       source: TypeSpec.Builder
   ): Unit =
     val field = FieldSpec
@@ -297,35 +263,11 @@ class ConfigImplGenerator @Inject() (
       .build()
 
     source.addField(field)
-
-    val isInterface = ast match {
-      case ConfigStructure.Atomic(_, isInterface, _, _, _, _) => isInterface
-      case _                                                  => true
-    }
-
-    if (isInterface) {
-      val methodOpt = elementsFinder
-        .getPropertyMethods(dtoType)
-        .find(_.getSimpleName.toString == property.name)
-      methodOpt.foreach { method =>
-        accessorGenerator.createGetterMethodOverriding(source, method, field)
-      }
-    } else {
-      val fieldOpt = elementsFinder
-        .getApplicableVariableElements(dtoType)
-        .find(_.getSimpleName.toString == property.name)
-      fieldOpt.foreach { f =>
-        accessorGenerator.createGetterMethod(source, f, field)
-      }
-    }
-
-  private def getSuperClass(ast: ConfigStructure): Option[ClassName] =
-    ast match {
-      case ConfigStructure.Atomic(_, _, parentClass, _, _, _) =>
-        parentClass
-      case _ =>
-        None
-    }
+    accessorGenerator.createGetterMethodOverriding(
+      source,
+      property.element.asInstanceOf[ExecutableElement],
+      field
+    )
 
   /** Adds an all-argument constructor to the implementation class.
     */
@@ -340,87 +282,9 @@ class ConfigImplGenerator @Inject() (
       )
       .addModifiers(Modifier.PUBLIC)
 
-    addSuperClassParameter(ast, constructor)
     addPropertyParameters(ast, constructor)
 
     source.addMethod(constructor.build())
-
-  private def getParentConfig(
-      ast: ConfigStructure
-  ): Option[(ClassName, ConfigStructure)] =
-    getSuperClass(ast).map { parent =>
-      val parentConfig = configNameCache
-        .lookupDomain(parent)
-        .getOrElse(
-          throw new IllegalStateException(
-            "could not determine a config for parent class " + parent
-          )
-        )
-      (parent, parentConfig)
-    }
-
-  /** Adds a parameter to the constructor for the parent configuration class, if
-    * applicable.
-    */
-  private def addSuperClassParameter(
-      ast: ConfigStructure,
-      constructor: MethodSpec.Builder
-  ): Unit =
-    getParentConfig(ast).foreach { case (parent, parentConfig) =>
-      val parentName =
-        configurationClassNameGenerator.translateConfigClassName(parentConfig)
-      val superParameterName = "parent"
-      constructor.addParameter(
-        ParameterSpec
-          .builder(parentName, superParameterName, Modifier.FINAL)
-          .build()
-      )
-
-      val parentParams =
-        buildSuperConstructorParams(parent, parentConfig, superParameterName)
-      constructor.addStatement("super($L)", parentParams.mkString(", "))
-      constructor.addStatement("this.parent = parent")
-    }
-
-  /** Adds a field to the implementation class to store the parent configuration
-    * instance.
-    */
-  private def addSuperClassField(
-      ast: ConfigStructure,
-      builder: TypeSpec.Builder
-  ): Unit =
-    getParentConfig(ast).foreach { case (_, parentConfig) =>
-      val parentName =
-        configurationClassNameGenerator.translateConfigClassName(parentConfig)
-      val field = FieldSpec.builder(
-        parentName,
-        "parent",
-        Modifier.PRIVATE,
-        Modifier.FINAL
-      )
-      builder.addField(field.build())
-    }
-
-  /** Builds the list of parameters to be passed to the super constructor.
-    */
-  private def buildSuperConstructorParams(
-      parent: ClassName,
-      parentConfig: ConfigStructure,
-      superParameterName: String
-  ): List[String] =
-    val parentParams = parentConfig.properties
-      .map(p => superParameterName + "." + methodNames.safeMethodName(p) + "()")
-
-    val grandParentExists = parentConfig match {
-      case a: ConfigStructure.Atomic => a.parentClass.isDefined
-      case _                         => false
-    }
-
-    if (grandParentExists) {
-      superParameterName :: parentParams
-    } else {
-      parentParams
-    }
 
   /** Adds constructor parameters and initialization statements for all
     * properties.
@@ -460,27 +324,12 @@ class ConfigImplGenerator @Inject() (
       )
       .addModifiers(Modifier.PUBLIC)
 
-    val parentOpt = getParentConfig(ast)
-    if (parentOpt.isDefined) {
-      constructor.addStatement("super()")
-      constructor.addStatement("this.parent = null")
-    }
-
     for (property <- ast.properties; value <- property.constValue) {
       constructor.addStatement("this.$N = $S", property.name, value)
     }
 
-    val hasAnyDefaultValue =
-      ast.properties.exists(configStructureAnalysis.hasDefaultOrIsInitializable)
-    if (
-      hasAnyDefaultValue && (ast match {
-        case atomic: ConfigStructure.Atomic  => atomic.isInterface
-        case _: ConfigStructure.Intersection => true
-        case _: ConfigStructure.Union        => false
-      })
-    ) {
-      val innerName =
-        configurationClassNameGenerator.getDefaultMethodAccessClassName(ast)
+    val innerName = configurationClassNameGenerator.getInnerDaoName(ast)
+    if (innerName != null) {
       constructor.addStatement(
         "$T defaultAccess = new $T()",
         innerName,
@@ -518,27 +367,16 @@ class ConfigImplGenerator @Inject() (
       typeSpecBuilder: TypeSpec.Builder,
       ast: ConfigStructure
   ): Unit =
-    val isInterfaceWithDefaults = ast match {
-      case ConfigStructure.Atomic(_, true, _, _, properties, _) =>
-        Some(properties)
-      case ConfigStructure.Intersection(_, _, _, properties, _) =>
-        Some(properties)
-      case _ => None
-    }
-    isInterfaceWithDefaults
-      .filter(_.exists(configStructureAnalysis.hasDefaultOrIsInitializable))
-      .foreach { properties =>
+    Option(configurationClassNameGenerator.getInnerDaoName(ast))
+      .foreach { innerName =>
         val concreteConfigClassName =
-          configurationClassNameGenerator.getConcreteConfigClassName(ast)
-        val innerName =
-          configurationClassNameGenerator.getDefaultMethodAccessClassName(ast)
-
+          configurationClassNameGenerator.translateConfigClassName(ast)
         val innerBuilder = TypeSpec.classBuilder(innerName)
         innerBuilder.addModifiers(Modifier.PUBLIC, Modifier.STATIC)
         innerBuilder.addSuperinterface(ast.name)
 
         for (
-          property <- properties
+          property <- ast.properties
           if !property.hasDefault
         ) {
           val methodBuilder = MethodSpec

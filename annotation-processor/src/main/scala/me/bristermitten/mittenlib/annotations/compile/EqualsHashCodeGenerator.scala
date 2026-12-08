@@ -15,7 +15,7 @@ import _root_.me.bristermitten.mittenlib.codegen.dsl.given
   * creates standard implementations that compare all properties of a
   * configuration class for equality and generate consistent hash codes.
   */
-class EqualsHashCodeGenerator @Inject() (private val methodNames: MethodNames):
+class EqualsHashCodeGenerator @Inject() ():
 
   private def toSharedFields(properties: List[Property]): List[SharedField] =
     properties.map { p =>
@@ -24,7 +24,7 @@ class EqualsHashCodeGenerator @Inject() (private val methodNames: MethodNames):
       SharedField(
         name = p.name,
         tpe = t,
-        accessor = receiver => receiver.call(methodNames.safeMethodName(p)),
+        accessor = receiver => receiver.call(p.name),
         isArray = isArr
       )
     }

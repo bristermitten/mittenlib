@@ -36,7 +36,7 @@ class FieldNameGeneratorTest extends AnyFunSuite with Matchers {
            |import me.bristermitten.mittenlib.config.names.*;
            |@Config
            |$patternString
-           |public class FieldClassNameGeneratorTestDTO {
+           |public interface FieldClassNameGeneratorTestDTO {
            |$source
            |}
            |""".stripMargin
@@ -59,14 +59,14 @@ class FieldNameGeneratorTest extends AnyFunSuite with Matchers {
   }
 
   test("assertThat_unannotatedFieldName_isIdentity") {
-    val source = compileField("int hello;")
+    val source = compileField("int hello();")
     assertConfigKeyUsed(source, "hello")
   }
 
   test("assertThat_annotatedFieldName_hasHigherPriority_withConfigName") {
     val source = compileField("""
         |@ConfigName("field-name")
-        |int hello;
+        |int hello();
         |""".stripMargin)
     assertConfigKeyUsed(source, "field-name")
   }
@@ -75,7 +75,7 @@ class FieldNameGeneratorTest extends AnyFunSuite with Matchers {
     val source = compileField(
       """
         |@ConfigName("field-name")
-        |int hello;
+        |int hello();
         |""".stripMargin,
       NamingPatterns.LOWER_SNAKE_CASE
     )
@@ -88,7 +88,7 @@ class FieldNameGeneratorTest extends AnyFunSuite with Matchers {
     val source = compileField(
       """
         |@NamingPattern(NamingPatterns.UPPER_CAMEL_CASE)
-        |int fieldName;
+        |int fieldName();
         |""".stripMargin,
       NamingPatterns.LOWER_SNAKE_CASE
     )
@@ -98,7 +98,7 @@ class FieldNameGeneratorTest extends AnyFunSuite with Matchers {
   test("assertThat_unannotatedFieldName_usesClass_withNamingPattern") {
     val source = compileField(
       """
-        |int fieldName;
+        |int fieldName();
         |""".stripMargin,
       NamingPatterns.LOWER_KEBAB_CASE
     )

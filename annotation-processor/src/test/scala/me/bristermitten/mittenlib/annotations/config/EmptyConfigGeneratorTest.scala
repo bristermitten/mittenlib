@@ -20,7 +20,7 @@ class EmptyConfigGeneratorTest extends AnyFunSuite with Matchers {
           |import java.util.Map;
           |import me.bristermitten.mittenlib.config.*;
           |@Config
-          |public class EmptyConfigDTO {
+          |public interface EmptyConfigDTO {
           |}
           |""".stripMargin
         )

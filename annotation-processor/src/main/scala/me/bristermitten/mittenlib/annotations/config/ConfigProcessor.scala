@@ -41,8 +41,8 @@ import cats.data.NonEmptyList
 import cats.data.Validated
 import java.util.{Set => JSet}
 
-/** Annotation processor for generating configuration classes from DTO classes
-  * marked with {@link Config}.
+/** Annotation processor for generating configuration classes from config
+  * interfaces marked with {@link Config}.
   */
 @SupportedAnnotationTypes(
   Array(
@@ -134,14 +134,12 @@ class ConfigProcessor extends AbstractAnnotationProcessor:
         // Emit loader module
         if (validConfigs.nonEmpty) {
           val sortedConfigs = validConfigs.sortBy { ast =>
-            val pubClass = classNameGenerator.getPublicClassName(ast)
+            val pubClass = ast.name
             (pubClass.packageName(), pubClass.simpleName())
           }
 
           val rootPackage = sortedConfigs
-            .map(ast =>
-              classNameGenerator.getPublicClassName(ast).packageName()
-            )
+            .map(ast => ast.name.packageName())
             .minBy(_.length)
 
           filesToWrite += moduleGenerator.emit(

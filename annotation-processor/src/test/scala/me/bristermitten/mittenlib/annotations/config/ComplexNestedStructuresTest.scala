@@ -30,77 +30,77 @@ class ComplexNestedStructuresTest extends AnyFunSuite with Matchers {
           |@NamingPattern(NamingPatterns.LOWER_KEBAB_CASE)
           |@Source("game.yml")
           |@Config(requireDynamicInitialization = false)
-          |public class GameConfigDTO {
+          |public interface GameConfigDTO {
           |    // Game settings
-          |    public String name = "Default Game";
-          |    public int maxPlayers = 10;
-          |    public boolean enableTeams = true;
+          |    default String name() { return "Default Game"; }
+          |    default int maxPlayers() { return 10; }
+          |    default boolean enableTeams() { return true; }
           |
           |    // Nested world configuration
-          |    public WorldConfigDTO world;
+          |    WorldConfigDTO world();
           |
           |    // Multiple game modes
-          |    public Map<String, GameModeDTO> gameModes;
+          |    Map<String, GameModeDTO> gameModes();
           |
           |    // List of available items
-          |    public List<ItemDTO> availableItems;
+          |    List<ItemDTO> availableItems();
           |
           |    // Nested classes
           |    @Config
-          |    public static class WorldConfigDTO {
-          |        public String name = "default_world";
-          |        public int size = 1000;
-          |        public boolean generateStructures = true;
+          |    interface WorldConfigDTO {
+          |        default String name() { return "default_world"; }
+          |        default int size() { return 1000; }
+          |        default boolean generateStructures() { return true; }
           |
           |        // Nested biome configuration
-          |        public Map<String, BiomeDTO> biomes;
+          |        Map<String, BiomeDTO> biomes();
           |
           |        // Nested spawn configuration
-          |        public SpawnConfigDTO spawnConfig;
+          |        SpawnConfigDTO spawnConfig();
           |
           |        @Config
-          |        public static class BiomeDTO {
-          |            public String name;
-          |            public double temperature = 0.5;
-          |            public double humidity = 0.5;
-          |            public List<String> entities;
+          |        interface BiomeDTO {
+          |            String name();
+          |            default double temperature() { return 0.5; }
+          |            default double humidity() { return 0.5; }
+          |            List<String> entities();
           |        }
           |
           |        @Config
-          |        public static class SpawnConfigDTO {
-          |            public int x = 0;
-          |            public int y = 64;
-          |            public int z = 0;
-          |            @Nullable public String message = null;
+          |        interface SpawnConfigDTO {
+          |            default int x() { return 0; }
+          |            default int y() { return 64; }
+          |            default int z() { return 0; }
+          |            @Nullable default String message() { return null; }
           |        }
           |    }
           |
           |    @Config
-          |    public static class GameModeDTO {
-          |        public String name;
-          |        public int duration = 600; // in seconds
-          |        public List<String> allowedItems;
-          |        public Map<String, Integer> scoreMultipliers;
+          |    interface GameModeDTO {
+          |        String name();
+          |        default int duration() { return 600; } // in seconds
+          |        List<String> allowedItems();
+          |        Map<String, Integer> scoreMultipliers();
           |    }
           |
           |    @Config
-          |    public static class ItemDTO {
-          |        public String id;
-          |        public String name;
-          |        public int value = 1;
-          |        public boolean tradeable = true;
+          |    interface ItemDTO {
+          |        String id();
+          |        String name();
+          |        default int value() { return 1; }
+          |        default boolean tradeable() { return true; }
           |
           |        // Nested attributes
-          |        public Map<String, Integer> attributes;
+          |        Map<String, Integer> attributes();
           |
           |        // Nested effects
-          |        @Nullable public List<EffectDTO> effects = null;
+          |        @Nullable default List<EffectDTO> effects() { return null; }
           |
           |        @Config
-          |        public static class EffectDTO {
-          |            public String type;
-          |            public int duration = 30;
-          |            public int amplifier = 1;
+          |        interface EffectDTO {
+          |            String type();
+          |            default int duration() { return 30; }
+          |            default int amplifier() { return 1; }
           |        }
           |    }
           |}

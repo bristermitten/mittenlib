@@ -88,7 +88,8 @@ public class MittenLib<T extends Plugin> {
     }
 
     /**
-     * Register a configuration that will be loaded from a file.
+     * Register a hand-written config class, loaded from a file by plain object mapping. For
+     * generated configs, use {@code config(MyConfigImpl.config(fileName))} instead.
      *
      * @param fileName the name of the file to load
      * @param type the type to deserialize to
@@ -97,20 +98,6 @@ public class MittenLib<T extends Plugin> {
      */
     public <C> MittenLib<T> config(@NotNull String fileName, @NotNull Class<C> type) {
         return config(new Configuration<>(fileName, type, type));
-    }
-
-    /**
-     * Register a configuration that will be loaded from a file.
-     *
-     * @param fileName the name of the file to load
-     * @param type the type to deserialize to
-     * @param implementationType the concrete implementation type of the configuration
-     * @param <C> the type of the configuration
-     * @return this
-     */
-    public <C> MittenLib<T> config(
-            @NotNull String fileName, @NotNull Class<C> type, @NotNull Class<? extends C> implementationType) {
-        return config(new Configuration<>(fileName, type, implementationType));
     }
 
     /**
@@ -173,14 +160,15 @@ public class MittenLib<T extends Plugin> {
                     PluginConfigInitializationStrategy.class, PluginConfigPathResolver.class));
         }
 
-        if (!configModules.isEmpty() || !manualConfigs.isEmpty()) {
-            Set<Configuration<?>> generatedConfigs = new LinkedHashSet<>();
-            configModules.values().forEach(module -> {
-                allModules.add(module.asModule());
-                generatedConfigs.addAll(module.getConfigurations());
-            });
+        // a set, so registering the same config manually and through a module is fine
+        Set<Configuration<?>> configurations = new LinkedHashSet<>(manualConfigs);
+        configModules.values().forEach(module -> {
+            allModules.add(module.asModule());
+            configurations.addAll(module.getConfigurations());
+        });
 
-            allModules.add(new ConfigDataModule(manualConfigs, generatedConfigs));
+        if (!configurations.isEmpty()) {
+            allModules.add(new ConfigDataModule(configurations));
         }
 
         Module combined = Modules.combine(allModules);

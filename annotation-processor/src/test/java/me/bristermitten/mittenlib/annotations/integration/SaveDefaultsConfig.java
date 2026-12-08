@@ -8,17 +8,19 @@ import org.jspecify.annotations.Nullable;
 
 @Config
 @GenerateToString
-public class ClassConfig {
+public interface SaveDefaultsConfig {
     @ConfigName("thing-name")
-    String name;
+    String name();
 
-    int age;
+    int age();
 
-    int defaultValue = 1;
+    default int defaultValue() {
+        return 1;
+    }
 
-    List<InterfaceConfig> children;
+    List<InterfaceConfig> children();
 
-    @Nullable ChildConfig child;
+    @Nullable ChildConfig child();
 
     @Config
     interface ChildConfig {

@@ -92,8 +92,6 @@ sealed trait ConfigStructure {
 object ConfigStructure {
   case class Atomic(
       name: ClassName,
-      isInterface: Boolean,
-      parentClass: Option[ClassName],
       settings: ConfigSettings,
       properties: List[Property],
       enclosed: List[ConfigStructure]

@@ -21,10 +21,10 @@ class ToStringGeneratorTest extends AnyFunSuite with Matchers {
             |import me.bristermitten.mittenlib.config.*;import me.bristermitten.mittenlib.config.generate.GenerateToString;
             |@Config
             |@GenerateToString
-            |public class ToStringConfigDTO {
-            |    int x = 3;
-            |    int y;
-            |    String z;
+            |public interface ToStringConfigDTO {
+            |    default int x() { return 3; }
+            |    int y();
+            |    String z();
             |}
             |""".stripMargin
         )
@@ -59,12 +59,12 @@ class ToStringGeneratorTest extends AnyFunSuite with Matchers {
             |
             |@Config
             |@GenerateToString
-            |public class ToStringConfigDTO {
-            |    int x = 3;
+            |public interface ToStringConfigDTO {
+            |    default int x() { return 3; }
             |
             |    @Config
-            |    public static class SubclassDTO {
-            |        int y = 4;
+            |    interface SubclassDTO {
+            |        default int y() { return 4; }
             |    }
             |}
             |""".stripMargin

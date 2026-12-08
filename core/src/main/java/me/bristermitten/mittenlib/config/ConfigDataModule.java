@@ -2,31 +2,25 @@ package me.bristermitten.mittenlib.config;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Key;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.Multibinder;
-import java.util.Collections;
 import java.util.Objects;
 import java.util.Set;
 import me.bristermitten.mittenlib.config.provider.ConfigProvider;
-import me.bristermitten.mittenlib.config.provider.DelegatingConfigProvider;
+import me.bristermitten.mittenlib.config.provider.SaveableConfigProvider;
+import me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactory;
 import me.bristermitten.mittenlib.util.CompositeType;
 
 /** Guice module for binding configurations. */
 public class ConfigDataModule extends AbstractModule {
-    private final Set<Configuration<?>> manualConfigurations;
-    private final Set<Configuration<?>> generatedConfigurations;
+    private final Set<Configuration<?>> configurations;
 
     public ConfigDataModule(Set<Configuration<?>> configurations) {
-        this(configurations, Collections.emptySet());
+        this.configurations = configurations;
     }
 
-    public ConfigDataModule(Set<Configuration<?>> manualConfigurations, Set<Configuration<?>> generatedConfigurations) {
-        this.manualConfigurations = manualConfigurations;
-        this.generatedConfigurations = generatedConfigurations;
-    }
-
-    @SuppressWarnings("unchecked")
     @Override
     protected void configure() {
         Multibinder<Configuration<?>> configurationMultibinder =
@@ -35,44 +29,35 @@ public class ConfigDataModule extends AbstractModule {
         Multibinder<ConfigProvider<?>> configProviderMultibinder =
                 Multibinder.newSetBinder(binder(), new TypeLiteral<ConfigProvider<?>>() {});
 
-        // Bind manual configurations fully
-        manualConfigurations.forEach(configuration -> {
-            final Class<?> key = configuration.getType();
+        configurations.forEach(
+                configuration -> bindConfiguration(configuration, configurationMultibinder, configProviderMultibinder));
+    }
 
-            // Bind Configuration<T> dynamically
-            final TypeLiteral<Configuration<?>> configType =
-                    (TypeLiteral<Configuration<?>>) TypeLiteral.get(new CompositeType(Configuration.class, key));
-            bind(configType).toInstance(configuration);
-            configurationMultibinder.addBinding().toInstance(configuration);
+    private <T> void bindConfiguration(
+            Configuration<T> configuration,
+            Multibinder<Configuration<?>> configurationMultibinder,
+            Multibinder<ConfigProvider<?>> configProviderMultibinder) {
+        final Class<T> type = configuration.getType();
+        final Key<Configuration<T>> configurationKey = keyOf(Configuration.class, type);
+        final Key<SaveableConfigProvider<T>> saveableKey = keyOf(SaveableConfigProvider.class, type);
+        final Key<ConfigProvider<T>> providerKey = keyOf(ConfigProvider.class, type);
 
-            // Bind ConfigProvider<T> to DelegatingConfigProvider<T> in Singleton scope
-            final Key<ConfigProvider<?>> providerType =
-                    (Key<ConfigProvider<?>>) Key.get(new CompositeType(ConfigProvider.class, key));
-            final Key<DelegatingConfigProvider<?>> delegatingProviderType =
-                    (Key<DelegatingConfigProvider<?>>) Key.get(new CompositeType(DelegatingConfigProvider.class, key));
+        bind(configurationKey).toInstance(configuration);
+        configurationMultibinder.addBinding().toInstance(configuration);
 
-            bind(providerType).to(delegatingProviderType).in(Singleton.class);
-            configProviderMultibinder.addBinding().to(delegatingProviderType);
+        final Provider<ConfigProviderFactory> factory = getProvider(ConfigProviderFactory.class);
+        bind(saveableKey)
+                .toProvider(() -> factory.get().createProvider(configuration).getOrThrow())
+                .in(Singleton.class);
+        bind(providerKey).to(saveableKey);
+        configProviderMultibinder.addBinding().to(providerKey);
 
-            // Bind T to the provider key
-            bind((Class<? super Object>) key).toProvider(providerType);
-        });
+        bind(type).toProvider(providerKey);
+    }
 
-        // Bind generated configurations (only multibinder contributions and Configuration<T>)
-        generatedConfigurations.forEach(configuration -> {
-            final Class<?> key = configuration.getType();
-
-            // Bind Configuration<T> dynamically
-            final TypeLiteral<Configuration<?>> configType =
-                    (TypeLiteral<Configuration<?>>) TypeLiteral.get(new CompositeType(Configuration.class, key));
-            bind(configType).toInstance(configuration);
-            configurationMultibinder.addBinding().toInstance(configuration);
-
-            // Add the already-bound ConfigProvider<T> to the multibinder
-            final Key<ConfigProvider<?>> providerType =
-                    (Key<ConfigProvider<?>>) Key.get(new CompositeType(ConfigProvider.class, key));
-            configProviderMultibinder.addBinding().to(providerType);
-        });
+    @SuppressWarnings("unchecked")
+    private static <K> Key<K> keyOf(Class<?> rawType, Class<?> typeArgument) {
+        return (Key<K>) Key.get(new CompositeType(rawType, typeArgument));
     }
 
     @Override
@@ -80,12 +65,11 @@ public class ConfigDataModule extends AbstractModule {
         if (this == o) return true;
         if (!(o instanceof ConfigDataModule)) return false;
         ConfigDataModule that = (ConfigDataModule) o;
-        return Objects.equals(manualConfigurations, that.manualConfigurations)
-                && Objects.equals(generatedConfigurations, that.generatedConfigurations);
+        return Objects.equals(configurations, that.configurations);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(manualConfigurations, generatedConfigurations);
+        return Objects.hash(configurations);
     }
 }

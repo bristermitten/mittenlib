@@ -22,13 +22,13 @@ class VerifierTest extends AnyFunSuite with Matchers {
             |
             |@Config
             |@ConfigUnion
-            |public class UnionConfigDTO {
-            |    public int sharedProperty;
+            |public interface UnionConfigDTO {
+            |    int sharedProperty();
             |
             |    @Config
-            |    public static class AlternativeOneDTO {
+            |    interface AlternativeOneDTO {
             |        // Missing 'extends UnionConfigDTO'
-            |        public String altProperty;
+            |        String altProperty();
             |    }
             |}
             |""".stripMargin
@@ -53,9 +53,9 @@ class VerifierTest extends AnyFunSuite with Matchers {
             |import me.bristermitten.mittenlib.config.names.*;
             |
             |@Config
-            |public class EnumWarnConfigDTO {
+            |public interface EnumWarnConfigDTO {
             |    @EnumParsingScheme(EnumParsingSchemes.EXACT_MATCH)
-            |    public String notAnEnumField;
+            |    String notAnEnumField();
             |}
             |""".stripMargin
         )
@@ -65,35 +65,6 @@ class VerifierTest extends AnyFunSuite with Matchers {
     assertCompilation(compilation)
       .hadWarningContaining(
         "This property's type is not an enum, so the @EnumParsingScheme annotation will have no effect"
-      )
-  }
-
-  test("testClassDtoMissingNoArgConstructor") {
-    val compilation: Compilation = javac()
-      .withProcessors(new ConfigProcessor())
-      .compile(
-        JavaFileObjects.forSourceString(
-          "me.bristermitten.mittenlib.tests.NoArgMissingConfigDTO",
-          """
-            |package me.bristermitten.mittenlib.tests;
-            |import me.bristermitten.mittenlib.config.*;
-            |
-            |@Config(requireDynamicInitialization = false)
-            |public class NoArgMissingConfigDTO {
-            |    public int level = 5;
-            |
-            |    private NoArgMissingConfigDTO(int level) {
-            |        this.level = level;
-            |    }
-            |}
-            |""".stripMargin
-        )
-      )
-
-    assertCompilation(compilation).failed()
-    assertCompilation(compilation)
-      .hadErrorContaining(
-        "has fields with default values, but is missing an accessible (non-private) zero-arguments constructor"
       )
   }
 
@@ -109,10 +80,10 @@ class VerifierTest extends AnyFunSuite with Matchers {
             |import me.bristermitten.mittenlib.config.validation.*;
             |
             |@Config
-            |public class ConstraintMismatchConfigDTO {
-            |    @NotBlank public int invalidNotBlankOnInt;
+            |public interface ConstraintMismatchConfigDTO {
+            |    @NotBlank int invalidNotBlankOnInt();
             |
-            |    @Positive public String invalidPositiveOnString;
+            |    @Positive String invalidPositiveOnString();
             |}
             |""".stripMargin
         )
@@ -140,8 +111,8 @@ class VerifierTest extends AnyFunSuite with Matchers {
             |import me.bristermitten.mittenlib.config.*;
             |
             |@Config(requireSerialization = true)
-            |public class UnserializableConfigDTO {
-            |    public java.lang.Thread unsupportedField;
+            |public interface UnserializableConfigDTO {
+            |    java.lang.Thread unsupportedField();
             |}
             |""".stripMargin
         )
@@ -165,8 +136,8 @@ class VerifierTest extends AnyFunSuite with Matchers {
             |import me.bristermitten.mittenlib.config.*;
             |
             |@Config(requireSerialization = false)
-            |public class UnserializableWarnConfigDTO {
-            |    public java.lang.Thread unsupportedField;
+            |public interface UnserializableWarnConfigDTO {
+            |    java.lang.Thread unsupportedField();
             |}
             |""".stripMargin
         )
@@ -190,8 +161,8 @@ class VerifierTest extends AnyFunSuite with Matchers {
             |
             |@Source("config.yml")
             |@Config(requireDynamicInitialization = true)
-            |public class NotDynInitConfigDTO {
-            |    public String requiredFieldNoDefault;
+            |public interface NotDynInitConfigDTO {
+            |    String requiredFieldNoDefault();
             |}
             |""".stripMargin
         )
@@ -216,8 +187,8 @@ class VerifierTest extends AnyFunSuite with Matchers {
             |
             |@Source("config.yml")
             |@Config(requireDynamicInitialization = false)
-            |public class NotDynInitWarnConfigDTO {
-            |    public String requiredFieldNoDefault;
+            |public interface NotDynInitWarnConfigDTO {
+            |    String requiredFieldNoDefault();
             |}
             |""".stripMargin
         )
@@ -242,14 +213,14 @@ class VerifierTest extends AnyFunSuite with Matchers {
             |
             |@Config
             |@ConfigUnion
-            |public class UnionConfigDTO {
-            |    public int sharedProperty;
+            |public interface UnionConfigDTO {
+            |    int sharedProperty();
             |
-            |    public static class SomeOtherClass {}
+            |    interface SomeOtherClass {}
             |
             |    @Config
-            |    public static class AlternativeOneDTO extends SomeOtherClass {
-            |        public String altProperty;
+            |    interface AlternativeOneDTO extends SomeOtherClass {
+            |        String altProperty();
             |    }
             |}
             |""".stripMargin
@@ -440,9 +411,8 @@ class VerifierTest extends AnyFunSuite with Matchers {
             """package me.bristermitten.mittenlib.tests;
               |import me.bristermitten.mittenlib.config.*;
               |@Config
-              |public class C {
-              |  public String type = "";
-              |  @ConstVal("a") public String type() { return type; }
+              |public interface C {
+              |  @ConstVal("a") String type();
               |}""".stripMargin
           )
         ),
@@ -498,5 +468,29 @@ class VerifierTest extends AnyFunSuite with Matchers {
     diagnosticsFor(
       variant("A", "String x();") + "interface B extends U { String y(); }"
     ) should include("B is not a union alternative")
+  }
+
+  test("@Config on a class is rejected") {
+    val compilation = javac()
+      .withProcessors(new ConfigProcessor())
+      .compile(
+        JavaFileObjects.forSourceString(
+          "test.ClassConfig",
+          """
+            |package test;
+            |
+            |import me.bristermitten.mittenlib.config.Config;
+            |
+            |@Config
+            |public class ClassConfig {
+            |    int value;
+            |}
+            |""".stripMargin
+        )
+      )
+
+    assertCompilation(compilation).hadErrorContaining(
+      "@Config can only be applied to interfaces"
+    )
   }
 }

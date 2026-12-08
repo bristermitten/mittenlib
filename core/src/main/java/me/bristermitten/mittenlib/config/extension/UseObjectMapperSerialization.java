@@ -28,9 +28,9 @@ import me.bristermitten.mittenlib.config.generate.CascadeToInnerClasses;
  *
  * <pre>
  * &#64;Config
- * public class MyConfigDTO {
+ * public interface MyConfig {
  *     &#64;UseObjectMapperSerialization
- *     CustomType myCustomProperty;
+ *     CustomType myCustomProperty();
  * }
  * </pre>
  */

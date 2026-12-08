@@ -21,8 +21,8 @@ class SerializationRequirementTest extends AnyFunSuite with Matchers {
             |import me.bristermitten.mittenlib.config.Config;
             |
             |@Config(requireSerialization = true)
-            |public class UnserializableConfigDTO {
-            |    public Object unsupported;
+            |public interface UnserializableConfigDTO {
+            |    Object unsupported();
             |}
             |""".stripMargin
         )
@@ -47,8 +47,8 @@ class SerializationRequirementTest extends AnyFunSuite with Matchers {
             |import me.bristermitten.mittenlib.config.Config;
             |
             |@Config
-            |public class UnserializableDefaultConfigDTO {
-            |    public Object unsupported;
+            |public interface UnserializableDefaultConfigDTO {
+            |    Object unsupported();
             |}
             |""".stripMargin
         )
@@ -73,8 +73,8 @@ class SerializationRequirementTest extends AnyFunSuite with Matchers {
             |import me.bristermitten.mittenlib.config.Config;
             |
             |@Config(requireSerialization = false)
-            |public class UnserializableWarningConfigDTO {
-            |    public Object unsupported;
+            |public interface UnserializableWarningConfigDTO {
+            |    Object unsupported();
             |}
             |""".stripMargin
         )
@@ -100,8 +100,8 @@ class SerializationRequirementTest extends AnyFunSuite with Matchers {
             |import java.util.Optional;
             |
             |@Config(requireSerialization = true)
-            |public class OptionalConfigDTO {
-            |    public Optional<String> prefix;
+            |public interface OptionalConfigDTO {
+            |    Optional<String> prefix();
             |}
             |""".stripMargin
         )

@@ -6,8 +6,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a type as a <a
- * href="https://github.com/bristermitten/mittenlib/tree/master/annotation-processor#naming">DTO
+ * Marks an interface as a <a
+ * href="https://github.com/bristermitten/mittenlib/tree/master/annotation-processor#naming">config
  * type</a> that will be processed by the annotation processor, if present. Without the annotation
  * processor, this annotation has no effect.
  */
@@ -16,7 +16,7 @@ import java.lang.annotation.Target;
 public @interface Config {
 
     /**
-     * The class name of the generated class. If empty, the name will be generated from the DTO type's
+     * The class name of the generated class. If empty, the name will be generated from the config interface's
      * name
      *
      * @return The class name of the generated class

@@ -69,7 +69,7 @@ class ConfigLoaderGenerator @Inject() (
       ast: ConfigStructure
   ): TypeSpec.Builder =
     val loaderClassName = classNameGenerator.getDeserializerClassName(ast)
-    val publicClassName = classNameGenerator.getPublicClassName(ast)
+    val publicClassName = ast.name
 
     val builder = TypeSpec
       .classBuilder(loaderClassName.simpleName())
@@ -102,7 +102,7 @@ class ConfigLoaderGenerator @Inject() (
       .filter(_.constValue.isEmpty)
       .map(property =>
         deserializationCodeGenerator
-          .createDeserializeMethodFor(ast.name, ast, property, daoName)
+          .createDeserializeMethodFor(ast.name, property, daoName)
       )
       .toList
 
@@ -165,8 +165,7 @@ class ConfigLoaderGenerator @Inject() (
     val injected = mutable.LinkedHashMap.empty[TypeName, String]
 
     ast match {
-      case a: ConfigStructure.Atomic =>
-        a.parentClass.foreach(p => collectConfigTypes(p, injected))
+      case _: ConfigStructure.Atomic       =>
       case i: ConfigStructure.Intersection =>
         i.roots.foreach(p => collectConfigTypes(p, injected))
       case union: ConfigStructure.Union =>
@@ -284,7 +283,7 @@ class ConfigLoaderGenerator @Inject() (
         Types.Result(
           TypeRef.of(
             WildcardTypeName.subtypeOf(
-              classNameGenerator.getPublicClassName(alternative)
+              alternative.name
             )
           )
         ),
@@ -425,7 +424,7 @@ class ConfigLoaderGenerator @Inject() (
       deserializeMethods: SList[MethodSpec],
       @Nullable daoName: ClassName
   ): Unit =
-    val publicClassName = classNameGenerator.getPublicClassName(ast)
+    val publicClassName = ast.name
     val implClassName = classNameGenerator.translateConfigClassName(ast)
 
     val applyMethod = MethodSpec
@@ -562,52 +561,6 @@ class ConfigLoaderGenerator @Inject() (
             }
 
             val constructorVars = mutable.ListBuffer.empty[Var[?]]
-            val superClass = ast match {
-              case a: ConfigStructure.Atomic => a.parentClass
-              case _                         => None
-            }
-
-            var i = 0
-            if (superClass.isDefined) {
-              val parentType = superClass.get
-              val varName = s"var$i"
-              i += 1
-
-              val astOpt = configNameCache.lookupDomain(parentType)
-              if (astOpt.isDefined) {
-                val superLoaderFieldName =
-                  Strings.uncapitalize(
-                    classNameGenerator
-                      .getDeserializerClassName(astOpt.get)
-                      .simpleName()
-                  ) + ConfigurationClassNameGenerator.PROVIDER_SUFFIX
-                val superPublicType =
-                  classNameGenerator.getPublicClassName(astOpt.get)
-
-                val varRes = declare(
-                  Types.Result(TypeRef.of(superPublicType)),
-                  s"${varName}Res",
-                  Expr.This
-                    .field(superLoaderFieldName)
-                    .call("get")
-                    .call("apply", context)
-                )
-
-                ifThen(varRes.call("isFailure")) {
-                  return_(
-                    varRes.cast(Types.Result(TypeRef.of(publicClassName)))
-                  )
-                }
-
-                val parentVar = declare(
-                  TypeRef.of(superPublicType),
-                  varName,
-                  varRes.call("getOrThrow")
-                )
-                constructorVars += parentVar
-              }
-            }
-
             for (property <- ast.properties; value <- property.constValue) {
               checkTag(context, property, value, publicClassName)
             }
@@ -617,8 +570,7 @@ class ConfigLoaderGenerator @Inject() (
                 .filter(_.constValue.isEmpty)
                 .zipWithIndex
             ) {
-              val varName = s"var$i"
-              i += 1
+              val varName = s"var$idx"
 
               val deserializeMethod = deserializeMethods(idx)
               val returnType = deserializeMethod.returnType()

@@ -26,29 +26,29 @@ class PrimitiveTypesDeserializationTest extends AnyFunSuite with Matchers {
             |@NamingPattern(NamingPatterns.LOWER_KEBAB_CASE)
             |@Source("primitives.yml")
             |@Config
-            |public class PrimitiveTypesConfigDTO {
+            |public interface PrimitiveTypesConfigDTO {
             |    // Primitive types
-            |    public int intValue = 42;
-            |    public long longValue = 1234567890L;
-            |    public double doubleValue = 3.14159;
-            |    public float floatValue = 2.71828f;
-            |    public boolean booleanValue = true;
-            |    public char charValue = 'A';
-            |    public byte byteValue = 127;
-            |    public short shortValue = 32767;
+            |    default int intValue() { return 42; }
+            |    default long longValue() { return 1234567890L; }
+            |    default double doubleValue() { return 3.14159; }
+            |    default float floatValue() { return 2.71828f; }
+            |    default boolean booleanValue() { return true; }
+            |    default char charValue() { return 'A'; }
+            |    default byte byteValue() { return 127; }
+            |    default short shortValue() { return 32767; }
             |
             |    // Boxed primitive types
-            |    public Integer boxedIntValue = 42;
-            |    public Long boxedLongValue = 1234567890L;
-            |    public Double boxedDoubleValue = 3.14159;
-            |    public Float boxedFloatValue = 2.71828f;
-            |    public Boolean boxedBooleanValue = true;
-            |    public Character boxedCharValue = 'A';
-            |    public Byte boxedByteValue = 127;
-            |    public Short boxedShortValue = 32767;
+            |    default Integer boxedIntValue() { return 42; }
+            |    default Long boxedLongValue() { return 1234567890L; }
+            |    default Double boxedDoubleValue() { return 3.14159; }
+            |    default Float boxedFloatValue() { return 2.71828f; }
+            |    default Boolean boxedBooleanValue() { return true; }
+            |    default Character boxedCharValue() { return 'A'; }
+            |    default Byte boxedByteValue() { return 127; }
+            |    default Short boxedShortValue() { return 32767; }
             |
             |    // String (not a primitive but commonly used)
-            |    public String stringValue = "Hello, World!";
+            |    default String stringValue() { return "Hello, World!"; }
             |}
             |""".stripMargin
         )

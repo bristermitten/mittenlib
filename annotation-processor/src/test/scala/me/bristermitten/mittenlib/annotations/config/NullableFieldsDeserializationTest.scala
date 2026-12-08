@@ -30,28 +30,28 @@ class NullableFieldsDeserializationTest extends AnyFunSuite with Matchers {
             |@NamingPattern(NamingPatterns.LOWER_KEBAB_CASE)
             |@Source("nullable.yml")
             |@Config
-            |public class NullableFieldsConfigDTO {
+            |public interface NullableFieldsConfigDTO {
             |    // Required fields (not nullable)
-            |    public int requiredInt = 42;
-            |    public String requiredString = "Required";
+            |    default int requiredInt() { return 42; }
+            |    default String requiredString() { return "Required"; }
             |
             |    // Nullable primitive wrappers
-            |    @Nullable public Integer nullableInt = null;
-            |    @Nullable public Double nullableDouble = null;
-            |    @Nullable public Boolean nullableBoolean = null;
+            |    @Nullable default Integer nullableInt() { return null; }
+            |    @Nullable default Double nullableDouble() { return null; }
+            |    @Nullable default Boolean nullableBoolean() { return null; }
             |
             |    // Nullable objects
-            |    @Nullable public String nullableString = null;
-            |    @Nullable public List<String> nullableList = null;
-            |    @Nullable public Map<String, Integer> nullableMap = null;
+            |    @Nullable default String nullableString() { return null; }
+            |    @Nullable default List<String> nullableList() { return null; }
+            |    @Nullable default Map<String, Integer> nullableMap() { return null; }
             |
             |    // Nullable nested config
-            |    @Nullable public NestedConfigDTO nullableNestedConfig = null;
+            |    @Nullable default NestedConfigDTO nullableNestedConfig() { return null; }
             |
             |    @Config
-            |    public static class NestedConfigDTO {
-            |        public int value = 100;
-            |        @Nullable public String description = null;
+            |    interface NestedConfigDTO {
+            |        default int value() { return 100; }
+            |        @Nullable default String description() { return null; }
             |    }
             |}
             |""".stripMargin

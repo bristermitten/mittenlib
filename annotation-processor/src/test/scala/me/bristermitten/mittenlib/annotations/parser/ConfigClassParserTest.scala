@@ -173,41 +173,6 @@ class ConfigClassParserTest extends AnyFunSuite with Matchers {
       .executeTest()
   }
 
-  test("testParsingConfigWithMultipleParents") {
-    Cute
-      .unitTest()
-      .when()
-      .passInElement()
-      .fromSourceString[TypeElement](
-        "me.bristermitten.mittenlib.tests.MultiParentConfigDTO",
-        """
-          |package me.bristermitten.mittenlib.tests;
-          |import io.toolisticon.cute.PassIn;
-          |import me.bristermitten.mittenlib.config.Config;
-          |
-          |interface SomeInterface {}
-          |class SuperClass {}
-          |
-          |@Config
-          |@PassIn
-          |public class MultiParentConfigDTO extends SuperClass implements SomeInterface {
-          |    public int level;
-          |}
-          |""".stripMargin
-      )
-      .intoUnitTest((processingEnvironment, element) => {
-        val injector =
-          Guice.createInjector(new ConfigProcessorModule(processingEnvironment))
-        val parser = injector.getInstance(classOf[ConfigParser])
-        intercept[IllegalArgumentException] {
-          parser.getParsedStructure(element)
-        }
-      })
-      .thenExpectThat()
-      .compilationSucceeds()
-      .executeTest()
-  }
-
   test("testParsingConfigEnum") {
     Cute
       .unitTest()

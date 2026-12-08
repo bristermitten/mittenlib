@@ -108,22 +108,22 @@ class DeserializerGeneratorTest extends AnyFunSuite with Matchers {
             |import java.util.Set;
             |
             |@Config(requireSerialization = false)
-            |public class DeserializerTestConfigDTO {
-            |    public CustomType1 directStaticCustom;
-            |    public CustomType2 directNonStaticCustom;
+            |public interface DeserializerTestConfigDTO {
+            |    CustomType1 directStaticCustom();
+            |    CustomType2 directNonStaticCustom();
             |
-            |    public List<CustomType1> listStaticCustom;
-            |    public List<CustomType2> listNonStaticCustom;
+            |    List<CustomType1> listStaticCustom();
+            |    List<CustomType2> listNonStaticCustom();
             |
             |    // Nested collections and complex generics
-            |    public Map<String, List<CustomType1>> nestedMapWithStaticCustom;
-            |    public Set<List<CustomType2>> nestedSetWithNonStaticCustom;
+            |    Map<String, List<CustomType1>> nestedMapWithStaticCustom();
+            |    Set<List<CustomType2>> nestedSetWithNonStaticCustom();
             |
             |    @EnumParsingScheme(EnumParsingSchemes.EXACT_MATCH)
-            |    public TestEnum exactEnum;
+            |    TestEnum exactEnum();
             |
             |    @EnumParsingScheme(EnumParsingSchemes.CASE_INSENSITIVE)
-            |    public TestEnum lowercaseEnum;
+            |    TestEnum lowercaseEnum();
             |}
             |""".stripMargin
         )

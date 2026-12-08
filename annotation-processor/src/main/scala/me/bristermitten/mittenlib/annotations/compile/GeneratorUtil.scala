@@ -30,11 +30,8 @@ object GeneratorUtil:
       classNameGenerator: ConfigurationClassNameGenerator
   ): ClassName =
     ast match {
-      case a: ConfigStructure.Atomic if a.isInterface =>
-        classNameGenerator.getInnerDaoName(ast)
-      case _: ConfigStructure.Intersection =>
-        classNameGenerator.getInnerDaoName(ast)
-      case _ => ast.name
+      case _: ConfigStructure.Union => ast.name
+      case _                        => classNameGenerator.getInnerDaoName(ast)
     }
 
   def addDaoInstantiationIfNecessary(
@@ -51,25 +48,16 @@ object GeneratorUtil:
       ast: ConfigStructure,
       property: Property,
       configExpr: Expr[?],
-      methodNames: MethodNames,
       useGetters: Boolean
   ): Expr[?] =
     ast match {
-      case a: ConfigStructure.Atomic if a.isInterface =>
-        configExpr.call(property.name)
-      // the defaults of an interface are methods, not fields
-      case _: ConfigStructure.Intersection if !useGetters =>
-        configExpr.call(property.name)
-      case _ =>
-        if (useGetters) {
-          configExpr.call(methodNames.safeMethodName(property))
-        } else {
-          configExpr.field(property.name)
-        }
+      // a union's generated class is read through its fields
+      case _: ConfigStructure.Union if !useGetters =>
+        configExpr.field(property.name)
+      case _ => configExpr.call(property.name)
     }
 
   def declareAndCheckFromMap(
-      propertyAST: ConfigStructure,
       property: Property,
       dtoType: ClassName,
       elementType: TypeMirror,
@@ -88,16 +76,10 @@ object GeneratorUtil:
     val fromMapName = property.name + "FromMap"
 
     val fromMap = if (hasDefault) {
-      val defaultAccess = propertyAST match {
-        case a: ConfigStructure.Atomic if !a.isInterface =>
-          dao.get.field(property.name)
-        case _ =>
-          dao.get.call(property.name)
-      }
       declare(
         Types.Object,
         fromMapName,
-        data.call("getOrDefault", Expr.str(key), defaultAccess)
+        data.call("getOrDefault", Expr.str(key), dao.get.call(property.name))
       )
     } else {
       declare(Types.DataTree, fromMapName, data.call("get", Expr.str(key)))

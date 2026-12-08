@@ -27,28 +27,28 @@ class MissingRequiredFieldsTest extends AnyFunSuite with Matchers {
           |@NamingPattern(NamingPatterns.LOWER_KEBAB_CASE)
           |@Source("required.yml")
           |@Config(requireDynamicInitialization = false)
-          |public class RequiredFieldsConfigDTO {
+          |public interface RequiredFieldsConfigDTO {
           |    // Required primitive fields (no default values)
-          |    public int requiredInt;
-          |    public boolean requiredBoolean;
+          |    int requiredInt();
+          |    boolean requiredBoolean();
           |
           |    // Required object fields (no default values)
-          |    public String requiredString;
+          |    String requiredString();
           |
           |    // Optional fields (with default values)
-          |    public double optionalDouble = 3.14;
-          |    @Nullable public String optionalString = null;
+          |    default double optionalDouble() { return 3.14; }
+          |    @Nullable default String optionalString() { return null; }
           |
           |    // Required nested config
-          |    public NestedConfigDTO nestedConfig;
+          |    NestedConfigDTO nestedConfig();
           |
           |    @Config
-          |    public static class NestedConfigDTO {
+          |    interface NestedConfigDTO {
           |        // Required field in nested config
-          |        public int requiredNestedInt;
+          |        int requiredNestedInt();
           |
           |        // Optional field in nested config
-          |        public String optionalNestedString = "default";
+          |        default String optionalNestedString() { return "default"; }
           |    }
           |}
           |""".stripMargin

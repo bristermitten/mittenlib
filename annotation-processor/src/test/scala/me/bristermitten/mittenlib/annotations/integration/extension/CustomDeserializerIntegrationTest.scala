@@ -1,20 +1,16 @@
 package me.bristermitten.mittenlib.annotations.integration.extension
 
-import com.google.inject.{AbstractModule, Guice, Injector, Key, TypeLiteral}
-import com.google.inject.util.Types
+import com.google.inject.{AbstractModule, Guice, Injector, Key}
 import me.bristermitten.mittenlib.MittenLibConsumer
 import me.bristermitten.mittenlib.annotations.integration.ConfigLoaderModule
 import me.bristermitten.mittenlib.annotations.integration.extension.fallback.{
   CustomTypeFallback,
   CustomTypeFallbackConfig,
-  CustomTypeFallbackConfigImpl
+  CustomTypeFallbackConfigDeserializer,
+  CustomTypeFallbackConfigImpl,
+  CustomTypeFallbackConfigSerializer
 }
-import me.bristermitten.mittenlib.config.{
-  ConfigInfrastructureModule,
-  Configuration,
-  DeserializationFunction,
-  SerializationFunction
-}
+import me.bristermitten.mittenlib.config.{Configuration, SerializationFunction}
 import me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactory
 import me.bristermitten.mittenlib.files.FileTypeModule
 import me.bristermitten.mittenlib.files.yaml.YamlFileType
@@ -33,8 +29,7 @@ class CustomDeserializerIntegrationTest
 
   override def beforeEach(): Unit = {
     injector = Guice.createInjector(
-      new ConfigInfrastructureModule(),
-      new ConfigLoaderModule().asModule(),
+      new ConfigLoaderModule().asModuleWithInfrastructure(),
       new FileWatcherModule(),
       new FileTypeModule(),
       new AbstractModule() {
@@ -48,27 +43,9 @@ class CustomDeserializerIntegrationTest
   }
 
   test("test") {
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[CustomTypeConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[CustomTypeConfig]]]
+    val deserializerKey = Key.get(classOf[CustomTypeConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[CustomTypeConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[CustomTypeConfig]]]
+    val serializerKey = Key.get(classOf[CustomTypeConfigSerializer])
 
     val stringReaderProvider = injector
       .getInstance(classOf[ConfigProviderFactory])
@@ -78,13 +55,7 @@ class CustomDeserializerIntegrationTest
           |customType: 'blahblah'
           |customTypes: [ 'f' ]
           |""".stripMargin,
-        new Configuration(
-          null,
-          classOf[CustomTypeConfig],
-          classOf[CustomTypeConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        CustomTypeConfigImpl.config(null)
       )
       .getOrThrow()
 
@@ -98,40 +69,16 @@ class CustomDeserializerIntegrationTest
   }
 
   test("testFallback") {
-    val deserializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[DeserializationFunction[_]],
-            classOf[CustomTypeFallbackConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[DeserializationFunction[CustomTypeFallbackConfig]]]
+    val deserializerKey = Key.get(classOf[CustomTypeFallbackConfigDeserializer])
 
-    val serializerKey = Key
-      .get(
-        TypeLiteral.get(
-          Types.newParameterizedType(
-            classOf[SerializationFunction[_]],
-            classOf[CustomTypeFallbackConfig]
-          )
-        )
-      )
-      .asInstanceOf[Key[SerializationFunction[CustomTypeFallbackConfig]]]
+    val serializerKey = Key.get(classOf[CustomTypeFallbackConfigSerializer])
 
     val stringReaderProvider = injector
       .getInstance(classOf[ConfigProviderFactory])
       .createStringReaderProvider(
         injector.getInstance(classOf[YamlFileType]),
         "customType: { test: blahblah }",
-        new Configuration(
-          null,
-          classOf[CustomTypeFallbackConfig],
-          classOf[CustomTypeFallbackConfigImpl]
-        ),
-        injector.getInstance(deserializerKey),
-        injector.getInstance(serializerKey)
+        CustomTypeFallbackConfigImpl.config(null)
       )
       .getOrThrow()
 
