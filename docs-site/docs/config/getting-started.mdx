@@ -1,6 +1,6 @@
 # Getting Started with Configs
 
-MittenLib's **Config Annotation Processor** transforms simple Java interfaces or classes into high-performance, immutable configuration objects with built-in validation and Guice integration.
+MittenLib's **Config Annotation Processor** transforms simple Java interfaces into high-performance, immutable configuration objects with built-in validation and Guice integration.
 
 :::tip[New to MittenLib?]
 Follow the **[Config System Tutorial](../tutorial/config-system/01-first-config.mdx)** for a step-by-step guide on building your first configuration.
@@ -8,7 +8,7 @@ Follow the **[Config System Tutorial](../tutorial/config-system/01-first-config.
 
 ## Core Concept
 
-Instead of writing thousands of lines of boilerplate for parsing and validation, you define your configuration's **structure** (often called a DTO).
+Instead of writing thousands of lines of boilerplate for parsing and validation, you define your configuration's **structure**.
 
 ```java
 @Config
@@ -30,18 +30,30 @@ The annotation processor then generates:
 
 ## How Generation Works
 
-MittenLib supports two ways of defining configuration structures.
+Configurations are defined as **interfaces**. `@Config` on a class is a compile error.
 
-### 1. Interfaces (Recommended)
-Defining your config as an interface is the cleanest approach.
-- **Generated Name**: `[InterfaceName]Impl` (e.g., `MyConfig` -> `MyConfigImpl`).
+- **Generated Name**: `[InterfaceName]Impl` (e.g., `MyConfig` -> `MyConfigImpl`). A `DTO` suffix is dropped instead (`MyConfigDTO` -> `MyConfig`).
 - **Defaults**: Use standard Java `default` methods.
 - **Public API**: Your application interacts with the interface directly.
 
-### 2. Classes (DTO Pattern)
-You can also use classes, which is useful if you are porting existing code.
-- **Naming Convention**: If the class name ends in `DTO`, the generated class drops the suffix (e.g., `MyConfigDTO` -> `MyConfig`).
-- **Otherwise**: It appends `Impl` (e.g., `MyConfig` -> `MyConfigImpl`).
+### Migrating from class configs
+
+Class-based configs have been removed. To convert one:
+
+| Class config                | Interface config                                  |
+|-----------------------------|---------------------------------------------------|
+| `class MyConfigDTO`         | `interface MyConfig`                              |
+| `String host;`              | `String host();`                                  |
+| `int port = 3306;`          | `default int port() { return 3306; }`             |
+| `class Child extends Parent` | `interface Child extends Parent`                  |
+
+Your code should now refer to the interface (`MyConfig`) wherever it used the generated class, including `ConfigProvider<MyConfig>`. Use `MyConfigImpl` only to construct instances or call `withX` methods. Config keys are unchanged.
+
+Also check that:
+
+- `CONFIG` is on the implementation class: `MyConfigImpl.CONFIG`.
+- `@ConfigName`, `@NamingPattern` and validation annotations move from the field to the method.
+- No property is named after a method of `Object`, such as `clone`. Rename the method and keep the key with `@ConfigName("clone")`.
 
 ## What is Generated?
 

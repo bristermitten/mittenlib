@@ -1,6 +1,3 @@
-import Tabs from "@theme/Tabs";
-import TabItem from "@theme/TabItem";
-
 # 2. Adding Features to the Config
 
 In the previous step, we defined a basic configuration. However, real-world configurations are rarely that simple. They require default values, validation constraints, collections, and nested structures.
@@ -49,28 +46,10 @@ If you want to allow a field to be omitted from the config, you can mark it as `
 We can also provide a default value for a field, which will be used if it's not present in the config.
 
 
-<Tabs>
-    <TabItem value="interface" label="Interface Configs" default>
-        Default values can be defined with a `default` method, as demonstrated with the `port()` method.
-        If the user doesn't specify a port, the loader will automatically use the value returned by `return 3306;`.
+Default values are defined with a `default` method, as demonstrated with the `port()` method.
+If the user doesn't specify a port, the loader will automatically use the value returned by `return 3306;`.
 
-        This means we can use standard Java code to provide backup default values!
-
-    </TabItem>
-    <TabItem value="class" label="Class Configs">
-        Classes also support default values with standard field initializers, e.g.:
-
-        ```java
-        @Config class DemoDTO {
-        int port = 3306;
-    }
-        ```
-
-        Class default values are a little less powerful and more janky. The class _must_ have a public no-arg
-        constructor, and the default values have to be constant expressions. This is one of the reasons why interfaces
-        are preferred.
-    </TabItem>
-</Tabs>
+This means we can use standard Java code to provide backup default values!
 
 ### 2. Validation (`@NotBlank`, `@Min`)
 MittenLib has built-in support for automatically validating your config.
@@ -91,7 +70,7 @@ Using other configurations as properties translates to a nested structure in the
 
 ### Example
 
-The config class we've written handles files with this structure:
+The config we've written handles files with this structure:
 
 ```yaml
 host:
