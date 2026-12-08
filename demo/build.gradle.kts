@@ -2,7 +2,7 @@ import xyz.jpenilla.runpaper.task.RunServer
 
 plugins {
     id("mittenlib.java-conventions")
-    id("xyz.jpenilla.run-paper") version "3.0.2"
+    id("xyz.jpenilla.run-paper") version "3.1.0"
     id("com.gradleup.shadow") version "8.3.8"
 }
 
