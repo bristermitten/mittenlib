@@ -4,7 +4,7 @@ import com.palantir.javapoet.TypeName
 
 case class RecordConstructorSpec(
     name: String,
-    fields: java.util.List[RecordConstructorSpec.RecordFieldSpec]
+    fields: List[RecordConstructorSpec.RecordFieldSpec]
 )
 
 object RecordConstructorSpec:

@@ -1,10 +1,10 @@
 package me.bristermitten.mittenlib.annotations.compile
 
+import scala.jdk.OptionConverters.*
 import com.google.inject.Inject
 import com.palantir.javapoet.*
 import io.toolisticon.aptk.tools.TypeMirrorWrapper
 import io.toolisticon.aptk.tools.wrapper.TypeElementWrapper
-import java.util.Optional
 import javax.lang.model.element.Modifier
 import javax.lang.model.element.TypeElement
 import javax.lang.model.`type`.TypeMirror
@@ -48,16 +48,16 @@ class DeserializationCodeGenerator @Inject() (
     val wrappedElementType = TypeMirrorWrapper.wrap(elementType)
     val isGenericType =
       wrappedElementType.hasTypeArguments && !typesUtil.isNewtype(elementType)
-    val typeElementOpt = wrappedElementType.getTypeElement
+    val typeElementOpt = wrappedElementType.getTypeElement.toScala
 
-    if (isGenericType && typeElementOpt.isPresent) {
+    if (isGenericType && typeElementOpt.isDefined) {
       genericTypeDeserializerGenerator.generateDeserializeMethod(
         propertyAST,
         property,
         dtoClassName,
         elementType,
         wrappedElementType,
-        typeElementOpt.get(),
+        typeElementOpt.get,
         elementResultType,
         daoName,
         fieldNameGenerator,

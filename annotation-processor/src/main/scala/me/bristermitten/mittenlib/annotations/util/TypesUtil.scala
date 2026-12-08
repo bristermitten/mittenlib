@@ -27,6 +27,10 @@ import me.bristermitten.mittenlib.config.generate.CascadeToInnerClasses
 import me.bristermitten.mittenlib.config.tree.DataTree
 import org.jspecify.annotations.Nullable
 import scala.jdk.CollectionConverters.*
+import java.util.{List => JList}
+import java.util.{Map => JMap}
+import java.util.Optional
+import javax.lang.model.element.ElementKind
 
 /** Helper class for working with {@link TypeMirror}s */
 class TypesUtil @Inject() (
@@ -148,7 +152,7 @@ class TypesUtil @Inject() (
 
   def isOptional(mirror: TypeMirror): Boolean =
     TypeMirrorWrapper.wrap(mirror).erasure().getQualifiedName ==
-      classOf[java.util.Optional[?]].getName
+      classOf[Optional[?]].getName
 
   /** Checks if a type is a newtype (annotated with @Newtype).
     *
@@ -168,16 +172,14 @@ class TypesUtil @Inject() (
     newtypeMirror match
       case declaredType: DeclaredType =>
         val element = declaredType.asElement().asInstanceOf[TypeElement]
-        if (element.getKind == javax.lang.model.element.ElementKind.RECORD) {
+        if (element.getKind == ElementKind.RECORD) {
           val component = NewtypeUtil.getNewtypeRecordComponent(element)
           val accessor = component.getAccessor
           val resolvedMethod = types
             .asMemberOf(declaredType, accessor)
             .asInstanceOf[ExecutableType]
           resolvedMethod.getReturnType
-        } else if (
-          element.getKind == javax.lang.model.element.ElementKind.INTERFACE
-        ) {
+        } else if (element.getKind == ElementKind.INTERFACE) {
           val method = NewtypeUtil.getAbstractMethod(element)
           val resolvedMethod =
             types.asMemberOf(declaredType, method).asInstanceOf[ExecutableType]
@@ -195,34 +197,32 @@ class TypesUtil @Inject() (
   def getDataTreeType(tpe: TypeName): Option[TypeName] =
     val unboxedType = if (tpe.isBoxedPrimitive) tpe.unbox() else tpe
     if (
-      unboxedType.equals(TypeName.INT)
-      || unboxedType.equals(TypeName.LONG)
-      || unboxedType.equals(TypeName.SHORT)
-      || unboxedType.equals(TypeName.BYTE)
+      unboxedType == TypeName.INT
+      || unboxedType == TypeName.LONG
+      || unboxedType == TypeName.SHORT
+      || unboxedType == TypeName.BYTE
     ) {
       Some(ClassName.get(classOf[DataTree.DataTreeLiteral.DataTreeLiteralInt]))
     } else if (
-      unboxedType.equals(TypeName.FLOAT) || unboxedType.equals(TypeName.DOUBLE)
+      unboxedType == TypeName.FLOAT || unboxedType == TypeName.DOUBLE
     ) {
       Some(
         ClassName.get(classOf[DataTree.DataTreeLiteral.DataTreeLiteralFloat])
       )
-    } else if (unboxedType.equals(TypeName.BOOLEAN)) {
+    } else if (unboxedType == TypeName.BOOLEAN) {
       Some(
         ClassName.get(classOf[DataTree.DataTreeLiteral.DataTreeLiteralBoolean])
       )
-    } else if (unboxedType.equals(ClassName.get(classOf[String]))) {
+    } else if (unboxedType == ClassName.get(classOf[String])) {
       Some(
         ClassName.get(classOf[DataTree.DataTreeLiteral.DataTreeLiteralString])
       )
     } else {
       unboxedType match
         case p: ParameterizedTypeName =>
-          if (p.rawType().equals(ClassName.get(classOf[java.util.Map[?, ?]]))) {
+          if (p.rawType() == ClassName.get(classOf[JMap[?, ?]])) {
             Some(ClassName.get(classOf[DataTree.DataTreeMap]))
-          } else if (
-            p.rawType().equals(ClassName.get(classOf[java.util.List[?]]))
-          ) {
+          } else if (p.rawType() == ClassName.get(classOf[JList[?]])) {
             Some(ClassName.get(classOf[DataTree.DataTreeArray]))
           } else {
             None

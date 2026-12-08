@@ -4,7 +4,6 @@ import org.mockito.Mockito.*
 import javax.lang.model.element.{Element, TypeElement}
 import javax.lang.model.`type`.TypeMirror
 import me.bristermitten.mittenlib.annotations.compile.GeneratedTypeCache
-import java.util.Collections
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
@@ -18,6 +17,7 @@ class DTOReferenceExceptionTest extends AnyFunSuite with Matchers:
 
     when(typeUsed.toString).thenReturn("SomeInvalidType")
     when(source.toString).thenReturn("SomeSourceElement")
+    when(typeCache.getByName("SomeInvalidType")).thenReturn(Set.empty)
 
     val exception =
       new DTOReferenceException(typeUsed, typeCache, classOf[String], source)
@@ -34,7 +34,7 @@ class DTOReferenceExceptionTest extends AnyFunSuite with Matchers:
 
     when(typeUsed.toString).thenReturn("SomeInvalidType")
     when(typeCache.getByName("SomeInvalidType"))
-      .thenReturn(Collections.emptySet())
+      .thenReturn(Set.empty)
 
     val exception = new DTOReferenceException(typeUsed, typeCache, null, null)
 
@@ -50,7 +50,7 @@ class DTOReferenceExceptionTest extends AnyFunSuite with Matchers:
     when(typeUsed.toString).thenReturn("SomeInvalidType")
     when(cachedElement.toString).thenReturn("CachedType")
     when(typeCache.getByName("SomeInvalidType"))
-      .thenReturn(Collections.singleton(cachedElement))
+      .thenReturn(Set(cachedElement))
 
     val exception = new DTOReferenceException(typeUsed, typeCache, null, null)
 
@@ -69,10 +69,8 @@ class DTOReferenceExceptionTest extends AnyFunSuite with Matchers:
     when(cachedElement1.toString).thenReturn("CachedType1")
     when(cachedElement2.toString).thenReturn("CachedType2")
 
-    val cachedElements = new java.util.LinkedHashSet[TypeElement]()
-    cachedElements.add(cachedElement1)
-    cachedElements.add(cachedElement2)
-    when(typeCache.getByName("SomeInvalidType")).thenReturn(cachedElements)
+    when(typeCache.getByName("SomeInvalidType"))
+      .thenReturn(Set(cachedElement1, cachedElement2))
 
     val exception = new DTOReferenceException(typeUsed, typeCache, null, null)
 

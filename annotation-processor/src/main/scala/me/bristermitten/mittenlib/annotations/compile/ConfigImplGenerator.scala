@@ -5,7 +5,7 @@ import com.palantir.javapoet.*
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.util.{ArrayDeque, List => JList, Optional => JOptional}
+import java.util.{Optional => JOptional}
 import javax.annotation.processing.Generated
 import javax.lang.model.element.{Modifier, TypeElement, Element}
 import javax.lang.model.`type`.TypeMirror
@@ -20,6 +20,9 @@ import me.bristermitten.mittenlib.config.exception.ConfigLoadingErrors
 import javax.annotation.processing.ProcessingEnvironment
 import scala.jdk.CollectionConverters.*
 import scala.jdk.OptionConverters.*
+import java.lang.{Boolean => JBoolean}
+import org.jspecify.annotations.NonNull
+import org.jspecify.annotations.Nullable
 
 class ConfigImplGenerator @Inject() (
     private val accessorGenerator: AccessorGenerator,
@@ -188,7 +191,7 @@ class ConfigImplGenerator @Inject() (
       .addMember(
         "isDynamicallyInitializable",
         "$L",
-        java.lang.Boolean
+        JBoolean
           .valueOf(configStructureAnalysis.isDynamicallyInitializable(ast))
       )
 
@@ -231,10 +234,8 @@ class ConfigImplGenerator @Inject() (
       configImplClassName: ClassName,
       source: TypeSpec.Builder
   ): Unit =
-    val propertiesJavaList =
-      ast.properties.asJava // For toString/equals/hashCode generators
     val toString = toStringGenerator.generateToString(
-      propertiesJavaList,
+      ast.properties,
       configImplClassName
     )
     source.addMethod(toString)
@@ -242,11 +243,11 @@ class ConfigImplGenerator @Inject() (
     source.addMethod(
       equalsHashCodeGenerator.generateEquals(
         configImplClassName,
-        propertiesJavaList
+        ast.properties
       )
     )
     source.addMethod(
-      equalsHashCodeGenerator.generateHashCode(propertiesJavaList)
+      equalsHashCodeGenerator.generateHashCode(ast.properties)
     )
 
   /** Recursively adds implementation classes for enclosed configuration
@@ -266,8 +267,8 @@ class ConfigImplGenerator @Inject() (
 
   private def getAnnotatedPropertyType(property: Property): TypeName =
     val nullityAnnotation =
-      if (property.isNullable) classOf[org.jspecify.annotations.Nullable]
-      else classOf[org.jspecify.annotations.NonNull]
+      if (property.isNullable) classOf[Nullable]
+      else classOf[NonNull]
     configurationClassNameGenerator
       .publicPropertyClassName(property.typeMirror)
       .annotated(AnnotationSpec.builder(nullityAnnotation).build())
@@ -503,7 +504,7 @@ class ConfigImplGenerator @Inject() (
   private def addInnerDefaultMethodImpl(
       typeSpecBuilder: TypeSpec.Builder,
       ast: ConfigStructure
-  ): JOptional[ClassName] =
+  ): Unit =
     val isInterfaceWithDefaults = ast match {
       case ConfigStructure.Atomic(_, true, _, _, properties, _) =>
         Some(properties)
@@ -511,70 +512,63 @@ class ConfigImplGenerator @Inject() (
         Some(properties)
       case _ => None
     }
-    isInterfaceWithDefaults match {
-      case None             => JOptional.empty()
-      case Some(properties) =>
-        val hasAnyDefaultValue =
-          properties.exists(configStructureAnalysis.hasDefaultOrIsInitializable)
-        if (!hasAnyDefaultValue) {
-          JOptional.empty()
-        } else {
-          val concreteConfigClassName =
-            configurationClassNameGenerator.getConcreteConfigClassName(ast)
-          val innerName =
-            configurationClassNameGenerator.getDefaultMethodAccessClassName(ast)
+    isInterfaceWithDefaults
+      .filter(_.exists(configStructureAnalysis.hasDefaultOrIsInitializable))
+      .foreach { properties =>
+        val concreteConfigClassName =
+          configurationClassNameGenerator.getConcreteConfigClassName(ast)
+        val innerName =
+          configurationClassNameGenerator.getDefaultMethodAccessClassName(ast)
 
-          val innerBuilder = TypeSpec.classBuilder(innerName)
-          innerBuilder.addModifiers(Modifier.PUBLIC, Modifier.STATIC)
-          innerBuilder.addSuperinterface(ast.name)
+        val innerBuilder = TypeSpec.classBuilder(innerName)
+        innerBuilder.addModifiers(Modifier.PUBLIC, Modifier.STATIC)
+        innerBuilder.addSuperinterface(ast.name)
 
-          for (
-            property <- properties
-            if !property.hasDefault
+        for (
+          property <- properties
+          if !property.hasDefault
+        ) {
+          val methodBuilder = MethodSpec
+            .methodBuilder(property.name)
+            .addModifiers(Modifier.PUBLIC)
+            .addAnnotation(classOf[Override])
+            .returns(
+              configurationClassNameGenerator
+                .publicPropertyClassName(property.typeMirror)
+            )
+
+          if (
+            configStructureAnalysis.isTypeInitializable(property.propertyType)
           ) {
-            val methodBuilder = MethodSpec
-              .methodBuilder(property.name)
-              .addModifiers(Modifier.PUBLIC)
-              .addAnnotation(classOf[Override])
-              .returns(
-                configurationClassNameGenerator
-                  .publicPropertyClassName(property.typeMirror)
-              )
-
-            if (
-              configStructureAnalysis.isTypeInitializable(property.propertyType)
-            ) {
-              property.propertyType match {
-                case PropertyType.ConfigProperty(className, _) =>
-                  val concreteType =
-                    configurationClassNameGenerator.translateConfigClassName(
-                      className
-                    )
-                  methodBuilder.addStatement("return new $T()", concreteType)
-                case PropertyType.OptionalProperty(_) =>
-                  methodBuilder.addStatement(
-                    "return $T.empty()",
-                    classOf[java.util.Optional[?]]
+            property.propertyType match {
+              case PropertyType.ConfigProperty(className, _) =>
+                val concreteType =
+                  configurationClassNameGenerator.translateConfigClassName(
+                    className
                   )
-                case other =>
-                  throw new IllegalStateException(
-                    s"Type marked initializable but has no default generator: $other"
-                  )
-              }
-            } else if (property.isNullable) {
-              methodBuilder.addStatement("return null")
-            } else {
-              methodBuilder.addStatement(
-                "throw $T.defaultValueProxyException($T.class, $S)",
-                classOf[ConfigLoadingErrors],
-                concreteConfigClassName,
-                property.name
-              )
+                methodBuilder.addStatement("return new $T()", concreteType)
+              case PropertyType.OptionalProperty(_) =>
+                methodBuilder.addStatement(
+                  "return $T.empty()",
+                  classOf[JOptional[?]]
+                )
+              case other =>
+                throw new IllegalStateException(
+                  s"Type marked initializable but has no default generator: $other"
+                )
             }
-            innerBuilder.addMethod(methodBuilder.build())
+          } else if (property.isNullable) {
+            methodBuilder.addStatement("return null")
+          } else {
+            methodBuilder.addStatement(
+              "throw $T.defaultValueProxyException($T.class, $S)",
+              classOf[ConfigLoadingErrors],
+              concreteConfigClassName,
+              property.name
+            )
           }
-
-          typeSpecBuilder.addType(innerBuilder.build())
-          JOptional.of(innerName)
+          innerBuilder.addMethod(methodBuilder.build())
         }
-    }
+
+        typeSpecBuilder.addType(innerBuilder.build())
+      }

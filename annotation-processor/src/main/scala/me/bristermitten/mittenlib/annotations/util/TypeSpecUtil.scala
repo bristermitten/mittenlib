@@ -24,7 +24,7 @@ object TypeSpecUtil:
       .build()
       .annotations
       .asScala
-      .exists(existing => existing.`type`().equals(TypeName.get(annotation)))
+      .exists(existing => existing.`type`() == TypeName.get(annotation))
 
     if (!hasAnnotation || annotation.isAnnotationPresent(classOf[Repeatable])) {
       val annotationBuilder = AnnotationSpec.builder(annotation)

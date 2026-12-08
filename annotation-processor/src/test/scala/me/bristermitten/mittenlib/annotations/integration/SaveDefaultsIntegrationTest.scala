@@ -32,6 +32,7 @@ import org.scalatest.{BeforeAndAfterEach, Outcome}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import org.bukkit.plugin.Plugin
+import java.util.Comparator
 
 class SaveDefaultsIntegrationTest
     extends AnyFunSuite
@@ -68,7 +69,7 @@ class SaveDefaultsIntegrationTest
       import scala.jdk.CollectionConverters.*
       Files
         .walk(tempDir)
-        .sorted(java.util.Comparator.reverseOrder())
+        .sorted(Comparator.reverseOrder())
         .forEach(p => Files.delete(p))
     }
   }

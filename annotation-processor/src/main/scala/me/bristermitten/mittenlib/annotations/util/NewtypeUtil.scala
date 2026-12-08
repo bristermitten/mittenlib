@@ -12,6 +12,7 @@ import javax.lang.model.`type`.TypeMirror
 import javax.lang.model.util.ElementFilter
 import me.bristermitten.mittenlib.config.Newtype
 import scala.jdk.CollectionConverters.*
+import javax.lang.model.`type`.DeclaredType
 
 object NewtypeUtil:
 
@@ -27,8 +28,8 @@ object NewtypeUtil:
       .asScala
       .filter(isNewtype)
       .filter(_.getInterfaces.asScala.exists {
-        case i: javax.lang.model.`type`.DeclaredType => i.asElement() == union
-        case _                                       => false
+        case i: DeclaredType => i.asElement() == union
+        case _               => false
       })
       .toList
 
@@ -84,15 +85,12 @@ object NewtypeUtil:
     if (element.getKind == ElementKind.RECORD) {
       publicClass
     } else if (element.getNestingKind == NestingKind.MEMBER) {
-      val nameBuilder =
-        new java.lang.StringBuilder(element.getSimpleName.toString)
-      var enclosing = element.getEnclosingElement
-      while (enclosing.isInstanceOf[TypeElement]) {
-        nameBuilder.insert(0, enclosing.getSimpleName.toString)
-        enclosing = enclosing.getEnclosingElement
-      }
-      nameBuilder.append("Impl")
-      ClassName.get(publicClass.packageName(), nameBuilder.toString)
+      val names = Iterator
+        .iterate[Element](element)(_.getEnclosingElement)
+        .takeWhile(_.isInstanceOf[TypeElement])
+        .map(_.getSimpleName.toString)
+        .toList
+      ClassName.get(publicClass.packageName(), names.reverse.mkString + "Impl")
     } else {
       publicClass.peerClass(s"${publicClass.simpleName()}Impl")
     }

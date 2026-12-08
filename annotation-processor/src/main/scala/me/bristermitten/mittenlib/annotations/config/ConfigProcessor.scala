@@ -37,6 +37,9 @@ import scala.jdk.CollectionConverters.*
 
 import cats.data.ValidatedNel
 import cats.implicits.*
+import cats.data.NonEmptyList
+import cats.data.Validated
+import java.util.{Set => JSet}
 
 /** Annotation processor for generating configuration classes from DTO classes
   * marked with {@link Config}.
@@ -52,7 +55,7 @@ import cats.implicits.*
 class ConfigProcessor extends AbstractAnnotationProcessor:
 
   override def processAnnotations(
-      annotations: java.util.Set[? <: TypeElement],
+      annotations: JSet[? <: TypeElement],
       roundEnv: RoundEnvironment
   ): Boolean =
     ToolingProvider.setTooling(processingEnv)
@@ -94,13 +97,13 @@ class ConfigProcessor extends AbstractAnnotationProcessor:
       types.traverse(configParser.parseAbstract)
 
     (newtypeResults, configResults).mapN((_, _)) match
-      case cats.data.Validated.Invalid(errors) =>
+      case Validated.Invalid(errors) =>
         errors.toList.foreach(error =>
           MessagerUtils.error(error.element, error.message)
         )
         true
 
-      case cats.data.Validated.Valid((validNewtypes, validConfigs)) =>
+      case Validated.Valid((validNewtypes, validConfigs)) =>
         val newtypeGenerator = NewtypeImplGenerator()
         val generator = injector.getInstance(classOf[ConfigImplGenerator])
         val loaderGenerator =
@@ -142,7 +145,7 @@ class ConfigProcessor extends AbstractAnnotationProcessor:
             .minBy(_.length)
 
           filesToWrite += moduleGenerator.emit(
-            sortedConfigs.asJava,
+            sortedConfigs,
             rootPackage
           )
         }
@@ -188,7 +191,7 @@ class ConfigProcessor extends AbstractAnnotationProcessor:
     if (errList.isEmpty) {
       newtype.validNel
     } else {
-      cats.data.Validated.invalid(
-        cats.data.NonEmptyList.fromListUnsafe(errList)
+      Validated.invalid(
+        NonEmptyList.fromListUnsafe(errList)
       )
     }

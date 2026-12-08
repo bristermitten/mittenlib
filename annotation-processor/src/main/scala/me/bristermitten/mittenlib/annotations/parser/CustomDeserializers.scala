@@ -1,12 +1,12 @@
 package me.bristermitten.mittenlib.annotations.parser
 
+import scala.jdk.OptionConverters.*
 import com.google.inject.Singleton
 import com.palantir.javapoet.TypeName
 import io.toolisticon.aptk.tools.MessagerUtils
 import io.toolisticon.aptk.tools.TypeUtils
 import io.toolisticon.aptk.tools.wrapper.ExecutableElementWrapper
 import io.toolisticon.aptk.tools.wrapper.TypeElementWrapper
-import java.util.Optional
 import javax.lang.model.element.Modifier
 import javax.lang.model.element.TypeElement
 import javax.lang.model.`type`.TypeMirror
@@ -37,13 +37,13 @@ class CustomDeserializers extends CustomInfoRegistry[CustomDeserializerInfo]:
       .getAllInterfaces
       .asScala
       .exists(i =>
-        i.getQualifiedName
-          .equals(classOf[CustomDeserializer[?]].getCanonicalName)
+        i.getQualifiedName == classOf[CustomDeserializer[?]].getCanonicalName
       )
 
     val deserializeMethodOpt = TypeElementWrapper
       .wrap(customDeserializerType)
       .getMethod("deserialize", classOf[DeserializationContext])
+      .toScala
 
     if (!implementsCustomDeserializer && deserializeMethodOpt.isEmpty) {
       MessagerUtils.error(
@@ -55,29 +55,28 @@ class CustomDeserializers extends CustomInfoRegistry[CustomDeserializerInfo]:
 
     val deserializerFor = deserializerTypeAnnotation.valueAsTypeMirror()
 
-    if (deserializeMethodOpt.isPresent) {
-      val deserializeMethod = deserializeMethodOpt.get()
-      if (
-        !TypeUtils.TypeComparison.isTypeEqual(
-          deserializeMethod.getReturnType.unwrap(),
-          TypeUtils.Generics.createGenericType(
-            classOf[Result[?]],
-            TypeUtils.Generics.createGenericType(deserializerFor)
-          )
-        )
-      ) {
+    deserializeMethodOpt match {
+      case Some(deserializeMethod)
+          if !TypeUtils.TypeComparison.isTypeEqual(
+            deserializeMethod.getReturnType.unwrap(),
+            TypeUtils.Generics.createGenericType(
+              classOf[Result[?]],
+              TypeUtils.Generics.createGenericType(deserializerFor)
+            )
+          ) =>
         MessagerUtils.error(
           deserializeMethod.unwrap(),
           CustomDeserializersMessagesCompilerMessages.INVALID_STATIC_METHOD_SIGNATURE,
           deserializerFor
         )
         return
-      }
+      case _ =>
     }
 
     val isStatic = !implementsCustomDeserializer &&
-      deserializeMethodOpt.isPresent &&
-      deserializeMethodOpt.get().unwrap().getModifiers.contains(Modifier.STATIC)
+      deserializeMethodOpt.exists(
+        _.unwrap().getModifiers.contains(Modifier.STATIC)
+      )
 
     if (!isStatic && !implementsCustomDeserializer) {
       MessagerUtils.error(

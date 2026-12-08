@@ -1,6 +1,15 @@
 package me.bristermitten.mittenlib.codegen.dsl
 
 import com.palantir.javapoet.{ClassName, TypeName}
+import com.google.inject.{Provider => GuiceProvider}
+import java.util.{ArrayList => JArrayList}
+import java.util.{List => JList}
+import java.util.{Map => JMap}
+import java.util.{Set => JSet}
+import java.util.function.{Function => JFunction}
+import me.bristermitten.mittenlib.config.exception.{
+  ConfigValidationException => ValidationException
+}
 
 /** Centralized [[TypeRef]] constants for commonly used types. */
 object Types:
@@ -12,23 +21,23 @@ object Types:
   val Void: TypeRef[?] = TypeRef.of(TypeName.VOID)
 
   // Java stdlib
-  val String: TypeRef[?] = TypeRef.of(classOf[java.lang.String])
-  val Object: TypeRef[?] = TypeRef.of(classOf[java.lang.Object])
-  val Exception: TypeRef[?] = TypeRef.of(classOf[java.lang.Exception])
+  val String: TypeRef[?] = TypeRef.of(classOf[String])
+  val Object: TypeRef[?] = TypeRef.of(classOf[Object])
+  val Exception: TypeRef[?] = TypeRef.of(classOf[Exception])
 
-  val List: TypeRef[?] = TypeRef.of(classOf[java.util.List[?]])
-  val Set: TypeRef[?] = TypeRef.of(classOf[java.util.Set[?]])
-  val Map: TypeRef[?] = TypeRef.of(classOf[java.util.Map[?, ?]])
+  val List: TypeRef[?] = TypeRef.of(classOf[JList[?]])
+  val Set: TypeRef[?] = TypeRef.of(classOf[JSet[?]])
+  val Map: TypeRef[?] = TypeRef.of(classOf[JMap[?, ?]])
 
-  val ArrayList: TypeRef[?] = TypeRef.of(classOf[java.util.ArrayList[?]])
+  val ArrayList: TypeRef[?] = TypeRef.of(classOf[JArrayList[?]])
   val ConfigValidationException: TypeRef[?] = TypeRef.of(
     classOf[
-      me.bristermitten.mittenlib.config.exception.ConfigValidationException
+      ValidationException
     ]
   )
   val Violation: TypeRef[?] = TypeRef.of(
     classOf[
-      me.bristermitten.mittenlib.config.exception.ConfigValidationException.Violation
+      ValidationException.Violation
     ]
   )
 
@@ -59,9 +68,9 @@ object Types:
   val TypeToken: TypeRef[?] =
     TypeRef.of("com.google.gson.reflect", "TypeToken")
   val Function: TypeRef[?] =
-    TypeRef.of(classOf[java.util.function.Function[?, ?]])
+    TypeRef.of(classOf[JFunction[?, ?]])
   val Provider: TypeRef[?] =
-    TypeRef.of(classOf[com.google.inject.Provider[?]])
+    TypeRef.of(classOf[GuiceProvider[?]])
 
   def resultOf(v: TypeRef[?]): TypeRef[?] = Result(v)
 
@@ -183,10 +192,10 @@ extension (e: StagedExpr[DataTree])
     e.expr.call("get", Expr.str(key))
   )
 
-extension [T](e: StagedExpr[com.google.inject.Provider[T]])
+extension [T](e: StagedExpr[GuiceProvider[T]])
   def get: StagedExpr[T] = StagedExpr(e.expr.call("get"))
 
-extension [A, B](e: StagedExpr[java.util.function.Function[A, B]])
+extension [A, B](e: StagedExpr[JFunction[A, B]])
   def apply(arg: Expr[?]): StagedExpr[B] = StagedExpr(e.expr.call("apply", arg))
 
 extension [T](e: StagedExpr[Result[T]])
@@ -214,7 +223,7 @@ object BoilerplateHelper:
   import _root_.me.bristermitten.mittenlib.codegen.dsl.given
 
   private val overrideAnn =
-    AnnotationSpec.builder(classOf[java.lang.Override]).build()
+    AnnotationSpec.builder(classOf[Override]).build()
 
   def equalsDecl(className: ClassName, fields: List[SharedField]): MethodDecl =
     val context = StagedExpr.param[Any](Types.Object, "o")

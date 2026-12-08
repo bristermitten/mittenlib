@@ -3,7 +3,6 @@ package me.bristermitten.mittenlib.annotations.compile
 import com.google.inject.Inject
 import com.palantir.javapoet.{ArrayTypeName, ClassName, MethodSpec, TypeName}
 
-import java.util.{List as JList, Objects as JObjects}
 import javax.lang.model.element.Modifier
 import me.bristermitten.mittenlib.annotations.domain.Property
 
@@ -18,8 +17,8 @@ import _root_.me.bristermitten.mittenlib.codegen.dsl.given
   */
 class EqualsHashCodeGenerator @Inject() (private val methodNames: MethodNames):
 
-  private def toSharedFields(properties: JList[Property]): List[SharedField] =
-    properties.asScala.toList.map { p =>
+  private def toSharedFields(properties: List[Property]): List[SharedField] =
+    properties.map { p =>
       val t = TypeRef.of(TypeName.get(p.typeMirror))
       val isArr = TypeName.get(p.typeMirror).isInstanceOf[ArrayTypeName]
       SharedField(
@@ -34,7 +33,7 @@ class EqualsHashCodeGenerator @Inject() (private val methodNames: MethodNames):
     */
   def generateEquals(
       configClassName: ClassName,
-      properties: JList[Property]
+      properties: List[Property]
   ): MethodSpec =
     val methodDecl =
       BoilerplateHelper.equalsDecl(configClassName, toSharedFields(properties))
@@ -42,6 +41,6 @@ class EqualsHashCodeGenerator @Inject() (private val methodNames: MethodNames):
 
   /** Generates a hashCode method for a configuration class.
     */
-  def generateHashCode(properties: JList[Property]): MethodSpec =
+  def generateHashCode(properties: List[Property]): MethodSpec =
     val methodDecl = BoilerplateHelper.hashCodeDecl(toSharedFields(properties))
     CodeBlockRenderer.renderMethod(methodDecl)

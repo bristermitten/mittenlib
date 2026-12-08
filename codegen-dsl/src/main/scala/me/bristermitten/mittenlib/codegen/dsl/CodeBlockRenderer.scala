@@ -272,11 +272,7 @@ object CodeBlockRenderer:
     case Terminator.Throw(e)   => b.add("throw $L;\n", renderExpr(e))
 
   private def joinExprs(args: List[Expr[?]]): CodeBlock =
-    args
-      .map(renderExpr)
-      .asJava
-      .stream()
-      .collect(CodeBlock.joining(", "))
+    CodeBlock.join(args.map(renderExpr).asJava, ", ")
 
   import com.palantir.javapoet.{FieldSpec, MethodSpec, TypeSpec, JavaFile}
 

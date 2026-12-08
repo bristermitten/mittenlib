@@ -5,7 +5,6 @@ import javax.lang.model.`type`.TypeMirror
 import me.bristermitten.mittenlib.annotations.compile.GeneratedTypeCache
 import me.bristermitten.mittenlib.annotations.util.Stringify
 import org.jspecify.annotations.Nullable
-import scala.jdk.CollectionConverters.*
 
 class DTOReferenceException(
     private val typeUsed: TypeMirror,
@@ -15,10 +14,7 @@ class DTOReferenceException(
 ) extends RuntimeException:
 
   override def getMessage: String =
-    val rawTypes = typeCache.getByName(typeUsed.toString)
-    val types =
-      if (rawTypes == null) Nil
-      else java.util.ArrayList(rawTypes).asScala.toList
+    val types = typeCache.getByName(typeUsed.toString).toList
     if (replaceWith == null && types.isEmpty) {
       s"Unknown type $typeUsed"
     } else {

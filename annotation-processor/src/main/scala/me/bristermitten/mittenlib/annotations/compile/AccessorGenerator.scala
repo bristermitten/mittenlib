@@ -3,7 +3,6 @@ package me.bristermitten.mittenlib.annotations.compile
 import com.google.inject.Inject
 import com.palantir.javapoet.*
 import io.toolisticon.aptk.tools.wrapper.AnnotationMirrorWrapper
-import java.util.StringJoiner
 import javax.lang.model.element.{
   AnnotationMirror,
   ExecutableElement,
@@ -11,7 +10,7 @@ import javax.lang.model.element.{
   TypeElement,
   VariableElement
 }
-import me.bristermitten.mittenlib.annotations.domain.{ConfigStructure, Property}
+import me.bristermitten.mittenlib.annotations.domain.ConfigStructure
 import me.bristermitten.mittenlib.annotations.util.{
   PrivateAnnotations,
   TypeSpecUtil
@@ -161,28 +160,15 @@ class AccessorGenerator @Inject() (
           typeSpecBuilder.addMethod(withMethodBuilder.build())
         case _ =>
           // Create a string representing the constructor parameters
-          var constructorParams = Strings.joinWith(
-            ast.properties.asJava,
-            (f2: Property) => {
-              if (f2.name == field.name) {
-                f2.name
-              } else {
-                "this." + f2.name
-              }
-            },
-            ", "
-          )
-
-          ast match {
+          val params = ast.properties.map { f2 =>
+            if (f2.name == field.name) f2.name else "this." + f2.name
+          }
+          val constructorParams = (ast match {
             case atomic: ConfigStructure.Atomic
                 if !atomic.isInterface && atomic.parentClass.isDefined =>
-              val joiner = new StringJoiner(", ").add("this.parent")
-              if (constructorParams.nonEmpty) {
-                joiner.add(constructorParams)
-              }
-              constructorParams = joiner.toString
-            case _ =>
-          }
+              "this.parent" +: params
+            case _ => params
+          }).mkString(", ")
 
           typeSpecBuilder.addMethod(
             withMethodBuilder

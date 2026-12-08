@@ -17,6 +17,9 @@ import me.bristermitten.mittenlib.files.yaml.YamlFileType
 import me.bristermitten.mittenlib.watcher.FileWatcherModule
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
+import com.google.gson.GsonBuilder
+import java.util.{List => JList}
+import me.bristermitten.mittenlib.config.tree.DataTreeTransforms
 
 class OptionalIntegrationTest extends AnyFunSuite with Matchers {
 
@@ -69,11 +72,11 @@ class OptionalIntegrationTest extends AnyFunSuite with Matchers {
     val tree = serializer.apply(config, new SerializationContext(mapper))
     // JSON is valid YAML, so this reads back exactly what was serialized
     load(
-      new com.google.gson.GsonBuilder()
+      new GsonBuilder()
         .serializeNulls()
         .create()
         .toJson(
-          me.bristermitten.mittenlib.config.tree.DataTreeTransforms.toPOJO(tree)
+          DataTreeTransforms.toPOJO(tree)
         )
     )
   }
@@ -89,8 +92,8 @@ class OptionalIntegrationTest extends AnyFunSuite with Matchers {
 
     loaded.name() shouldBe Optional.of("bob")
     loaded.count() shouldBe Optional.of(3)
-    loaded.tags() shouldBe Optional.of(java.util.List.of("a", "b"))
-    loaded.aliases() shouldBe java.util.List.of(
+    loaded.tags() shouldBe Optional.of(JList.of("a", "b"))
+    loaded.aliases() shouldBe JList.of(
       Optional.of("x"),
       Optional.empty()
     )

@@ -3,7 +3,7 @@ package me.bristermitten.mittenlib.annotations.compile
 import com.google.inject.Inject
 import com.palantir.javapoet.*
 import io.toolisticon.aptk.tools.TypeMirrorWrapper
-import java.util.{ArrayList, Optional}
+import java.util.Optional
 import javax.lang.model.element.{Modifier, TypeElement}
 import javax.lang.model.`type`.{DeclaredType, TypeMirror}
 import me.bristermitten.mittenlib.annotations.domain.{ConfigStructure, Property}
@@ -22,6 +22,11 @@ import scala.jdk.CollectionConverters.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.BlockBuilder.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.given
+import java.util.{List => JList}
+import java.util.{Map => JMap}
+import java.util.{Set => JSet}
+import javax.lang.model.element.Element
+import scala.collection.immutable.{List => SList}
 
 class SerializationCodeGenerator @Inject() (
     private val configurationClassNameGenerator: ConfigurationClassNameGenerator,
@@ -35,17 +40,13 @@ class SerializationCodeGenerator @Inject() (
 
   def getUnsupportedSerializationProperties(
       ast: ConfigStructure
-  ): java.util.List[String] =
-    val unsupported = new ArrayList[String]()
-    for (property <- ast.properties) {
-      if (propertyIsUnserializable(property)) {
-        unsupported.add(property.name + " (" + property.typeMirror + ")")
-      }
-    }
-    unsupported
+  ): SList[String] =
+    ast.properties
+      .filter(propertyIsUnserializable)
+      .map(property => s"${property.name} (${property.typeMirror})")
 
   private def isTransientElement(
-      element: javax.lang.model.element.Element
+      element: Element
   ): Boolean =
     if (element == null) false
     else
@@ -55,7 +56,7 @@ class SerializationCodeGenerator @Inject() (
       )
 
   private def propertyIsUnserializable(
-      property: me.bristermitten.mittenlib.annotations.domain.Property
+      property: Property
   ): Boolean =
     val propertyTypeMirror = property.typeMirror
     if (
@@ -75,8 +76,8 @@ class SerializationCodeGenerator @Inject() (
       val canonicalName = wrappedType.erasure().getQualifiedName()
       if (
         typesUtil.isCollection(propertyTypeMirror) ||
-        canonicalName == classOf[java.util.Map[?, ?]].getName ||
-        canonicalName == classOf[java.util.Optional[?]].getName
+        canonicalName == classOf[JMap[?, ?]].getName ||
+        canonicalName == classOf[Optional[?]].getName
       ) {
         return false // collections/optionals are serializable at domain level
       }
@@ -106,9 +107,9 @@ class SerializationCodeGenerator @Inject() (
       case parameterizedTypeName: ParameterizedTypeName =>
         val rawType = parameterizedTypeName.rawType()
         if (
-          rawType == ClassName.get(classOf[java.util.List[?]]) ||
-          rawType == ClassName.get(classOf[java.util.Set[?]]) ||
-          rawType == ClassName.get(classOf[java.util.Map[?, ?]])
+          rawType == ClassName.get(classOf[JList[?]]) ||
+          rawType == ClassName.get(classOf[JSet[?]]) ||
+          rawType == ClassName.get(classOf[JMap[?, ?]])
         ) {
           val typeArguments = parameterizedTypeName
             .typeArguments()
@@ -116,8 +117,7 @@ class SerializationCodeGenerator @Inject() (
             .map { arg =>
               WildcardTypeName.subtypeOf(arg).asInstanceOf[TypeName]
             }
-            .asJava
-          ParameterizedTypeName.get(rawType, typeArguments.asScala.toArray*)
+          ParameterizedTypeName.get(rawType, typeArguments.toArray*)
         } else {
           typeName
         }
@@ -190,7 +190,7 @@ class SerializationCodeGenerator @Inject() (
       return true
     }
 
-    if (wrappedType.getQualifiedName == classOf[java.lang.Character].getName) {
+    if (wrappedType.getQualifiedName == classOf[Character].getName) {
       return true
     }
     wrappedType.isEnum
@@ -264,12 +264,12 @@ class SerializationCodeGenerator @Inject() (
       val context = Var("context", Types.SerializationContext)
       if (
         canonicalName == classOf[
-          java.util.List[?]
-        ].getName || canonicalName == classOf[java.util.Set[?]].getName
+          JList[?]
+        ].getName || canonicalName == classOf[JSet[?]].getName
       ) {
         val elementType = wrappedType.getTypeArguments.get(0)
         val serializeHelper =
-          if (canonicalName == classOf[java.util.List[?]].getName)
+          if (canonicalName == classOf[JList[?]].getName)
             "serializeList"
           else "serializeSet"
         val elVar = Var(s"el$depth", TypeRef.of(TypeName.get(elementType)))
@@ -289,9 +289,9 @@ class SerializationCodeGenerator @Inject() (
           serializeHelper,
           input,
           context,
-          Expr.Lambda(scala.List(elVar, ctxVar), lambdaBlock)
+          Expr.Lambda(SList(elVar, ctxVar), lambdaBlock)
         )
-      } else if (canonicalName == classOf[java.util.Map[?, ?]].getName) {
+      } else if (canonicalName == classOf[JMap[?, ?]].getName) {
         val valueType = wrappedType.getTypeArguments.get(1)
         val valVar = Var(s"val$depth", TypeRef.of(TypeName.get(valueType)))
         val ctxVar = Var(s"ctx$depth", Types.SerializationContext)
@@ -310,9 +310,9 @@ class SerializationCodeGenerator @Inject() (
           "serializeMap",
           input,
           context,
-          Expr.Lambda(scala.List(valVar, ctxVar), lambdaBlock)
+          Expr.Lambda(SList(valVar, ctxVar), lambdaBlock)
         )
-      } else if (canonicalName == classOf[java.util.Optional[?]].getName) {
+      } else if (canonicalName == classOf[Optional[?]].getName) {
         val elementType = wrappedType.getTypeArguments.get(0)
         val elVar = Var(s"el$depth", TypeRef.of(TypeName.get(elementType)))
         val ctxVar = Var(s"ctx$depth", Types.SerializationContext)
@@ -331,7 +331,7 @@ class SerializationCodeGenerator @Inject() (
           "serializeOptional",
           input,
           context,
-          Expr.Lambda(scala.List(elVar, ctxVar), lambdaBlock)
+          Expr.Lambda(SList(elVar, ctxVar), lambdaBlock)
         )
       } else {
         throw new IllegalStateException(

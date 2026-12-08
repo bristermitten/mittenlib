@@ -1,10 +1,27 @@
 package me.bristermitten.mittenlib.annotations.compile
 
-import com.palantir.javapoet.{ClassName, CodeBlock, MethodSpec}
+import com.palantir.javapoet.{
+  AnnotationSpec,
+  ClassName,
+  CodeBlock,
+  MethodSpec,
+  TypeName
+}
+import java.time.{ZoneId, ZonedDateTime}
+import java.time.format.DateTimeFormatter
+import javax.annotation.processing.Generated
+import me.bristermitten.mittenlib.annotations.config.ConfigProcessor
+import me.bristermitten.mittenlib.codegen.dsl.*
+import me.bristermitten.mittenlib.codegen.dsl.BlockBuilder.*
+import me.bristermitten.mittenlib.codegen.dsl.given
+import me.bristermitten.mittenlib.config.exception.ConfigLoadingErrors
 import me.bristermitten.mittenlib.annotations.domain.{ConfigStructure, Property}
 import org.jspecify.annotations.Nullable
 import javax.lang.model.element.TypeElement
 import javax.lang.model.`type`.TypeMirror
+import java.util.Optional
+import me.bristermitten.mittenlib.annotations.domain.PropertyType
+import me.bristermitten.mittenlib.config.DeserializationContext
 
 object GeneratorUtil:
 
@@ -31,10 +48,10 @@ object GeneratorUtil:
   def getPropertyAccess(
       ast: ConfigStructure,
       property: Property,
-      configExpr: me.bristermitten.mittenlib.codegen.dsl.Expr[?],
+      configExpr: Expr[?],
       methodNames: MethodNames,
       useGetters: Boolean
-  ): me.bristermitten.mittenlib.codegen.dsl.Expr[?] =
+  ): Expr[?] =
     ast match {
       case a: ConfigStructure.Atomic if a.isInterface =>
         configExpr.call(property.name)
@@ -49,22 +66,17 @@ object GeneratorUtil:
   def declareAndCheckFromMap(
       propertyAST: ConfigStructure,
       property: Property,
-      dtoType: com.palantir.javapoet.ClassName,
+      dtoType: ClassName,
       elementType: TypeMirror,
-      context: me.bristermitten.mittenlib.codegen.dsl.StagedExpr[
-        me.bristermitten.mittenlib.config.DeserializationContext
+      context: StagedExpr[
+        DeserializationContext
       ],
       hasDefault: Boolean,
-      dao: Option[me.bristermitten.mittenlib.codegen.dsl.StagedExpr[Any]],
+      dao: Option[StagedExpr[Any]],
       fieldNameGenerator: FieldNameGenerator
   )(using
-      me.bristermitten.mittenlib.codegen.dsl.BlockBuilder
-  ): me.bristermitten.mittenlib.codegen.dsl.Var[?] =
-    import me.bristermitten.mittenlib.codegen.dsl.*
-    import me.bristermitten.mittenlib.codegen.dsl.BlockBuilder.*
-    import me.bristermitten.mittenlib.codegen.dsl.given
-    import com.palantir.javapoet.TypeName
-    import me.bristermitten.mittenlib.config.exception.ConfigLoadingErrors
+      BlockBuilder
+  ): Var[?] =
 
     val data = declare(Types.DataTree, "$data", context.getData)
     val key = fieldNameGenerator.getConfigFieldName(property)
@@ -87,7 +99,7 @@ object GeneratorUtil:
     }
 
     val isOptional = property.propertyType.isInstanceOf[
-      me.bristermitten.mittenlib.annotations.domain.PropertyType.OptionalProperty
+      PropertyType.OptionalProperty
     ]
 
     if (isOptional) {
@@ -96,7 +108,7 @@ object GeneratorUtil:
         return_(
           ResultExpr.ok(
             Expr.staticCall(
-              TypeRef.of(classOf[java.util.Optional[?]]),
+              TypeRef.of(classOf[Optional[?]]),
               "empty"
             )
           )
@@ -126,13 +138,7 @@ object GeneratorUtil:
 
   def generatedAnnotation(
       includeDate: Boolean = false
-  ): com.palantir.javapoet.AnnotationSpec =
-    import com.palantir.javapoet.AnnotationSpec
-    import java.time.ZoneId
-    import java.time.ZonedDateTime
-    import java.time.format.DateTimeFormatter
-    import javax.annotation.processing.Generated
-    import me.bristermitten.mittenlib.annotations.config.ConfigProcessor
+  ): AnnotationSpec =
 
     val builder = AnnotationSpec
       .builder(classOf[Generated])

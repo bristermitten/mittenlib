@@ -39,6 +39,13 @@ import _root_.me.bristermitten.mittenlib.codegen.dsl.BlockBuilder.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.ResultExpr
 import _root_.me.bristermitten.mittenlib.codegen.dsl.given
 import _root_.me.bristermitten.mittenlib.config.DeserializationContext
+import com.google.inject.Provider
+import java.lang.{Boolean => JBoolean}
+import java.util.function.{Function => JFunction}
+import me.bristermitten.mittenlib.annotations.ast.CustomDeserializerInfo
+import me.bristermitten.mittenlib.annotations.compile.FieldNameGenerator
+import me.bristermitten.mittenlib.annotations.compile.GeneratorUtil
+import me.bristermitten.mittenlib.annotations.compile.MethodNames
 
 class NonGenericTypeDeserializerGenerator @Inject() (
     private val typesUtil: TypesUtil,
@@ -49,7 +56,7 @@ class NonGenericTypeDeserializerGenerator @Inject() (
 
   private def getDeserializationFunction(
       context: StagedExpr[DeserializationContext],
-      info: me.bristermitten.mittenlib.annotations.ast.CustomDeserializerInfo,
+      info: CustomDeserializerInfo,
       withDataExpression: Expr[?]
   ): Expr[?] =
     if (info.isStatic) {
@@ -62,7 +69,7 @@ class NonGenericTypeDeserializerGenerator @Inject() (
       val fieldName =
         Strings.uncapitalize(info.deserializerClass.getSimpleName.toString)
       val provider = StagedExpr
-        .field[java.util.function.Function[DeserializationContext, Result[?]]](
+        .field[JFunction[DeserializationContext, Result[?]]](
           Types
             .Function(Types.DeserializationContext, Types.Result(Types.Object)),
           fieldName
@@ -98,9 +105,9 @@ class NonGenericTypeDeserializerGenerator @Inject() (
 
   private def getLiteralValueType(safeType: TypeName): Class[?] =
     val unboxed = if (safeType.isBoxedPrimitive) safeType.unbox() else safeType
-    if (unboxed == TypeName.BOOLEAN) classOf[java.lang.Boolean]
+    if (unboxed == TypeName.BOOLEAN) classOf[JBoolean]
     else if (unboxed == ClassName.get(classOf[String])) classOf[String]
-    else classOf[java.lang.Number]
+    else classOf[Number]
 
   def handleNonGenericType(
       property: Property,
@@ -177,8 +184,8 @@ class NonGenericTypeDeserializerGenerator @Inject() (
         configurationClassNameGenerator.getDeserializerProviderFieldName(
           elementType
         )
-      val provider = StagedExpr.field[com.google.inject.Provider[
-        java.util.function.Function[DeserializationContext, Result[?]]
+      val provider = StagedExpr.field[Provider[
+        JFunction[DeserializationContext, Result[?]]
       ]](
         Types.Provider(
           Types.Function(
@@ -305,8 +312,8 @@ class NonGenericTypeDeserializerGenerator @Inject() (
       wrappedElementType: TypeMirrorWrapper,
       safeType: TypeName,
       daoName: ClassName,
-      fieldNameGenerator: _root_.me.bristermitten.mittenlib.annotations.compile.FieldNameGenerator,
-      methodNames: _root_.me.bristermitten.mittenlib.annotations.compile.MethodNames
+      fieldNameGenerator: FieldNameGenerator,
+      methodNames: MethodNames
   ): MethodSpec =
     val elementResultType = TypeRef.of(safeType)
     val context = StagedExpr
@@ -329,7 +336,7 @@ class NonGenericTypeDeserializerGenerator @Inject() (
       modifiers = List(Modifier.PRIVATE)
     ) {
       val fromMap =
-        _root_.me.bristermitten.mittenlib.annotations.compile.GeneratorUtil
+        GeneratorUtil
           .declareAndCheckFromMap(
             propertyAST,
             property,

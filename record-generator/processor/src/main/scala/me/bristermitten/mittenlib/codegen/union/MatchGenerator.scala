@@ -23,7 +23,7 @@ object MatchGenerator:
       .methodBuilder("match")
       .addModifiers(Modifier.PUBLIC)
       .returns(TypeName.VOID)
-      .addParameters(spec.constructors.asScala.map { constructor =>
+      .addParameters(spec.constructors.map { constructor =>
         ParameterSpec
           .builder(
             voidFunctionalInterfaceFor(constructor, spec.strategy),
@@ -46,7 +46,7 @@ object MatchGenerator:
       .addModifiers(Modifier.PUBLIC)
       .addTypeVariable(TypeVariableName.get("T"))
       .returns(TypeVariableName.get("T"))
-      .addParameters(spec.constructors.asScala.map { constructor =>
+      .addParameters(spec.constructors.map { constructor =>
         ParameterSpec
           .builder(
             returningFunctionalInterfaceFor(
@@ -91,11 +91,15 @@ object MatchGenerator:
       case MatchStrategies.NOMINAL =>
         CodeBlock.of("(this)")
       case MatchStrategies.STRUCTURAL =>
-        constructor.fields.asScala
-          .map(field => CodeBlock.of("this.$L", field.name))
-          .asJava
-          .stream()
-          .collect(CodeBlock.joining(", ", "(", ")"))
+        CodeBlock.of(
+          "($L)",
+          CodeBlock.join(
+            constructor.fields
+              .map(field => CodeBlock.of("this.$L", field.name))
+              .asJava,
+            ", "
+          )
+        )
     }
 
   def implementReturningMatchMethod(
@@ -131,7 +135,7 @@ object MatchGenerator:
         constructor.name
       )
     }
-    val fields = constructor.constructor.fields.asScala
+    val fields = constructor.constructor.fields
     fields.size match {
       case 0 => ClassName.get(classOf[Runnable])
       case 1 =>
@@ -170,7 +174,7 @@ object MatchGenerator:
           returning
         )
       case MatchStrategies.STRUCTURAL =>
-        val fields = spec.constructor.fields.asScala
+        val fields = spec.constructor.fields
         fields.size match {
           case 0 =>
             ParameterizedTypeName.get(
@@ -208,17 +212,17 @@ object MatchGenerator:
 
   private def functionalInterfaceInvokeName(fi: TypeName): String =
     fi match {
-      case c: ClassName if c.equals(ClassName.get(classOf[Runnable])) => "run"
-      case c: ClassName if c.equals(ClassName.get(classOf[IntConsumer])) =>
+      case c: ClassName if c == ClassName.get(classOf[Runnable])    => "run"
+      case c: ClassName if c == ClassName.get(classOf[IntConsumer]) =>
         "accept"
       case p: ParameterizedTypeName =>
         val raw = p.rawType()
-        if (raw.equals(ClassName.get(classOf[Consumer[?]]))) "accept"
-        else if (raw.equals(ClassName.get(classOf[Function[?, ?]]))) "apply"
-        else if (raw.equals(ClassName.get(classOf[IntFunction[?]]))) "apply"
-        else if (raw.equals(ClassName.get(classOf[Supplier[?]]))) "get"
-        else if (raw.equals(ClassName.get(classOf[BiConsumer[?, ?]]))) "accept"
-        else if (raw.equals(ClassName.get(classOf[BiFunction[?, ?, ?]])))
+        if (raw == ClassName.get(classOf[Consumer[?]])) "accept"
+        else if (raw == ClassName.get(classOf[Function[?, ?]])) "apply"
+        else if (raw == ClassName.get(classOf[IntFunction[?]])) "apply"
+        else if (raw == ClassName.get(classOf[Supplier[?]])) "get"
+        else if (raw == ClassName.get(classOf[BiConsumer[?, ?]])) "accept"
+        else if (raw == ClassName.get(classOf[BiFunction[?, ?, ?]]))
           "apply"
         else
           throw new UnsupportedOperationException(

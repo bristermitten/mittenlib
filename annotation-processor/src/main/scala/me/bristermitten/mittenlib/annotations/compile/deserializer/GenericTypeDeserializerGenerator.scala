@@ -32,6 +32,12 @@ import _root_.me.bristermitten.mittenlib.codegen.dsl.BlockBuilder.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.ResultExpr
 import _root_.me.bristermitten.mittenlib.codegen.dsl.given
 import _root_.me.bristermitten.mittenlib.config.DeserializationContext
+import java.util.{List => JList}
+import java.util.{Map => JMap}
+import java.util.{Set => JSet}
+import me.bristermitten.mittenlib.annotations.compile.FieldNameGenerator
+import me.bristermitten.mittenlib.annotations.compile.GeneratorUtil
+import me.bristermitten.mittenlib.annotations.compile.MethodNames
 
 class GenericTypeDeserializerGenerator @Inject() (
     private val typesUtil: TypesUtil,
@@ -73,7 +79,7 @@ class GenericTypeDeserializerGenerator @Inject() (
     } else if (wrapped.hasTypeArguments && !typesUtil.isNewtype(tpe)) {
       val canonicalName = wrapped.erasure().getQualifiedName()
       val ctxVar = Var(s"ctx$depth", Types.DeserializationContext)
-      if (canonicalName == classOf[java.util.List[?]].getName) {
+      if (canonicalName == classOf[JList[?]].getName) {
         val elementType = wrapped.getTypeArguments.get(0)
         val innerFunction =
           getDeserializationFunction(dtoType, property, elementType, depth + 1)
@@ -87,7 +93,7 @@ class GenericTypeDeserializerGenerator @Inject() (
           ),
           ctxVar
         )
-      } else if (canonicalName == classOf[java.util.Set[?]].getName) {
+      } else if (canonicalName == classOf[JSet[?]].getName) {
         val elementType = wrapped.getTypeArguments.get(0)
         val innerFunction =
           getDeserializationFunction(dtoType, property, elementType, depth + 1)
@@ -101,7 +107,7 @@ class GenericTypeDeserializerGenerator @Inject() (
           ),
           ctxVar
         )
-      } else if (canonicalName == classOf[java.util.Map[?, ?]].getName) {
+      } else if (canonicalName == classOf[JMap[?, ?]].getName) {
         val keyType = wrapped.getTypeArguments.get(0)
         val valueType = wrapped.getTypeArguments.get(1)
         val innerFunction =
@@ -120,7 +126,7 @@ class GenericTypeDeserializerGenerator @Inject() (
           ),
           ctxVar
         )
-      } else if (canonicalName == classOf[java.util.Optional[?]].getName) {
+      } else if (canonicalName == classOf[Optional[?]].getName) {
         val elementType = wrapped.getTypeArguments.get(0)
         val innerFunction =
           getDeserializationFunction(dtoType, property, elementType, depth + 1)
@@ -167,8 +173,8 @@ class GenericTypeDeserializerGenerator @Inject() (
       elementTypeElement: TypeElementWrapper,
       safeType: TypeName,
       daoName: ClassName,
-      fieldNameGenerator: _root_.me.bristermitten.mittenlib.annotations.compile.FieldNameGenerator,
-      methodNames: _root_.me.bristermitten.mittenlib.annotations.compile.MethodNames
+      fieldNameGenerator: FieldNameGenerator,
+      methodNames: MethodNames
   ): MethodSpec =
     ElementWrapper
       .wrap(property.element)
@@ -179,10 +185,10 @@ class GenericTypeDeserializerGenerator @Inject() (
           .getValidator()
           .hasOneOf(
             elementTypeElement.unwrap(),
-            classOf[java.util.List[?]],
-            classOf[java.util.Set[?]],
-            classOf[java.util.Map[?, ?]],
-            classOf[java.util.Optional[?]]
+            classOf[JList[?]],
+            classOf[JSet[?]],
+            classOf[JMap[?, ?]],
+            classOf[Optional[?]]
           )
       )
       .validateAndIssueMessages()
@@ -208,7 +214,7 @@ class GenericTypeDeserializerGenerator @Inject() (
       modifiers = List(Modifier.PRIVATE)
     ) {
       val fromMap =
-        _root_.me.bristermitten.mittenlib.annotations.compile.GeneratorUtil
+        GeneratorUtil
           .declareAndCheckFromMap(
             propertyAST,
             property,
@@ -222,7 +228,7 @@ class GenericTypeDeserializerGenerator @Inject() (
 
       val canonicalName = wrappedElementType.erasure().getQualifiedName()
 
-      if (canonicalName == classOf[java.util.List[?]].getName) {
+      if (canonicalName == classOf[JList[?]].getName) {
         val listType = wrappedElementType.getTypeArguments().get(0)
         val deserializationFunction =
           getDeserializationFunction(dtoType, property, listType, 0)
@@ -235,7 +241,7 @@ class GenericTypeDeserializerGenerator @Inject() (
             deserializationFunction
           )
         )
-      } else if (canonicalName == classOf[java.util.Set[?]].getName) {
+      } else if (canonicalName == classOf[JSet[?]].getName) {
         val setType = wrappedElementType.getTypeArguments().get(0)
         val deserializationFunction =
           getDeserializationFunction(dtoType, property, setType, 0)
@@ -248,7 +254,7 @@ class GenericTypeDeserializerGenerator @Inject() (
             deserializationFunction
           )
         )
-      } else if (canonicalName == classOf[java.util.Map[?, ?]].getName) {
+      } else if (canonicalName == classOf[JMap[?, ?]].getName) {
         val keyType = wrappedElementType.getTypeArguments().get(0)
         val valueType = wrappedElementType.getTypeArguments().get(1)
         val deserializationFunction =
@@ -266,7 +272,7 @@ class GenericTypeDeserializerGenerator @Inject() (
             deserializationFunction
           )
         )
-      } else if (canonicalName == classOf[java.util.Optional[?]].getName) {
+      } else if (canonicalName == classOf[Optional[?]].getName) {
         val optionType = wrappedElementType.getTypeArguments().get(0)
         val deserializationFunction =
           getDeserializationFunction(dtoType, property, optionType, 0)

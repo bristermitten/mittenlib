@@ -1,5 +1,6 @@
 package me.bristermitten.mittenlib.annotations.compile
 
+import scala.collection.mutable
 import _root_.me.bristermitten.mittenlib.codegen.dsl.BlockBuilder.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.{*, given}
 import com.google.inject.{Inject, Provider}
@@ -19,19 +20,13 @@ import me.bristermitten.mittenlib.config.{
 import me.bristermitten.mittenlib.util.{Result, Strings}
 import org.jspecify.annotations.Nullable
 
-import java.util.{
-  ArrayList as JArrayList,
-  LinkedHashMap as JLinkedHashMap,
-  LinkedHashSet as JLinkedHashSet,
-  List as JList,
-  Map as JMap,
-  Set as JSet
-}
+import java.util.{ArrayList as JArrayList}
 import javax.lang.model.`type`.TypeMirror
 import javax.lang.model.element.Modifier
 import me.bristermitten.mittenlib.config.tree.DataTree
 import me.bristermitten.mittenlib.annotations.compile.deserializer.NonGenericTypeDeserializerGenerator
 import scala.jdk.CollectionConverters.*
+import scala.collection.immutable.{List => SList}
 
 class ConfigLoaderGenerator @Inject() (
     private val classNameGenerator: ConfigurationClassNameGenerator,
@@ -111,7 +106,7 @@ class ConfigLoaderGenerator @Inject() (
     deserializeMethods.foreach(builder.addMethod)
 
     // Implement apply method
-    addApplyMethod(ast, builder, deserializeMethods.asJava, daoName)
+    addApplyMethod(ast, builder, deserializeMethods, daoName)
 
     builder
 
@@ -164,24 +159,18 @@ class ConfigLoaderGenerator @Inject() (
     }
 
     // Referenced Sub-loaders & Non-static Custom Deserializers
-    val injectedTypes = new JLinkedHashSet[TypeName]()
-    val injectedFieldNames = new JLinkedHashMap[TypeName, String]()
+    val injected = mutable.LinkedHashMap.empty[TypeName, String]
 
     ast match {
       case a: ConfigStructure.Atomic =>
-        a.parentClass.foreach(p =>
-          collectConfigTypes(p, injectedTypes, injectedFieldNames)
-        )
+        a.parentClass.foreach(p => collectConfigTypes(p, injected))
       case i: ConfigStructure.Intersection =>
-        i.roots.foreach(p =>
-          collectConfigTypes(p, injectedTypes, injectedFieldNames)
-        )
+        i.roots.foreach(p => collectConfigTypes(p, injected))
       case union: ConfigStructure.Union =>
         for (alternative <- union.alternatives) {
           collectConfigTypes(
             alternative.name,
-            injectedTypes,
-            injectedFieldNames
+            injected
           )
         }
     }
@@ -189,18 +178,15 @@ class ConfigLoaderGenerator @Inject() (
     for (property <- ast.properties) {
       collectCustomDeserializers(
         property.typeMirror,
-        injectedTypes,
-        injectedFieldNames
+        injected
       )
       collectConfigTypes(
         property.typeMirror,
-        injectedTypes,
-        injectedFieldNames
+        injected
       )
     }
 
-    for (typeName <- injectedTypes.asScala) {
-      val fieldName = injectedFieldNames.get(typeName)
+    for ((typeName, fieldName) <- injected) {
       builder.addField(
         FieldSpec
           .builder(typeName, fieldName, Modifier.PRIVATE, Modifier.FINAL)
@@ -216,8 +202,7 @@ class ConfigLoaderGenerator @Inject() (
     */
   private def collectConfigTypes(
       tpe: TypeMirror,
-      injectedTypes: JSet[TypeName],
-      injectedFieldNames: JMap[TypeName, String]
+      injected: mutable.Map[TypeName, String]
   ): Unit =
     if (typesUtil.isConfigType(tpe)) {
       val subLoaderName = classNameGenerator.getDeserializerClassName(tpe)
@@ -226,23 +211,20 @@ class ConfigLoaderGenerator @Inject() (
         subLoaderName
       )
       val fieldName = classNameGenerator.getDeserializerProviderFieldName(tpe)
-      if (injectedTypes.add(providerType)) {
-        injectedFieldNames.put(providerType, fieldName)
-      }
+      injected.getOrElseUpdate(providerType, fieldName)
       return
     }
 
     val wrapped = TypeMirrorWrapper.wrap(tpe)
     if (wrapped.hasTypeArguments) {
       for (arg <- wrapped.getTypeArguments.asScala) {
-        collectConfigTypes(arg, injectedTypes, injectedFieldNames)
+        collectConfigTypes(arg, injected)
       }
     }
 
   private def collectConfigTypes(
       className: ClassName,
-      injectedTypes: JSet[TypeName],
-      injectedFieldNames: JMap[TypeName, String]
+      injected: mutable.Map[TypeName, String]
   ): Unit = {
     val astOpt = configNameCache.lookupDomain(className)
     if (astOpt.isEmpty) return
@@ -254,9 +236,7 @@ class ConfigLoaderGenerator @Inject() (
     val fieldName = Strings.uncapitalize(
       subLoaderName.simpleName()
     ) + ConfigurationClassNameGenerator.PROVIDER_SUFFIX
-    if (injectedTypes.add(providerType)) {
-      injectedFieldNames.put(providerType, fieldName)
-    }
+    injected.getOrElseUpdate(providerType, fieldName)
   }
 
   /** Recursively traverses generic type arguments of a property's type to
@@ -265,8 +245,7 @@ class ConfigLoaderGenerator @Inject() (
     */
   private def collectCustomDeserializers(
       tpe: TypeMirror,
-      injectedTypes: JSet[TypeName],
-      injectedFieldNames: JMap[TypeName, String]
+      injected: mutable.Map[TypeName, String]
   ): Unit =
     customDeserializers
       .getCustomInfo(tpe)
@@ -276,16 +255,14 @@ class ConfigLoaderGenerator @Inject() (
           val fieldName =
             Strings.uncapitalize(deserializerClass.getSimpleName.toString)
           val deserializerClassName = ClassName.get(deserializerClass)
-          if (injectedTypes.add(deserializerClassName)) {
-            injectedFieldNames.put(deserializerClassName, fieldName)
-          }
+          injected.getOrElseUpdate(deserializerClassName, fieldName)
         }
       })
 
     val wrapped = TypeMirrorWrapper.wrap(tpe)
     if (wrapped.hasTypeArguments) {
       for (arg <- wrapped.getTypeArguments.asScala) {
-        collectCustomDeserializers(arg, injectedTypes, injectedFieldNames)
+        collectCustomDeserializers(arg, injected)
       }
     }
 
@@ -295,7 +272,7 @@ class ConfigLoaderGenerator @Inject() (
   private def addApplyMethod(
       ast: ConfigStructure,
       builder: TypeSpec.Builder,
-      deserializeMethods: JList[MethodSpec],
+      deserializeMethods: SList[MethodSpec],
       @Nullable daoName: ClassName
   ): Unit =
     val publicClassName = classNameGenerator.getPublicClassName(ast)
@@ -427,7 +404,7 @@ class ConfigLoaderGenerator @Inject() (
               None
             }
 
-            val constructorVars = new JArrayList[Var[?]]()
+            val constructorVars = mutable.ListBuffer.empty[Var[?]]
             val superClass = ast match {
               case a: ConfigStructure.Atomic => a.parentClass
               case _                         => None
@@ -470,7 +447,7 @@ class ConfigLoaderGenerator @Inject() (
                   varName,
                   varRes.call("getOrThrow")
                 )
-                constructorVars.add(parentVar)
+                constructorVars += parentVar
               }
             }
 
@@ -478,22 +455,21 @@ class ConfigLoaderGenerator @Inject() (
               val varName = s"var$i"
               i += 1
 
-              val deserializeMethod = deserializeMethods.get(idx)
+              val deserializeMethod = deserializeMethods(idx)
               val returnType = deserializeMethod.returnType()
               val innerType = returnType match {
                 case pt: ParameterizedTypeName => pt.typeArguments().get(0)
                 case _ => TypeName.get(property.typeMirror)
               }
 
-              val deserializeMethodArguments
-                  : scala.collection.immutable.List[Expr[?]] =
+              val deserializeMethodArguments: SList[Expr[?]] =
                 if (
                   daoName != null && configStructureAnalysis
                     .hasDefaultOrIsInitializable(property)
                 ) {
-                  scala.collection.immutable.List(context, daoVarOpt.get)
+                  SList(context, daoVarOpt.get)
                 } else {
-                  scala.collection.immutable.List(context)
+                  SList(context)
                 }
 
               val varRes = declare(
@@ -512,12 +488,12 @@ class ConfigLoaderGenerator @Inject() (
                 varName,
                 varRes.call("getOrThrow")
               )
-              constructorVars.add(propVar)
+              constructorVars += propVar
             }
 
             val constructorCall = Expr.new_(
               TypeRef.of(implClassName),
-              constructorVars.asScala.toList*
+              constructorVars.toList*
             )
 
             if (configStructureAnalysis.needsValidation(ast)) {

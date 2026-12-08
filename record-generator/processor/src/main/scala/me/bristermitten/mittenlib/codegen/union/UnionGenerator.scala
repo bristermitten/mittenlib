@@ -21,24 +21,28 @@ object UnionGenerator:
         .constructorBuilder()
         .addModifiers(Modifier.PRIVATE)
         .addCode(
-          typeSpecBuilder
-            .build()
-            .typeSpecs
-            .asScala
-            .map(m => CodeBlock.of("this instanceof $L", m.name()))
-            .asJava
-            .stream()
-            .collect(
-              CodeBlock.joining(
-                " || ",
-                "if (!(",
-                """
+          CodeBlock
+            .builder()
+            .add("if (!(")
+            .add(
+              CodeBlock.join(
+                typeSpecBuilder
+                  .build()
+                  .typeSpecs
+                  .asScala
+                  .map(m => CodeBlock.of("this instanceof $L", m.name()))
+                  .asJava,
+                " || "
+              )
+            )
+            .add(
+              """
               )) {
                   throw new UnsupportedOperationException("Union type is sealed!: " + this.getClass().getName());
               }
               """
-              )
             )
+            .build()
         )
         .build()
     )
@@ -77,13 +81,13 @@ object UnionGenerator:
       unionSpec.source,
       unionSpec.name,
       unionSpec.strategy,
-      unionSpec.constructors.asScala.map { constructor =>
+      unionSpec.constructors.map { constructor =>
         new ResolvedUnionConstructor(
           unionSpec.source,
           unionSpec.name.nestedClass(constructor.name),
           constructor
         )
-      }.asJava
+      }
     )
 
 class UnionGenerator:
@@ -133,7 +137,7 @@ class UnionGenerator:
       MatchGenerator.makeMatchMethodSpec(resolved, true)
     )
 
-    for (toGenerate <- resolved.constructors.asScala) {
+    for (toGenerate <- resolved.constructors) {
       val generatedRecord =
         RecordGenerator.generateBasicRecordTypeSpec(toGenerate, false)
       val constructorTypeSpecBuilder = generatedRecord.typeSpecBuilder

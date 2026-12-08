@@ -6,7 +6,6 @@ import io.toolisticon.aptk.tools.MessagerUtils
 import io.toolisticon.aptk.tools.TypeUtils
 import io.toolisticon.aptk.tools.wrapper.ExecutableElementWrapper
 import io.toolisticon.aptk.tools.wrapper.TypeElementWrapper
-import java.util.Optional
 import javax.lang.model.element.Modifier
 import javax.lang.model.element.TypeElement
 import javax.lang.model.`type`.MirroredTypeException
@@ -43,7 +42,7 @@ class CustomSerializers extends CustomInfoRegistry[CustomSerializerInfo]:
       .getAllInterfaces
       .asScala
       .exists(i =>
-        i.getQualifiedName.equals(classOf[CustomSerializer[?]].getCanonicalName)
+        i.getQualifiedName == classOf[CustomSerializer[?]].getCanonicalName
       )
 
     val serializeMethodOpt = TypeElementWrapper

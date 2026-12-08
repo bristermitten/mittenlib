@@ -3,8 +3,6 @@ package me.bristermitten.mittenlib.codegen
 import com.palantir.javapoet.ArrayTypeName
 import com.palantir.javapoet.ClassName
 import com.palantir.javapoet.MethodSpec
-import java.util.Arrays
-import java.util.Objects
 import javax.lang.model.element.Modifier
 import me.bristermitten.mittenlib.codegen.record.RecordConstructorSpec
 import scala.jdk.CollectionConverters.*
@@ -18,9 +16,9 @@ object BoilerplateGenerator:
   private def toSharedFields(
       recordConstructorSpec: RecordConstructorSpec
   ): List[SharedField] =
-    recordConstructorSpec.fields.asScala.toList.map { f =>
+    recordConstructorSpec.fields.map { f =>
       val t = TypeRef.of(f.`type`)
-      val isArr = f.`type`.isInstanceOf[com.palantir.javapoet.ArrayTypeName]
+      val isArr = f.`type`.isInstanceOf[ArrayTypeName]
       SharedField(
         name = f.name,
         tpe = t,

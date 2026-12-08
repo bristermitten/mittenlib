@@ -20,6 +20,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
+import java.util.{List => JList}
 
 class CustomSerializerIntegrationTest
     extends AnyFunSuite
@@ -61,17 +62,16 @@ class CustomSerializerIntegrationTest
       override def customType(): SerializerCustomType =
         new SerializerCustomType("test-value")
 
-      override def customTypeList(): java.util.List[SerializerCustomType] =
-        java.util.List.of(
+      override def customTypeList(): JList[SerializerCustomType] =
+        JList.of(
           new SerializerCustomType("value-1"),
           new SerializerCustomType("value-2")
         )
 
-      override def nestedCustomTypeList()
-          : java.util.List[java.util.List[SerializerCustomType]] =
-        java.util.List.of(
-          java.util.List.of(new SerializerCustomType("nested-1")),
-          java.util.List.of(
+      override def nestedCustomTypeList(): JList[JList[SerializerCustomType]] =
+        JList.of(
+          JList.of(new SerializerCustomType("nested-1")),
+          JList.of(
             new SerializerCustomType("nested-2"),
             new SerializerCustomType("nested-3")
           )
@@ -160,8 +160,8 @@ class CustomSerializerIntegrationTest
     )
 
     assertThat(config.nestedCustomTypeList()).containsExactly(
-      java.util.List.of(new SerializerCustomType("deserialized")),
-      java.util.List.of(
+      JList.of(new SerializerCustomType("deserialized")),
+      JList.of(
         new SerializerCustomType("deserialized"),
         new SerializerCustomType("deserialized")
       )

@@ -5,6 +5,7 @@ import com.google.inject.Key;
 import com.google.inject.Singleton;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.Multibinder;
+import java.util.Collections;
 import java.util.Objects;
 import java.util.Set;
 import me.bristermitten.mittenlib.config.provider.ConfigProvider;
@@ -17,7 +18,7 @@ public class ConfigDataModule extends AbstractModule {
     private final Set<Configuration<?>> generatedConfigurations;
 
     public ConfigDataModule(Set<Configuration<?>> configurations) {
-        this(configurations, java.util.Collections.emptySet());
+        this(configurations, Collections.emptySet());
     }
 
     public ConfigDataModule(Set<Configuration<?>> manualConfigurations, Set<Configuration<?>> generatedConfigurations) {

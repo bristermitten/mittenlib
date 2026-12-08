@@ -8,6 +8,10 @@ import java.util.Locale
 import javax.annotation.processing.Generated
 import javax.lang.model.element.Modifier
 import scala.jdk.CollectionConverters.*
+import me.bristermitten.mittenlib.codegen.BoilerplateGenerator
+import me.bristermitten.mittenlib.codegen.{
+  GeneratedRecord => CodegenGeneratedRecord
+}
 
 object RecordGenerator:
   case class GeneratedRecord(
@@ -23,18 +27,16 @@ object RecordGenerator:
       MethodSpec
         .constructorBuilder()
         .addModifiers(Modifier.PUBLIC)
-        .addParameters(constructor.fields.asScala.map { field =>
+        .addParameters(constructor.fields.map { field =>
           ParameterSpec.builder(field.`type`, field.name).build()
         }.asJava)
         .addCode(
-          constructor.fields.asScala
-            .map { field =>
-              s"this.${field.name} = ${field.name};"
-            }
-            .map(s => CodeBlock.of(s))
-            .asJava
-            .stream()
-            .collect(CodeBlock.joining("\n"))
+          CodeBlock.join(
+            constructor.fields.map { field =>
+              CodeBlock.of(s"this.${field.name} = ${field.name};")
+            }.asJava,
+            "\n"
+          )
         )
         .build()
     )
@@ -77,17 +79,16 @@ object RecordGenerator:
         .addStatement(
           "return new $T($L)",
           returnTypeName,
-          constructorSpec.fields.asScala
-            .map { f =>
+          CodeBlock.join(
+            constructorSpec.fields.map { f =>
               if (f.name == field.name) {
                 CodeBlock.of(field.name)
               } else {
                 CodeBlock.of("this.$L", f.name)
               }
-            }
-            .asJava
-            .stream()
-            .collect(CodeBlock.joining(", "))
+            }.asJava,
+            ", "
+          )
         )
         .build()
     )
@@ -102,18 +103,16 @@ object RecordGenerator:
         .methodBuilder(constructor.name)
         .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
         .returns(returnTypeName)
-        .addParameters(constructor.fields.asScala.map { field =>
+        .addParameters(constructor.fields.map { field =>
           ParameterSpec.builder(field.`type`, field.name).build()
         }.asJava)
         .addStatement(
           "return new $L($L)",
           returnTypeName,
-          constructor.fields.asScala
-            .map(_.name)
-            .map(s => CodeBlock.of(s))
-            .asJava
-            .stream()
-            .collect(CodeBlock.joining(", "))
+          CodeBlock.join(
+            constructor.fields.map(f => CodeBlock.of(f.name)).asJava,
+            ", "
+          )
         )
         .build()
     )
@@ -131,7 +130,7 @@ object RecordGenerator:
     }
     typeSpecBuilder.addAnnotation(
       AnnotationSpec
-        .builder(classOf[me.bristermitten.mittenlib.codegen.GeneratedRecord])
+        .builder(classOf[CodegenGeneratedRecord])
         .addMember("source", "$T.class", record.source)
         .build()
     )
@@ -159,13 +158,13 @@ object RecordGenerator:
         .build()
     )
 
-    for (field <- record.constructor.fields.asScala) {
+    for (field <- record.constructor.fields) {
       addFieldAndGetter(field, typeSpecBuilder)
       addWithMethod(record.constructor, field, recordImplName, typeSpecBuilder)
     }
     addAllArgsConstructor(record.constructor, typeSpecBuilder)
 
-    val bp = me.bristermitten.mittenlib.codegen.BoilerplateGenerator
+    val bp = BoilerplateGenerator
     typeSpecBuilder.addMethod(
       bp.genToString(record.constructor, recordImplName)
     )

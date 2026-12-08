@@ -1,25 +1,25 @@
 package me.bristermitten.mittenlib.annotations.compile
 
+import scala.collection.mutable
 import com.google.inject.Singleton
 import com.palantir.javapoet.ClassName
 import io.toolisticon.aptk.tools.TypeMirrorWrapper
 import me.bristermitten.mittenlib.annotations.domain.ConfigStructure
 
-import java.util.HashMap
 import javax.lang.model.`type`.{TypeKind, TypeMirror}
 
 @Singleton
 class ConfigNameCache:
-  private val cache = new HashMap[ClassName, ConfigStructure]()
+  private val cache = mutable.Map.empty[ClassName, ConfigStructure]
 
   def put(structure: ConfigStructure): Unit =
-    cache.put(structure.name, structure)
+    cache(structure.name) = structure
 
   def putDomain(structure: ConfigStructure): Unit =
     put(structure)
 
   def lookupDomain(name: ClassName): Option[ConfigStructure] =
-    Option(cache.get(name))
+    cache.get(name)
 
   def lookupDomain(mirror: TypeMirror): Option[ConfigStructure] =
     if (mirror.getKind != TypeKind.DECLARED) {

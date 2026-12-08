@@ -26,6 +26,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
+import java.lang.{Long => JLong}
 
 class IntegrationTest
     extends AnyFunSuite
@@ -1123,29 +1124,29 @@ class IntegrationTest
     val serializer = injector.getInstance(serializerKey)
     val dataTree = serializer.apply(
       config,
-      new me.bristermitten.mittenlib.config.SerializationContext(
+      new SerializationContext(
         injector.getInstance(
-          classOf[me.bristermitten.mittenlib.config.reader.ObjectMapper]
+          classOf[ObjectMapper]
         )
       )
     )
     dataTree should not be null
     dataTree shouldBe a[
-      me.bristermitten.mittenlib.config.tree.DataTree.DataTreeMap
+      DataTree.DataTreeMap
     ]
 
     val map = dataTree
-      .asInstanceOf[me.bristermitten.mittenlib.config.tree.DataTree.DataTreeMap]
+      .asInstanceOf[DataTree.DataTreeMap]
     val recordKeyTree = map.get("recordKey")
     recordKeyTree shouldBe a[
-      me.bristermitten.mittenlib.config.tree.DataTree.DataTreeLiteral.DataTreeLiteralString
+      DataTree.DataTreeLiteral.DataTreeLiteralString
     ]
     recordKeyTree.value() shouldBe "hello"
 
     val interfaceKeyTree = map.get("interfaceKey")
     interfaceKeyTree shouldBe a[
-      me.bristermitten.mittenlib.config.tree.DataTree.DataTreeLiteral.DataTreeLiteralInt
+      DataTree.DataTreeLiteral.DataTreeLiteralInt
     ]
-    interfaceKeyTree.value() shouldBe java.lang.Long.valueOf(42L)
+    interfaceKeyTree.value() shouldBe JLong.valueOf(42L)
   }
 }

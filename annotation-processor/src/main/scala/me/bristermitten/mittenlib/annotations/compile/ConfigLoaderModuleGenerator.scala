@@ -9,7 +9,7 @@ import com.google.inject.TypeLiteral
 import com.google.inject.multibindings.ProvidesIntoSet
 import com.palantir.javapoet.*
 import io.toolisticon.aptk.tools.MessagerUtils
-import java.util.{List => JList, Map => JMap, Set => JSet}
+import java.util.{Set => JSet}
 import javax.annotation.processing.Generated
 import javax.lang.model.element.Modifier
 import me.bristermitten.mittenlib.annotations.domain.{ConfigStructure, Property}
@@ -25,6 +25,11 @@ import me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactor
 import me.bristermitten.mittenlib.config.provider.construct.ConfigProviderImprover
 import org.jspecify.annotations.Nullable
 import scala.jdk.CollectionConverters.*
+import com.google.inject.Module
+import java.util.Arrays
+import java.util.Collections
+import java.util.HashSet
+import scala.collection.immutable.{List => SList}
 
 class ConfigLoaderModuleGenerator @Inject() (
     private val classNameGenerator: ConfigurationClassNameGenerator,
@@ -33,7 +38,7 @@ class ConfigLoaderModuleGenerator @Inject() (
 ):
 
   def emit(
-      asts: JList[ConfigStructure],
+      asts: SList[ConfigStructure],
       rootPackage: String
   ): JavaFile =
     if (asts.isEmpty) {
@@ -66,7 +71,7 @@ class ConfigLoaderModuleGenerator @Inject() (
       .addParameter(classOf[Binder], "binder")
 
     // Bindings for functions
-    for (ast <- asts.asScala) {
+    for (ast <- asts) {
       addFunctionBindings(configureMethod, ast)
     }
 
@@ -87,14 +92,14 @@ class ConfigLoaderModuleGenerator @Inject() (
       )
 
     // Provides methods for providers and configs
-    for (ast <- asts.asScala) {
+    for (ast <- asts) {
       addProvidesMethods(internalModuleBuilder, ast, null, false)
     }
 
     builder.addType(internalModuleBuilder.build())
 
     val allConfigsWithSource =
-      asts.asScala.flatMap(findAllConfigsWithSource).toList
+      asts.flatMap(findAllConfigsWithSource)
 
     val getConfigurationsMethod = MethodSpec
       .methodBuilder("getConfigurations")
@@ -113,13 +118,13 @@ class ConfigLoaderModuleGenerator @Inject() (
     if (allConfigsWithSource.isEmpty) {
       getConfigurationsMethod.addStatement(
         "return $T.emptySet()",
-        classOf[java.util.Collections]
+        classOf[Collections]
       )
     } else if (allConfigsWithSource.size == 1) {
       val singleConfig = allConfigsWithSource.head
       getConfigurationsMethod.addStatement(
         "return $T.singleton($T.CONFIG)",
-        classOf[java.util.Collections],
+        classOf[Collections],
         classNameGenerator.translateConfigClassName(singleConfig)
       )
     } else {
@@ -129,12 +134,12 @@ class ConfigLoaderModuleGenerator @Inject() (
           classNameGenerator.translateConfigClassName(ast)
         )
       )
-      val joined = args.asJava.stream().collect(CodeBlock.joining(", "))
+      val joined = CodeBlock.join(args.asJava, ", ")
       getConfigurationsMethod.addStatement(
         "return $T.unmodifiableSet(new $T<>($T.asList($L)))",
-        classOf[java.util.Collections],
-        classOf[java.util.HashSet[?]],
-        classOf[java.util.Arrays],
+        classOf[Collections],
+        classOf[HashSet[?]],
+        classOf[Arrays],
         joined
       )
     }
@@ -149,7 +154,7 @@ class ConfigLoaderModuleGenerator @Inject() (
           |""".stripMargin)
       .addAnnotation(classOf[Override])
       .addModifiers(Modifier.PUBLIC)
-      .returns(classOf[com.google.inject.Module])
+      .returns(classOf[Module])
       .addStatement("return new GeneratedModule()")
       .build()
 
@@ -409,13 +414,9 @@ class ConfigLoaderModuleGenerator @Inject() (
     val parentPublicName = classNameGenerator.getPublicClassName(parent)
     val childPublicName = classNameGenerator.getPublicClassName(child)
 
-    val matchingProperties = parent.properties.asJava
-      .stream()
-      .filter(property =>
-        classNameGenerator.publicPropertyClassName(property) == childPublicName
-      )
-      .toList
-      .asScala
+    val matchingProperties = parent.properties.filter(property =>
+      classNameGenerator.publicPropertyClassName(property) == childPublicName
+    )
 
     if (matchingProperties.isEmpty) {
       return false
@@ -468,8 +469,8 @@ class ConfigLoaderModuleGenerator @Inject() (
   private def findAllConfigsWithSource(
       ast: ConfigStructure
   ): List[ConfigStructure] =
-    val current: scala.collection.immutable.List[ConfigStructure] =
-      if (ast.settings.source.isDefined) scala.collection.immutable.List(ast)
+    val current: SList[ConfigStructure] =
+      if (ast.settings.source.isDefined) SList(ast)
       else Nil
     val children =
       ast.enclosed.flatMap(findAllConfigsWithSource)

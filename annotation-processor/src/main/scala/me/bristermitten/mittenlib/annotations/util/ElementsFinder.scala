@@ -11,11 +11,12 @@ import javax.lang.model.element.TypeElement
 import javax.lang.model.element.VariableElement
 import javax.lang.model.util.Elements
 import scala.jdk.CollectionConverters.*
+import javax.lang.model.element.Element
 
 /** Helper class for working with {@link Elements} */
 class ElementsFinder @Inject() (private val elements: Elements):
 
-  private def isTransient(element: javax.lang.model.element.Element): Boolean =
+  private def isTransient(element: Element): Boolean =
     element.getModifiers.contains(Modifier.TRANSIENT) ||
       element.getAnnotation(classOf[ConfigTransient]) != null ||
       element.getAnnotationMirrors.asScala.exists(mirror =>

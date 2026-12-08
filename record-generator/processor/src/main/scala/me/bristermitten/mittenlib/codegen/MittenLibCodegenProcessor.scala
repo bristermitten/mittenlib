@@ -15,11 +15,14 @@ import me.bristermitten.mittenlib.codegen.record.{
 import me.bristermitten.mittenlib.codegen.union.UnionGenerator
 
 import java.io.IOException
-import java.util.Optional
 import javax.annotation.processing.RoundEnvironment
 import javax.lang.model.element.{ExecutableElement, TypeElement}
 import scala.jdk.CollectionConverters.*
 import scala.jdk.OptionConverters.*
+import java.util.{Set => JSet}
+import javax.lang.model.element.Element
+import me.bristermitten.mittenlib.codegen.record.{RecordSpec => RecordModel}
+import me.bristermitten.mittenlib.codegen.union.{UnionSpec => UnionModel}
 
 class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
 
@@ -30,17 +33,15 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
       .filterEnclosedElements()
       .applyFilter(AptkCoreMatchers.IS_METHOD)
       .applyFilter(AptkCoreMatchers.HAS_NO_PARAMETERS)
-      .getResult()
+      .getResult
 
-    val fields = getters
-      .stream()
+    val fields = getters.asScala.toList
       .map(method =>
         RecordConstructorSpec.RecordFieldSpec(
-          method.getSimpleName().toString(),
-          TypeName.get(method.getReturnType())
+          method.getSimpleName.toString,
+          TypeName.get(method.getReturnType)
         )
       )
-      .toList()
 
     Some(
       RecordConstructorSpec(
@@ -53,11 +54,11 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
   private def parseConstructor(
       method: ExecutableElement,
       typeElement: TypeElementWrapper,
-      existingConstructors: java.util.Collection[String]
+      existingConstructors: List[String]
   ): Option[RecordConstructorSpec] = {
     if (
       !TypeUtils.TypeComparison.isTypeEqual(
-        method.getReturnType(),
+        method.getReturnType,
         typeElement.asType().unwrap()
       )
     ) {
@@ -68,10 +69,8 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
       )
       return None
     }
-    val constructorName = method.getSimpleName().toString()
-    if (
-      existingConstructors.stream().anyMatch(con => con.equals(constructorName))
-    ) {
+    val constructorName = method.getSimpleName.toString
+    if (existingConstructors.contains(constructorName)) {
       MessagerUtils.error(
         method,
         MittenLibCodegenProcessorMessagesCompilerMessages.DUPLICATE_CONSTRUCTOR,
@@ -82,16 +81,13 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
     Some(
       RecordConstructorSpec(
         constructorName,
-        method
-          .getParameters()
-          .stream()
+        method.getParameters.asScala.toList
           .map(param =>
             RecordConstructorSpec.RecordFieldSpec(
-              param.getSimpleName().toString(),
+              param.getSimpleName.toString,
               TypeName.get(param.asType())
             )
           )
-          .toList()
       )
     )
   }
@@ -117,7 +113,7 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
     }
   }
 
-  override def getSupportedAnnotationTypes(): java.util.Set[String] = {
+  override def getSupportedAnnotationTypes: JSet[String] = {
     AbstractAnnotationProcessor.createSupportedAnnotationSet(
       classOf[RecordSpec],
       classOf[UnionSpec]
@@ -125,7 +121,7 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
   }
 
   override def processAnnotations(
-      annotations: java.util.Set[? <: TypeElement],
+      annotations: JSet[? <: TypeElement],
       roundEnv: RoundEnvironment
   ): Boolean = {
     val unions = processUnions(roundEnv)
@@ -150,7 +146,7 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
         case Some(constructor) =>
           val recordSpecName = getSpecName(typeElement.unwrap())
           Some(
-            me.bristermitten.mittenlib.codegen.record.RecordSpec(
+            RecordModel(
               ClassName.get(typeElement.unwrap()),
               recordSpecName,
               constructor
@@ -166,7 +162,7 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
     val generator = new RecordGenerator()
     parseResults.foreach { record =>
       try {
-        generator.generate(record).writeTo(processingEnv.getFiler())
+        generator.generate(record).writeTo(processingEnv.getFiler)
       } catch {
         case e: IOException => throw new RuntimeException(e)
       }
@@ -186,12 +182,12 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
       val enclosed = typeElement
         .filterEnclosedElements()
         .applyFilter(AptkCoreMatchers.IS_METHOD)
-        .getResult()
+        .getResult
 
       val constructors =
         enclosed.asScala.foldLeft(List.empty[RecordConstructorSpec]) {
           (acc, method) =>
-            val existingNames = acc.map(_.name).asJava
+            val existingNames = acc.map(_.name)
             parseConstructor(method, typeElement, existingNames) match {
               case Some(spec) => acc :+ spec
               case None       => acc
@@ -206,11 +202,11 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
         .getOrElse(MatchStrategies.NOMINAL)
 
       Some(
-        me.bristermitten.mittenlib.codegen.union.UnionSpec(
+        UnionModel(
           ClassName.get(typeElement.unwrap()),
           recordSpecName,
           matchStrategy,
-          constructors.asJava
+          constructors
         )
       )
     }
@@ -218,7 +214,7 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
     val generator = new UnionGenerator()
     unionSpecs.foreach { union =>
       try {
-        generator.generate(union).writeTo(processingEnv.getFiler())
+        generator.generate(union).writeTo(processingEnv.getFiler)
       } catch {
         case e: IOException => throw new RuntimeException(e)
       }
@@ -227,7 +223,7 @@ class MittenLibCodegenProcessor extends AbstractAnnotationProcessor {
   }
 
   private def validateAndGetTypeElement(
-      element: javax.lang.model.element.Element
+      element: Element
   ): TypeElementWrapper =
     val wrap = ElementWrapper.wrap(element)
     wrap

@@ -1,5 +1,6 @@
 package me.bristermitten.mittenlib.annotations.compile
 
+import scala.collection.mutable
 import com.google.gson.reflect.TypeToken
 import com.google.inject.Inject
 import com.google.inject.Provider
@@ -11,10 +12,8 @@ import java.time.format.DateTimeFormatter
 import java.util.{
   Collections => JCollections,
   LinkedHashMap => JLinkedHashMap,
-  LinkedHashSet => JLinkedHashSet,
   List => JList,
-  Map => JMap,
-  Set => JSet
+  Map => JMap
 }
 import javax.annotation.processing.Generated
 import javax.lang.model.element.{Modifier, TypeElement}
@@ -34,6 +33,7 @@ import scala.jdk.CollectionConverters.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.BlockBuilder.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.given
+import javax.lang.model.util.Elements
 
 class ConfigSaverGenerator @Inject() (
     private val classNameGenerator: ConfigurationClassNameGenerator,
@@ -43,7 +43,7 @@ class ConfigSaverGenerator @Inject() (
     private val fieldNameGenerator: FieldNameGenerator,
     private val configNameCache: ConfigNameCache,
     private val customSerializers: CustomSerializers,
-    private val elements: javax.lang.model.util.Elements
+    private val elements: Elements
 ):
 
   /** Entry point for generating a {@@@@@linkJavaFile} for a configuration
@@ -127,18 +127,15 @@ class ConfigSaverGenerator @Inject() (
     }
 
     // Add custom serializers as dependencies recursively
-    val injectedTypes = new JLinkedHashSet[TypeName]()
-    val injectedFieldNames = new JLinkedHashMap[TypeName, String]()
+    val injected = mutable.LinkedHashMap.empty[TypeName, String]
     for (property <- ast.properties) {
       collectCustomSerializers(
         property.typeMirror,
-        injectedTypes,
-        injectedFieldNames
+        injected
       )
     }
 
-    for (typeName <- injectedTypes.asScala) {
-      val fieldName = injectedFieldNames.get(typeName)
+    for ((typeName, fieldName) <- injected) {
       val providerType =
         ParameterizedTypeName.get(ClassName.get(classOf[Provider[?]]), typeName)
       builder.addField(
@@ -470,8 +467,7 @@ class ConfigSaverGenerator @Inject() (
     */
   private def collectCustomSerializers(
       tpe: TypeMirror,
-      injectedTypes: JSet[TypeName],
-      injectedFieldNames: JMap[TypeName, String]
+      injected: mutable.Map[TypeName, String]
   ): Unit =
     customSerializers
       .getCustomInfo(tpe)
@@ -482,16 +478,14 @@ class ConfigSaverGenerator @Inject() (
           val fieldName = Strings.uncapitalize(
             serializerClass.getSimpleName.toString
           ) + ConfigurationClassNameGenerator.PROVIDER_SUFFIX
-          if (injectedTypes.add(serializerClassName)) {
-            injectedFieldNames.put(serializerClassName, fieldName)
-          }
+          injected.getOrElseUpdate(serializerClassName, fieldName)
         }
       })
 
     val wrapped = TypeMirrorWrapper.wrap(tpe)
     if (wrapped.hasTypeArguments) {
       for (arg <- wrapped.getTypeArguments.asScala) {
-        collectCustomSerializers(arg, injectedTypes, injectedFieldNames)
+        collectCustomSerializers(arg, injected)
       }
     }
 
@@ -500,11 +494,5 @@ class ConfigSaverGenerator @Inject() (
       return true
     }
     val wrapped = TypeMirrorWrapper.wrap(tpe)
-    if (wrapped.hasTypeArguments) {
-      for (arg <- wrapped.getTypeArguments.asScala) {
-        if (hasConfigType(arg)) {
-          return true
-        }
-      }
-    }
-    false
+    wrapped.hasTypeArguments &&
+    wrapped.getTypeArguments.asScala.exists(hasConfigType)

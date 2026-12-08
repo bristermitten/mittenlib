@@ -29,7 +29,7 @@ import me.bristermitten.mittenlib.config.validation.Validator
 import org.jspecify.annotations.Nullable
 
 import java.lang.annotation.Annotation
-import java.util.{Optional, Collections as JCollections, List as JList}
+import java.util.Optional
 import javax.annotation.processing.ProcessingEnvironment
 import javax.lang.model.AnnotatedConstruct
 import javax.lang.model.element.*
@@ -46,6 +46,16 @@ import scala.jdk.CollectionConverters.*
 import scala.jdk.OptionConverters.*
 import me.bristermitten.mittenlib.annotations.compile.SerializationCodeGenerator
 import me.bristermitten.mittenlib.annotations.util.ConfigStructureAnalysis
+import cats.data.NonEmptyList
+import cats.data.Validated
+import io.toolisticon.aptk.common.ToolingProvider
+import java.lang.{Byte => JByte}
+import java.lang.{Double => JDouble}
+import java.lang.{Float => JFloat}
+import java.lang.{Long => JLong}
+import java.lang.{Short => JShort}
+import java.math.BigDecimal
+import java.math.BigInteger
 
 case class ParserError(element: Element, message: String)
 
@@ -60,7 +70,7 @@ class ConfigParser @Inject() (
     private val constraintChecker: ConstraintChecker,
     processingEnv: ProcessingEnvironment
 ):
-  io.toolisticon.aptk.common.ToolingProvider.setTooling(processingEnv)
+  ToolingProvider.setTooling(processingEnv)
 
   private val trees: Option[Trees] = try {
     Option(Trees.instance(processingEnv))
@@ -69,13 +79,6 @@ class ConfigParser @Inject() (
   }
   private val elements = processingEnv.getElementUtils
   private val types = processingEnv.getTypeUtils
-
-  def parseJava(element: TypeElement): JList[ParserError] = {
-    parse(element) match {
-      case Left(errors) => errors.asJava
-      case Right(_)     => JCollections.emptyList()
-    }
-  }
 
   def getParsedStructure(element: TypeElement): ConfigStructure = {
     parse(element) match {
@@ -270,8 +273,8 @@ class ConfigParser @Inject() (
           s"Method '${m.getSimpleName}' in @Config interface '${element.getSimpleName}' is annotated with @ConfigTransient but is not a default method. @ConfigTransient methods on interface configs must be default methods."
         )
       }
-      cats.data.Validated.invalid(
-        cats.data.NonEmptyList.fromListUnsafe(errors)
+      Validated.invalid(
+        NonEmptyList.fromListUnsafe(errors)
       )
     } else {
       ().validNel
@@ -316,7 +319,7 @@ class ConfigParser @Inject() (
         serializationCodeGenerator.getUnsupportedSerializationProperties(
           structure
         )
-      val unsupportedStr = java.lang.String.join(", ", unsupported)
+      val unsupportedStr = unsupported.mkString(", ")
       if (structure.settings.requireSerialization) {
         ParserError(
           element,
@@ -879,14 +882,14 @@ class ConfigParser @Inject() (
       if (element != null && element.isInstanceOf[TypeElement]) {
         val typeStr =
           element.asInstanceOf[TypeElement].getQualifiedName.toString
-        typeStr == classOf[java.lang.Byte].getName ||
-        typeStr == classOf[java.lang.Short].getName ||
-        typeStr == classOf[java.lang.Integer].getName ||
-        typeStr == classOf[java.lang.Long].getName ||
-        typeStr == classOf[java.lang.Float].getName ||
-        typeStr == classOf[java.lang.Double].getName ||
-        typeStr == classOf[java.math.BigInteger].getName ||
-        typeStr == classOf[java.math.BigDecimal].getName
+        typeStr == classOf[JByte].getName ||
+        typeStr == classOf[JShort].getName ||
+        typeStr == classOf[Integer].getName ||
+        typeStr == classOf[JLong].getName ||
+        typeStr == classOf[JFloat].getName ||
+        typeStr == classOf[JDouble].getName ||
+        typeStr == classOf[BigInteger].getName ||
+        typeStr == classOf[BigDecimal].getName
       } else {
         false
       }
@@ -897,8 +900,8 @@ class ConfigParser @Inject() (
     val element = types.asElement(typeMirror)
     if (element != null && element.isInstanceOf[TypeElement]) {
       val typeStr = element.asInstanceOf[TypeElement].getQualifiedName.toString
-      typeStr == classOf[java.lang.String].getName || typeStr == classOf[
-        java.lang.CharSequence
+      typeStr == classOf[String].getName || typeStr == classOf[
+        CharSequence
       ].getName
     } else {
       false

@@ -29,6 +29,7 @@ import _root_.me.bristermitten.mittenlib.codegen.dsl.BlockBuilder.*
 import _root_.me.bristermitten.mittenlib.codegen.dsl.{*, given}
 
 import scala.annotation.tailrec
+import scala.collection.immutable.{List => SList}
 
 class ConfigValidatorGenerator @Inject (
     private val classNameGenerator: ConfigurationClassNameGenerator,
@@ -207,8 +208,8 @@ class ConfigValidatorGenerator @Inject (
     val validateMethodDecl = MethodDecl.build(
       name = "validate",
       returnType = Types.Result(TypeRef.of(publicClassName)),
-      parameters = scala.collection.immutable.List(configParam),
-      modifiers = scala.collection.immutable.List(Modifier.PUBLIC),
+      parameters = SList(configParam),
+      modifiers = SList(Modifier.PUBLIC),
       annotations = Nil
     ) {
       val violations = declare(
@@ -652,8 +653,8 @@ class ConfigValidatorGenerator @Inject (
         val errorVar = declare(
           TypeRef.of(
             ParameterizedTypeName.get(
-              ClassName.get(classOf[java.util.Optional[?]]),
-              ClassName.get(classOf[java.lang.String])
+              ClassName.get(classOf[JOptional[?]]),
+              ClassName.get(classOf[String])
             )
           ),
           errorFieldName,
