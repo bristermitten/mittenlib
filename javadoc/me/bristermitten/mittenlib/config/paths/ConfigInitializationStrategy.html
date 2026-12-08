@@ -57,7 +57,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#initializeConfig(java.lang.String)" tabindex="0">initializeConfig(String)</a></li>
 <li><a href="#initializeConfig(java.lang.String,java.lang.Class)" tabindex="0">initializeConfig(String, Class)</a></li>
 </ol>
 </li>
@@ -89,24 +88,17 @@ handled by <a href="PluginConfigInitializationStrategy.html" title="class in me.
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab5" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab5', 3)" class="table-tab">Default Methods</button><button id="method-summary-table-tab6" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab6', 3)" class="table-tab">Deprecated Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5 method-summary-table-tab6"><code>default <a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5 method-summary-table-tab6"><code><a href="#initializeConfig(java.lang.String)" class="member-name-link">initializeConfig</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5 method-summary-table-tab6">
-<div class="block"><span class="deprecated-label">Deprecated.</span>
-<div class="deprecation-comment">Use <a href="#initializeConfig(java.lang.String,java.lang.Class)"><code>initializeConfig(String, Class)</code></a> to allow for dynamic initialization</div>
-</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;T&gt;&nbsp;<a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#initializeConfig(java.lang.String,java.lang.Class)" class="member-name-link">initializeConfig</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;T&gt;&nbsp;<a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#initializeConfig(java.lang.String,java.lang.Class)" class="member-name-link">initializeConfig</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;configClass)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
-<div class="block">Attempt to initialize the config</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Prepare a config file before it is first read.</div>
 </div>
 </div>
 </div>
@@ -123,37 +115,20 @@ handled by <a href="PluginConfigInitializationStrategy.html" title="class in me.
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="initializeConfig(java.lang.String)">
-<h3>initializeConfig</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Deprecated.html" title="class or interface in java.lang" class="external-link">@Deprecated</a>
-</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</span>&nbsp;<span class="element-name">initializeConfig</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath)</span></div>
-<div class="deprecation-block"><span class="deprecated-label">Deprecated.</span>
-<div class="deprecation-comment">Use <a href="#initializeConfig(java.lang.String,java.lang.Class)"><code>initializeConfig(String, Class)</code></a> to allow for dynamic initialization</div>
-</div>
-<div class="block">Attempt to initialize the config</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>filePath</code> - the path to the config file</dd>
-<dt>Returns:</dt>
-<dd>a <a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> representing whether the initialization was successful</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="initializeConfig(java.lang.String,java.lang.Class)">
 <h3>initializeConfig</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</span>&nbsp;<span class="element-name">initializeConfig</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath,
+<div class="member-signature"><span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</span>&nbsp;<span class="element-name">initializeConfig</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;configClass)</span></div>
-<div class="block">Attempt to initialize the config</div>
+<div class="block">Prepare a config file before it is first read.</div>
 <dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="initializeConfig(java.lang.String,java.lang.Class)-type-param-T"><code>T</code> - the type of the config</span></dd>
 <dt>Parameters:</dt>
-<dd><code>filePath</code> - the path to the config file</dd>
-<dd><code>configClass</code> - the class of the config</dd>
+<dd><code>filePath</code> - the name of the config file</dd>
+<dd><code>configClass</code> - the implementation type of the config</dd>
 <dt>Returns:</dt>
-<dd>a <a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> representing whether the initialization was successful</dd>
+<dd>success, or the reason the file could not be initialized</dd>
 </dl>
 </div>
 </section>

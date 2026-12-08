@@ -204,8 +204,9 @@ module.</div>
 </span><span class="modifiers">public abstract</span>&nbsp;<span class="return-type"><a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link">Module</a></span>&nbsp;<span class="element-name">asModule</span>()</div>
 <div class="block">Get this configuration loader as a Guice <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Module.html" title="class or interface in com.google.inject" class="external-link"><code>Module</code></a>.
 
-<p><b>Warning:</b> Using this directly bypasses MittenLib's infrastructure setup. It should
-primarily be used for testing.</div>
+<p><b>Warning:</b> Using this directly bypasses MittenLib's infrastructure setup, including the
+<a href="ConfigDataModule.html" title="class in me.bristermitten.mittenlib.config"><code>ConfigDataModule</code></a> which binds the configurations themselves. It should primarily be used
+for testing.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the Guice module</dd>

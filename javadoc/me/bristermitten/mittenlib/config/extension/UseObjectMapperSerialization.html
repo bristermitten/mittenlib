@@ -87,9 +87,9 @@ ObjectMapper will handle the serialization using its generic mapping mechanism.
 
 <pre>
 &#64;Config
-public class MyConfigDTO {
+public interface MyConfig {
     &#64;UseObjectMapperSerialization
-    CustomType myCustomProperty;
+    CustomType myCustomProperty();
 }
 </pre></div>
 </div>

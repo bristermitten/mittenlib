@@ -70,9 +70,9 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/Target.html" title="class or interface in java.lang.annotation" class="external-link">@Target</a>({<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/ElementType.html#TYPE" title="class or interface in java.lang.annotation" class="external-link">TYPE</a>,<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/ElementType.html#FIELD" title="class or interface in java.lang.annotation" class="external-link">FIELD</a>})
+<div class="type-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/Target.html" title="class or interface in java.lang.annotation" class="external-link">@Target</a>({<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/ElementType.html#TYPE" title="class or interface in java.lang.annotation" class="external-link">TYPE</a>,<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/ElementType.html#METHOD" title="class or interface in java.lang.annotation" class="external-link">METHOD</a>})
 </span><span class="modifiers">public @interface </span><span class="element-name type-name-label">NamingPattern</span></div>
-<div class="block">Defines a naming pattern for a class or field. See <a href="NamingPatterns.html" title="enum class in me.bristermitten.mittenlib.config.names"><code>NamingPatterns</code></a> for the available
+<div class="block">Defines a naming pattern for a config or property. See <a href="NamingPatterns.html" title="enum class in me.bristermitten.mittenlib.config.names"><code>NamingPatterns</code></a> for the available
 patterns and why they are useful.</div>
 </div>
 </section>
@@ -90,7 +90,7 @@ patterns and why they are useful.</div>
 <div class="col-first even-row-color"><code><a href="NamingPatterns.html" title="enum class in me.bristermitten.mittenlib.config.names">NamingPatterns</a></code></div>
 <div class="col-second even-row-color"><code><a href="#value()" class="member-name-link">value</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The naming pattern to use for the annotated class or field.</div>
+<div class="block">The naming pattern to use for the annotated interface or method.</div>
 </div>
 </div>
 </section>
@@ -109,7 +109,7 @@ patterns and why they are useful.</div>
 <h3>value</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="NamingPatterns.html" title="enum class in me.bristermitten.mittenlib.config.names">NamingPatterns</a></span>&nbsp;<span class="element-name">value</span></div>
-<div class="block">The naming pattern to use for the annotated class or field.</div>
+<div class="block">The naming pattern to use for the annotated interface or method.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the naming pattern to use</dd>

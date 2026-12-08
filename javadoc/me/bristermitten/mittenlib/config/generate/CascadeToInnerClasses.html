@@ -68,7 +68,7 @@ loadScripts(document, 'script');</script>
 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/Target.html" title="class or interface in java.lang.annotation" class="external-link">@Target</a>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/ElementType.html#ANNOTATION_TYPE" title="class or interface in java.lang.annotation" class="external-link">ANNOTATION_TYPE</a>)
 </span><span class="modifiers">public @interface </span><span class="element-name type-name-label">CascadeToInnerClasses</span></div>
 <div class="block">If an Annotation should also apply to inner / nested classes. This is similar to <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/Inherited.html" title="class or interface in java.lang.annotation" class="external-link"><code>Inherited</code></a> but doesn't require a sub/superclass relation, which better suits the patterns often
-used in config DTO types.
+used in config types.
 
 <p>In other words, if an annotation marked with <a href="CascadeToInnerClasses.html" title="annotation interface in me.bristermitten.mittenlib.config.generate"><code>CascadeToInnerClasses</code></a> is present on a
 class, the same annotation will also be treated as present on any inner classes.</div>

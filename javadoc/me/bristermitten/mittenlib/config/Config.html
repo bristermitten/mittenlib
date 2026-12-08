@@ -75,7 +75,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/Target.html" title="class or interface in java.lang.annotation" class="external-link">@Target</a>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/ElementType.html#TYPE" title="class or interface in java.lang.annotation" class="external-link">TYPE</a>)
 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/Retention.html" title="class or interface in java.lang.annotation" class="external-link">@Retention</a>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/annotation/RetentionPolicy.html#RUNTIME" title="class or interface in java.lang.annotation" class="external-link">RUNTIME</a>)
 </span><span class="modifiers">public @interface </span><span class="element-name type-name-label">Config</span></div>
-<div class="block">Marks a type as a <a href="https://github.com/bristermitten/mittenlib/tree/master/annotation-processor#naming">DTO
+<div class="block">Marks an interface as a <a href="https://github.com/bristermitten/mittenlib/tree/master/annotation-processor#naming">config
 type</a> that will be processed by the annotation processor, if present. Without the annotation
 processor, this annotation has no effect.</div>
 </div>
@@ -123,7 +123,7 @@ processor, this annotation has no effect.</div>
 <h3>className</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">className</span></div>
-<div class="block">The class name of the generated class. If empty, the name will be generated from the DTO type's
+<div class="block">The class name of the generated class. If empty, the name will be generated from the config interface's
 name</div>
 <dl class="notes">
 <dt>Returns:</dt>

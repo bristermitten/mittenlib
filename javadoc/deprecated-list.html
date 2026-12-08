@@ -53,7 +53,6 @@ loadScripts(document, 'script');</script>
 <h2 title="Contents">Contents</h2>
 <ul class="contents-list">
 <li id="contents-method"><a href="#method">Methods</a></li>
-<li id="contents-constructor"><a href="#constructor">Constructors</a></li>
 </ul>
 <ul class="block-list">
 <li>
@@ -66,52 +65,9 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color">
 <div class="block">Use <a href="me/bristermitten/mittenlib/collections/Sets.html#union(java.util.Set,java.util.Set)"><code>Sets.union(Set, Set)</code></a></div>
 </div>
-<div class="col-summary-item-name odd-row-color"><a href="me/bristermitten/mittenlib/config/ConfigMapLoader.html#throwNotFound(java.lang.String,java.lang.String,java.lang.Class,java.lang.String)">me.bristermitten.mittenlib.config.ConfigMapLoader.throwNotFound<wbr>(String, String, Class&lt;?&gt;, String)</a></div>
+<div class="col-summary-item-name odd-row-color"><a href="me/bristermitten/mittenlib/util/PathUtil.html#resourceToPath(java.net.URL)">me.bristermitten.mittenlib.util.PathUtil.resourceToPath<wbr>(URL)</a></div>
 <div class="col-last odd-row-color">
-<div class="block">Use <a href="me/bristermitten/mittenlib/config/exception/ConfigLoadingErrors.html#notFoundException(java.lang.String,java.lang.String,java.lang.Class,java.lang.String)"><code>ConfigLoadingErrors.notFoundException(String, String, Class, String)</code></a></div>
-</div>
-<div class="col-summary-item-name even-row-color"><a href="me/bristermitten/mittenlib/config/paths/ConfigInitializationStrategy.html#initializeConfig(java.lang.String)">me.bristermitten.mittenlib.config.paths.ConfigInitializationStrategy.initializeConfig<wbr>(String)</a></div>
-<div class="col-last even-row-color">
-<div class="block">Use <a href="me/bristermitten/mittenlib/config/paths/ConfigInitializationStrategy.html#initializeConfig(java.lang.String,java.lang.Class)"><code>ConfigInitializationStrategy.initializeConfig(String, Class)</code></a> to allow for dynamic initialization</div>
-</div>
-<div class="col-summary-item-name odd-row-color"><a href="me/bristermitten/mittenlib/config/paths/PluginConfigInitializationStrategy.html#initializeConfig(java.lang.String)">me.bristermitten.mittenlib.config.paths.PluginConfigInitializationStrategy.initializeConfig<wbr>(String)</a></div>
-<div class="col-last odd-row-color"></div>
-<div class="col-summary-item-name even-row-color"><a href="me/bristermitten/mittenlib/config/provider/construct/ConfigProviderFactory.html#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration)">me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactory.createStringReaderProvider<wbr>(String, Configuration&lt;T&gt;)</a></div>
-<div class="col-last even-row-color"></div>
-<div class="col-summary-item-name odd-row-color"><a href="me/bristermitten/mittenlib/config/provider/construct/ConfigProviderFactory.html#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactory.createStringReaderProvider<wbr>(String, Configuration&lt;T&gt;, DeserializationFunction&lt;T&gt;, SerializationFunction&lt;T&gt;)</a></div>
-<div class="col-last odd-row-color">
-<div class="block">This method makes use of <a href="me/bristermitten/mittenlib/config/reader/SearchingObjectLoader.html" title="class in me.bristermitten.mittenlib.config.reader"><code>SearchingObjectLoader</code></a>, which cannot efficiently
-    process Strings. Use <a href="me/bristermitten/mittenlib/config/provider/construct/ConfigProviderFactory.html#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)"><code>ConfigProviderFactory.createStringReaderProvider(FileType, String, Configuration, DeserializationFunction, SerializationFunction)</code></a> instead to manually specify a file type</div>
-</div>
-<div class="col-summary-item-name even-row-color"><a href="me/bristermitten/mittenlib/config/provider/construct/ConfigProviderFactory.html#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration)">me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactory.createStringReaderProvider<wbr>(FileType, String, Configuration&lt;T&gt;)</a></div>
-<div class="col-last even-row-color"></div>
-<div class="col-summary-item-name odd-row-color"><a href="me/bristermitten/mittenlib/config/provider/construct/ConfigProviderFactory.html#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">me.bristermitten.mittenlib.config.provider.construct.ConfigProviderFactory.createStringReaderProvider<wbr>(FileType, String, Configuration&lt;T&gt;, DeserializationFunction&lt;T&gt;, SerializationFunction&lt;T&gt;)</a></div>
-<div class="col-last odd-row-color">
-<div class="block">inefficient for performance, in most scenarios a suboptimal choice</div>
-</div>
-<div class="col-summary-item-name even-row-color"><a href="me/bristermitten/mittenlib/config/provider/construct/SimpleConfigProviderFactory.html#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration)">me.bristermitten.mittenlib.config.provider.construct.SimpleConfigProviderFactory.createStringReaderProvider<wbr>(String, Configuration&lt;T&gt;)</a></div>
-<div class="col-last even-row-color"></div>
-<div class="col-summary-item-name odd-row-color"><a href="me/bristermitten/mittenlib/config/provider/construct/SimpleConfigProviderFactory.html#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">me.bristermitten.mittenlib.config.provider.construct.SimpleConfigProviderFactory.createStringReaderProvider<wbr>(String, Configuration&lt;T&gt;, DeserializationFunction&lt;T&gt;, SerializationFunction&lt;T&gt;)</a></div>
-<div class="col-last odd-row-color"></div>
-<div class="col-summary-item-name even-row-color"><a href="me/bristermitten/mittenlib/util/PathUtil.html#resourceToPath(java.net.URL)">me.bristermitten.mittenlib.util.PathUtil.resourceToPath<wbr>(URL)</a></div>
-<div class="col-last even-row-color">
 <div class="block">Resource leak, use <a href="me/bristermitten/mittenlib/util/PathUtil.html#resourceToPath(java.net.URL,me.bristermitten.mittenlib.util.lambda.IOFunction)"><code>PathUtil.resourceToPath(URL, IOFunction)</code></a> instead</div>
-</div>
-</div>
-</div>
-</li>
-</ul>
-<ul class="block-list">
-<li>
-<div id="constructor">
-<div class="caption"><span>Deprecated Constructors</span></div>
-<div class="summary-table two-column-summary">
-<div class="table-header col-first">Constructor</div>
-<div class="table-header col-last">Description</div>
-<div class="col-summary-item-name even-row-color"><a href="me/bristermitten/mittenlib/config/Configuration.html#%3Cinit%3E(java.lang.String,java.lang.Class)">me.bristermitten.mittenlib.config.Configuration<wbr>(String, Class&lt;T&gt;)</a></div>
-<div class="col-last even-row-color">
-<div class="block">Use <a href="me/bristermitten/mittenlib/config/Configuration.html#%3Cinit%3E(java.lang.String,java.lang.Class,java.lang.Class)"><code>Configuration(String, Class, Class)</code></a> to provide the implementation type
-    for better error messages</div>
 </div>
 </div>
 </div>

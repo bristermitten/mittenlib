@@ -58,17 +58,13 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E(me.bristermitten.mittenlib.config.reader.ConfigReader,me.bristermitten.mittenlib.config.writer.ConfigWriter,me.bristermitten.mittenlib.config.paths.ConfigInitializationStrategy,me.bristermitten.mittenlib.config.paths.ConfigPathResolver,me.bristermitten.mittenlib.config.writer.ObjectWriter)" tabindex="0">SimpleConfigProviderFactory(ConfigReader, ConfigWriter, ConfigInitializationStrategy, ConfigPathResolver, ObjectWriter)</a></li>
+<li><a href="#%3Cinit%3E(me.bristermitten.mittenlib.config.reader.ConfigReader,me.bristermitten.mittenlib.config.writer.ConfigWriter,me.bristermitten.mittenlib.config.paths.ConfigInitializationStrategy,me.bristermitten.mittenlib.config.paths.ConfigPathResolver,me.bristermitten.mittenlib.config.writer.ObjectWriter,me.bristermitten.mittenlib.watcher.FileWatcherService,com.google.inject.Injector)" tabindex="0">SimpleConfigProviderFactory(ConfigReader, ConfigWriter, ConfigInitializationStrategy, ConfigPathResolver, ObjectWriter, FileWatcherService, Injector)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#createProvider(me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)" tabindex="0">createProvider(Configuration, DeserializationFunction, SerializationFunction)</a></li>
 <li><a href="#createProvider(me.bristermitten.mittenlib.config.Configuration)" tabindex="0">createProvider(Configuration)</a></li>
-<li><a href="#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)" tabindex="0">createStringReaderProvider(FileType, String, Configuration, DeserializationFunction, SerializationFunction)</a></li>
 <li><a href="#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration)" tabindex="0">createStringReaderProvider(FileType, String, Configuration)</a></li>
-<li><a href="#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)" tabindex="0">createStringReaderProvider(String, Configuration, DeserializationFunction, SerializationFunction)</a></li>
-<li><a href="#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration)" tabindex="0">createStringReaderProvider(String, Configuration)</a></li>
 </ol>
 </li>
 </ol>
@@ -103,11 +99,13 @@ implements <a href="ConfigProviderFactory.html" title="interface in me.bristermi
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(me.bristermitten.mittenlib.config.reader.ConfigReader,me.bristermitten.mittenlib.config.writer.ConfigWriter,me.bristermitten.mittenlib.config.paths.ConfigInitializationStrategy,me.bristermitten.mittenlib.config.paths.ConfigPathResolver,me.bristermitten.mittenlib.config.writer.ObjectWriter)" class="member-name-link">SimpleConfigProviderFactory</a><wbr>(<a href="../../reader/ConfigReader.html" title="class in me.bristermitten.mittenlib.config.reader">ConfigReader</a>&nbsp;reader,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(me.bristermitten.mittenlib.config.reader.ConfigReader,me.bristermitten.mittenlib.config.writer.ConfigWriter,me.bristermitten.mittenlib.config.paths.ConfigInitializationStrategy,me.bristermitten.mittenlib.config.paths.ConfigPathResolver,me.bristermitten.mittenlib.config.writer.ObjectWriter,me.bristermitten.mittenlib.watcher.FileWatcherService,com.google.inject.Injector)" class="member-name-link">SimpleConfigProviderFactory</a><wbr>(<a href="../../reader/ConfigReader.html" title="class in me.bristermitten.mittenlib.config.reader">ConfigReader</a>&nbsp;reader,
  <a href="../../writer/ConfigWriter.html" title="class in me.bristermitten.mittenlib.config.writer">ConfigWriter</a>&nbsp;saver,
  <a href="../../paths/ConfigInitializationStrategy.html" title="interface in me.bristermitten.mittenlib.config.paths">ConfigInitializationStrategy</a>&nbsp;initializationStrategy,
  <a href="../../paths/ConfigPathResolver.html" title="interface in me.bristermitten.mittenlib.config.paths">ConfigPathResolver</a>&nbsp;pathResolver,
- <a href="../../writer/ObjectWriter.html" title="interface in me.bristermitten.mittenlib.config.writer">ObjectWriter</a>&nbsp;objectWriter)</code></div>
+ <a href="../../writer/ObjectWriter.html" title="interface in me.bristermitten.mittenlib.config.writer">ObjectWriter</a>&nbsp;objectWriter,
+ <a href="../../../watcher/FileWatcherService.html" title="interface in me.bristermitten.mittenlib.watcher">FileWatcherService</a>&nbsp;watcherService,
+ <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Injector.html" title="class or interface in com.google.inject" class="external-link">Injector</a>&nbsp;injector)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 </div>
 </section>
@@ -117,49 +115,23 @@ implements <a href="ConfigProviderFactory.html" title="interface in me.bristermi
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button><button id="method-summary-table-tab6" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab6', 3)" class="table-tab">Deprecated Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../SaveableConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">SaveableConfigProvider</a>&lt;T&gt;&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createProvider(me.bristermitten.mittenlib.config.Configuration)" class="member-name-link">createProvider</a><wbr>(<a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Get the provider for a configuration file.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createProvider(me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)" class="member-name-link">createProvider</a><wbr>(<a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration,
- <a href="../../DeserializationFunction.html" title="interface in me.bristermitten.mittenlib.config">DeserializationFunction</a>&lt;T&gt;&nbsp;deserializer,
- <a href="../../SerializationFunction.html" title="interface in me.bristermitten.mittenlib.config">SerializationFunction</a>&lt;T&gt;&nbsp;serializer)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Creates the simplest <a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider"><code>ConfigProvider</code></a> possible for the given <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config"><code>Configuration</code></a>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code>&lt;T&gt;&nbsp;@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code><a href="#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration)" class="member-name-link">createStringReaderProvider</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data,
- <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6">
-<div class="block"><span class="deprecated-label">Deprecated.</span></div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code>&lt;T&gt;&nbsp;@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code><a href="#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)" class="member-name-link">createStringReaderProvider</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data,
- <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration,
- <a href="../../DeserializationFunction.html" title="interface in me.bristermitten.mittenlib.config">DeserializationFunction</a>&lt;T&gt;&nbsp;deserializer,
- <a href="../../SerializationFunction.html" title="interface in me.bristermitten.mittenlib.config">SerializationFunction</a>&lt;T&gt;&nbsp;serializer)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6">
-<div class="block"><span class="deprecated-label">Deprecated.</span></div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration)" class="member-name-link">createStringReaderProvider</a><wbr>(<a href="../../../files/FileType.html" title="interface in me.bristermitten.mittenlib.files">FileType</a>&nbsp;type,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration)" class="member-name-link">createStringReaderProvider</a><wbr>(<a href="../../../files/FileType.html" title="interface in me.bristermitten.mittenlib.files">FileType</a>&nbsp;type,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data,
  <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)" class="member-name-link">createStringReaderProvider</a><wbr>(<a href="../../../files/FileType.html" title="interface in me.bristermitten.mittenlib.files">FileType</a>&nbsp;type,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data,
- <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration,
- <a href="../../DeserializationFunction.html" title="interface in me.bristermitten.mittenlib.config">DeserializationFunction</a>&lt;T&gt;&nbsp;deserializer,
- <a href="../../SerializationFunction.html" title="interface in me.bristermitten.mittenlib.config">SerializationFunction</a>&lt;T&gt;&nbsp;serializer)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Creates a <a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider"><code>ConfigProvider</code></a> that reads a given String for its data, rather than a file.</div>
+<div class="block">Create a provider that reads a given String for its data, rather than a file.</div>
 </div>
 </div>
 </div>
@@ -179,7 +151,7 @@ implements <a href="ConfigProviderFactory.html" title="interface in me.bristermi
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(me.bristermitten.mittenlib.config.reader.ConfigReader,me.bristermitten.mittenlib.config.writer.ConfigWriter,me.bristermitten.mittenlib.config.paths.ConfigInitializationStrategy,me.bristermitten.mittenlib.config.paths.ConfigPathResolver,me.bristermitten.mittenlib.config.writer.ObjectWriter)">
+<section class="detail" id="&lt;init&gt;(me.bristermitten.mittenlib.config.reader.ConfigReader,me.bristermitten.mittenlib.config.writer.ConfigWriter,me.bristermitten.mittenlib.config.paths.ConfigInitializationStrategy,me.bristermitten.mittenlib.config.paths.ConfigPathResolver,me.bristermitten.mittenlib.config.writer.ObjectWriter,me.bristermitten.mittenlib.watcher.FileWatcherService,com.google.inject.Injector)">
 <h3>SimpleConfigProviderFactory</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations"><a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Inject.html" title="class or interface in com.google.inject" class="external-link">@Inject</a>
@@ -187,7 +159,9 @@ implements <a href="ConfigProviderFactory.html" title="interface in me.bristermi
  <a href="../../writer/ConfigWriter.html" title="class in me.bristermitten.mittenlib.config.writer">ConfigWriter</a>&nbsp;saver,
  <a href="../../paths/ConfigInitializationStrategy.html" title="interface in me.bristermitten.mittenlib.config.paths">ConfigInitializationStrategy</a>&nbsp;initializationStrategy,
  <a href="../../paths/ConfigPathResolver.html" title="interface in me.bristermitten.mittenlib.config.paths">ConfigPathResolver</a>&nbsp;pathResolver,
- <a href="../../writer/ObjectWriter.html" title="interface in me.bristermitten.mittenlib.config.writer">ObjectWriter</a>&nbsp;objectWriter)</span></div>
+ <a href="../../writer/ObjectWriter.html" title="interface in me.bristermitten.mittenlib.config.writer">ObjectWriter</a>&nbsp;objectWriter,
+ <a href="../../../watcher/FileWatcherService.html" title="interface in me.bristermitten.mittenlib.watcher">FileWatcherService</a>&nbsp;watcherService,
+ <a href="https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Injector.html" title="class or interface in com.google.inject" class="external-link">Injector</a>&nbsp;injector)</span></div>
 </div>
 </section>
 </li>
@@ -200,70 +174,25 @@ implements <a href="ConfigProviderFactory.html" title="interface in me.bristermi
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="createProvider(me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">
-<h3>createProvider</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</span>&nbsp;<span class="element-name">createProvider</span><wbr><span class="parameters">(<a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration,
- <a href="../../DeserializationFunction.html" title="interface in me.bristermitten.mittenlib.config">DeserializationFunction</a>&lt;T&gt;&nbsp;deserializer,
- <a href="../../SerializationFunction.html" title="interface in me.bristermitten.mittenlib.config">SerializationFunction</a>&lt;T&gt;&nbsp;serializer)</span></div>
-<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="ConfigProviderFactory.html#createProvider(me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">ConfigProviderFactory</a></code></span></div>
-<div class="block">Creates the simplest <a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider"><code>ConfigProvider</code></a> possible for the given <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config"><code>Configuration</code></a>. This
-will generally not include fancy things like caching, auto reloading, etc. See <a href="ConfigProviderImprover.html" title="interface in me.bristermitten.mittenlib.config.provider.construct"><code>ConfigProviderImprover</code></a> to add extra functionality.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="ConfigProviderFactory.html#createProvider(me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">createProvider</a></code>&nbsp;in interface&nbsp;<code><a href="ConfigProviderFactory.html" title="interface in me.bristermitten.mittenlib.config.provider.construct">ConfigProviderFactory</a></code></dd>
-<dt>Type Parameters:</dt>
-<dd><span id="createProvider(me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)-type-param-T"><code>T</code> - the type of the configuration</span></dd>
-<dt>Parameters:</dt>
-<dd><code>configuration</code> - the configuration to create a provider for</dd>
-<dt>Returns:</dt>
-<dd>the created provider</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="createProvider(me.bristermitten.mittenlib.config.Configuration)">
 <h3>createProvider</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</span>&nbsp;<span class="element-name">createProvider</span><wbr><span class="parameters">(<a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration)</span></div>
+</span><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>
+<span class="return-type">@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../SaveableConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">SaveableConfigProvider</a>&lt;T&gt;&gt;</span>&nbsp;<span class="element-name">createProvider</span><wbr><span class="parameters">(<a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration)</span></div>
+<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="ConfigProviderFactory.html#createProvider(me.bristermitten.mittenlib.config.Configuration)">ConfigProviderFactory</a></code></span></div>
+<div class="block">Get the provider for a configuration file. The provider caches the config, and reloads it when
+the file changes. This is the same provider that is bound for registered configurations, and
+equal configurations share one provider.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="ConfigProviderFactory.html#createProvider(me.bristermitten.mittenlib.config.Configuration)">createProvider</a></code>&nbsp;in interface&nbsp;<code><a href="ConfigProviderFactory.html" title="interface in me.bristermitten.mittenlib.config.provider.construct">ConfigProviderFactory</a></code></dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">
-<h3>createStringReaderProvider</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</span>&nbsp;<span class="element-name">createStringReaderProvider</span><wbr><span class="parameters">(<a href="../../../files/FileType.html" title="interface in me.bristermitten.mittenlib.files">FileType</a>&nbsp;type,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data,
- <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration,
- <a href="../../DeserializationFunction.html" title="interface in me.bristermitten.mittenlib.config">DeserializationFunction</a>&lt;T&gt;&nbsp;deserializer,
- <a href="../../SerializationFunction.html" title="interface in me.bristermitten.mittenlib.config">SerializationFunction</a>&lt;T&gt;&nbsp;serializer)</span></div>
-<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="ConfigProviderFactory.html#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">ConfigProviderFactory</a></code></span></div>
-<div class="block">Creates a <a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider"><code>ConfigProvider</code></a> that reads a given String for its data, rather than a file.
-While implementations may differ, one can safely assume that the value of <a href="../../Configuration.html#getFileName()"><code>Configuration.getFileName()</code></a> will be irrelevant.
-
-<p>This method also accepts a <a href="../../../files/FileType.html" title="interface in me.bristermitten.mittenlib.files"><code>FileType</code></a> whose <a href="../../../files/FileType.html#loader()"><code>FileType.loader()</code></a> will be used to
-load the data. If you don't know the file type, use <a href="ConfigProviderFactory.html#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)"><code>ConfigProviderFactory.createStringReaderProvider(String, Configuration, DeserializationFunction, SerializationFunction)</code></a> instead, but be aware that
-performance may suffer from this approach, as it may have to check multiple <a href="../../../files/FileType.html" title="interface in me.bristermitten.mittenlib.files"><code>FileType</code></a>s.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="ConfigProviderFactory.html#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">createStringReaderProvider</a></code>&nbsp;in interface&nbsp;<code><a href="ConfigProviderFactory.html" title="interface in me.bristermitten.mittenlib.config.provider.construct">ConfigProviderFactory</a></code></dd>
 <dt>Type Parameters:</dt>
-<dd><span id="createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)-type-param-T"><code>T</code> - the type of the configuration</span></dd>
+<dd><span id="createProvider(me.bristermitten.mittenlib.config.Configuration)-type-param-T"><code>T</code> - the type of the configuration</span></dd>
 <dt>Parameters:</dt>
-<dd><code>type</code> - the file type to use</dd>
-<dd><code>data</code> - the data to read</dd>
-<dd><code>configuration</code> - the configuration to create a provider for</dd>
+<dd><code>configuration</code> - the configuration to load</dd>
 <dt>Returns:</dt>
-<dd>the created provider</dd>
+<dd>the provider</dd>
 </dl>
 </div>
 </section>
@@ -276,54 +205,20 @@ performance may suffer from this approach, as it may have to check multiple <a h
 </span><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</span>&nbsp;<span class="element-name">createStringReaderProvider</span><wbr><span class="parameters">(<a href="../../../files/FileType.html" title="interface in me.bristermitten.mittenlib.files">FileType</a>&nbsp;type,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data,
  <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration)</span></div>
+<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="ConfigProviderFactory.html#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration)">ConfigProviderFactory</a></code></span></div>
+<div class="block">Create a provider that reads a given String for its data, rather than a file. The value of
+<a href="../../Configuration.html#getFileName()"><code>Configuration.getFileName()</code></a> is ignored.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="ConfigProviderFactory.html#createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration)">createStringReaderProvider</a></code>&nbsp;in interface&nbsp;<code><a href="ConfigProviderFactory.html" title="interface in me.bristermitten.mittenlib.config.provider.construct">ConfigProviderFactory</a></code></dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">
-<h3>createStringReaderProvider</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Deprecated.html" title="class or interface in java.lang" class="external-link">@Deprecated</a>
-@NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</span>&nbsp;<span class="element-name">createStringReaderProvider</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data,
- <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration,
- <a href="../../DeserializationFunction.html" title="interface in me.bristermitten.mittenlib.config">DeserializationFunction</a>&lt;T&gt;&nbsp;deserializer,
- <a href="../../SerializationFunction.html" title="interface in me.bristermitten.mittenlib.config">SerializationFunction</a>&lt;T&gt;&nbsp;serializer)</span></div>
-<div class="deprecation-block"><span class="deprecated-label">Deprecated.</span></div>
-<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="ConfigProviderFactory.html#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">ConfigProviderFactory</a></code></span></div>
-<div class="block">Creates a <a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider"><code>ConfigProvider</code></a> that reads a given <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link"><code>String</code></a> for its data, rather than a
-file. While implementations may differ, one can safely assume that the value of <a href="../../Configuration.html#getFileName()"><code>Configuration.getFileName()</code></a> will be irrelevant to the functionality of this method (aside from
-for "pure" things like debug logging).</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="ConfigProviderFactory.html#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)">createStringReaderProvider</a></code>&nbsp;in interface&nbsp;<code><a href="ConfigProviderFactory.html" title="interface in me.bristermitten.mittenlib.config.provider.construct">ConfigProviderFactory</a></code></dd>
 <dt>Type Parameters:</dt>
-<dd><span id="createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration,me.bristermitten.mittenlib.config.DeserializationFunction,me.bristermitten.mittenlib.config.SerializationFunction)-type-param-T"><code>T</code> - the type of the configuration</span></dd>
+<dd><span id="createStringReaderProvider(me.bristermitten.mittenlib.files.FileType,java.lang.String,me.bristermitten.mittenlib.config.Configuration)-type-param-T"><code>T</code> - the type of the configuration</span></dd>
 <dt>Parameters:</dt>
+<dd><code>type</code> - the file type of the data</dd>
 <dd><code>data</code> - the data to read</dd>
 <dd><code>configuration</code> - the configuration to create a provider for</dd>
 <dt>Returns:</dt>
 <dd>the created provider</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration)">
-<h3>createStringReaderProvider</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Deprecated.html" title="class or interface in java.lang" class="external-link">@Deprecated</a>
-@NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">@NotNull <a href="../../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../ConfigProvider.html" title="interface in me.bristermitten.mittenlib.config.provider">ConfigProvider</a>&lt;T&gt;&gt;</span>&nbsp;<span class="element-name">createStringReaderProvider</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data,
- <a href="../../Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;&nbsp;configuration)</span></div>
-<div class="deprecation-block"><span class="deprecated-label">Deprecated.</span></div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="ConfigProviderFactory.html#createStringReaderProvider(java.lang.String,me.bristermitten.mittenlib.config.Configuration)">createStringReaderProvider</a></code>&nbsp;in interface&nbsp;<code><a href="ConfigProviderFactory.html" title="interface in me.bristermitten.mittenlib.config.provider.construct">ConfigProviderFactory</a></code></dd>
 </dl>
 </div>
 </section>

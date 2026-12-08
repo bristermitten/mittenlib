@@ -63,7 +63,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#initializeConfig(java.lang.String)" tabindex="0">initializeConfig(String)</a></li>
+<li><a href="#initializeConfig(java.lang.String,java.lang.Class)" tabindex="0">initializeConfig(String, Class)</a></li>
 </ol>
 </li>
 </ol>
@@ -115,10 +115,11 @@ implements <a href="ConfigInitializationStrategy.html" title="interface in me.br
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#initializeConfig(java.lang.String)" class="member-name-link">initializeConfig</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;<a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a><wbr>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#initializeConfig(java.lang.String,java.lang.Class)" class="member-name-link">initializeConfig</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;configClass)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Attempt to initialize the config</div>
+<div class="block">Prepare a config file before it is first read.</div>
 </div>
 </div>
 </div>
@@ -126,9 +127,6 @@ implements <a href="ConfigInitializationStrategy.html" title="interface in me.br
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#method-summary" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
-<div class="inherited-list">
-<h3 id="methods-inherited-from-class-me.bristermitten.mittenlib.config.paths.ConfigInitializationStrategy">Methods inherited from interface&nbsp;<a href="ConfigInitializationStrategy.html#method-summary" title="interface in me.bristermitten.mittenlib.config.paths">ConfigInitializationStrategy</a></h3>
-<code><a href="ConfigInitializationStrategy.html#initializeConfig(java.lang.String,java.lang.Class)" title="initializeConfig(String, Class)">initializeConfig</a></code></div>
 </section>
 </li>
 </ul>
@@ -157,19 +155,23 @@ implements <a href="ConfigInitializationStrategy.html" title="interface in me.br
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="initializeConfig(java.lang.String)">
+<section class="detail" id="initializeConfig(java.lang.String,java.lang.Class)">
 <h3>initializeConfig</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</span>&nbsp;<span class="element-name">initializeConfig</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath)</span></div>
-<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="ConfigInitializationStrategy.html#initializeConfig(java.lang.String)">ConfigInitializationStrategy</a></code></span></div>
-<div class="block">Attempt to initialize the config</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util">Result</a>&lt;<a href="../../util/Unit.html" title="class in me.bristermitten.mittenlib.util">Unit</a>&gt;</span>&nbsp;<span class="element-name">initializeConfig</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;configClass)</span></div>
+<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="ConfigInitializationStrategy.html#initializeConfig(java.lang.String,java.lang.Class)">ConfigInitializationStrategy</a></code></span></div>
+<div class="block">Prepare a config file before it is first read.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="ConfigInitializationStrategy.html#initializeConfig(java.lang.String)">initializeConfig</a></code>&nbsp;in interface&nbsp;<code><a href="ConfigInitializationStrategy.html" title="interface in me.bristermitten.mittenlib.config.paths">ConfigInitializationStrategy</a></code></dd>
+<dd><code><a href="ConfigInitializationStrategy.html#initializeConfig(java.lang.String,java.lang.Class)">initializeConfig</a></code>&nbsp;in interface&nbsp;<code><a href="ConfigInitializationStrategy.html" title="interface in me.bristermitten.mittenlib.config.paths">ConfigInitializationStrategy</a></code></dd>
+<dt>Type Parameters:</dt>
+<dd><span id="initializeConfig(java.lang.String,java.lang.Class)-type-param-T"><code>T</code> - the type of the config</span></dd>
 <dt>Parameters:</dt>
-<dd><code>filePath</code> - the path to the config file</dd>
+<dd><code>filePath</code> - the name of the config file</dd>
+<dd><code>configClass</code> - the implementation type of the config</dd>
 <dt>Returns:</dt>
-<dd>a <a href="../../util/Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> representing whether the initialization was successful</dd>
+<dd>success, or the reason the file could not be initialized</dd>
 </dl>
 </div>
 </section>

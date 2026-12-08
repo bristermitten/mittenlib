@@ -116,7 +116,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab6"><a href="Config.html" title="annotation interface in me.bristermitten.mittenlib.config">Config</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab6">
-<div class="block">Marks a type as a <a href="https://github.com/bristermitten/mittenlib/tree/master/annotation-processor#naming">DTO
+<div class="block">Marks an interface as a <a href="https://github.com/bristermitten/mittenlib/tree/master/annotation-processor#naming">config
 type</a> that will be processed by the annotation processor, if present.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ConfigDataModule.html" title="class in me.bristermitten.mittenlib.config">ConfigDataModule</a></div>
@@ -127,72 +127,68 @@ type</a> that will be processed by the annotation processor, if present.</div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Guice module for configuration infrastructure.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ConfigMapLoader.html" title="class in me.bristermitten.mittenlib.config">ConfigMapLoader</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Used in generated code to help with the loading of config maps</div>
-</div>
-<div class="col-first even-row-color class-summary class-summary-tab6"><a href="ConfigTransient.html" title="annotation interface in me.bristermitten.mittenlib.config">ConfigTransient</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab6">
+<div class="col-first odd-row-color class-summary class-summary-tab6"><a href="ConfigTransient.html" title="annotation interface in me.bristermitten.mittenlib.config">ConfigTransient</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab6">
 <div class="block">Marks a property as transient to the config annotation processor.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab6"><a href="ConfigUnion.html" title="annotation interface in me.bristermitten.mittenlib.config">ConfigUnion</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab6">
+<div class="col-first even-row-color class-summary class-summary-tab6"><a href="ConfigUnion.html" title="annotation interface in me.bristermitten.mittenlib.config">ConfigUnion</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab6">
 <div class="block">Denotes a type as the root of a union</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;</div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Configuration.html" title="class in me.bristermitten.mittenlib.config">Configuration</a>&lt;T&gt;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Represents a loadable configuration from a file which will (de)serialize to/from an object of
 type <a href="Configuration.html#type-param-T" title="type parameter in Configuration"><code>T</code></a>.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab6"><a href="ConstVal.html" title="annotation interface in me.bristermitten.mittenlib.config">ConstVal</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab6">
+<div class="col-first even-row-color class-summary class-summary-tab6"><a href="ConstVal.html" title="annotation interface in me.bristermitten.mittenlib.config">ConstVal</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab6">
 <div class="block">Fixes the value of a property in one alternative of a <a href="ConfigUnion.html" title="annotation interface in me.bristermitten.mittenlib.config"><code>ConfigUnion</code></a>, making it the tag that
 identifies that alternative in the data.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="DeserializationContext.html" title="class in me.bristermitten.mittenlib.config">DeserializationContext</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="DeserializationContext.html" title="class in me.bristermitten.mittenlib.config">DeserializationContext</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Context for deserializing a config, making it easier to pass around</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="DeserializationFunction.html" title="interface in me.bristermitten.mittenlib.config">DeserializationFunction</a>&lt;T&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="DeserializationFunction.html" title="interface in me.bristermitten.mittenlib.config">DeserializationFunction</a>&lt;T&gt;</div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
 <div class="block">A function that deserializes a config, taking a <a href="DeserializationContext.html" title="class in me.bristermitten.mittenlib.config"><code>DeserializationContext</code></a> and returning a
 <a href="../util/Result.html" title="interface in me.bristermitten.mittenlib.util"><code>Result</code></a> of type <a href="DeserializationFunction.html#type-param-T" title="type parameter in DeserializationFunction"><code>T</code></a></div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab6"><a href="EnumParsingScheme.html" title="annotation interface in me.bristermitten.mittenlib.config">EnumParsingScheme</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab6">
+<div class="col-first odd-row-color class-summary class-summary-tab6"><a href="EnumParsingScheme.html" title="annotation interface in me.bristermitten.mittenlib.config">EnumParsingScheme</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab6">
 <div class="block">Defines the parsing scheme for an enum value, i.e.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="EnumParsingSchemes.html" title="enum class in me.bristermitten.mittenlib.config">EnumParsingSchemes</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="col-first even-row-color class-summary class-summary-tab3"><a href="EnumParsingSchemes.html" title="enum class in me.bristermitten.mittenlib.config">EnumParsingSchemes</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
 <div class="block">Strategies to parse an enum from a string value.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab6"><a href="GeneratedConfig.html" title="annotation interface in me.bristermitten.mittenlib.config">GeneratedConfig</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab6">
-<div class="block">Marks a class as being generated from a config DTO.</div>
+<div class="col-first odd-row-color class-summary class-summary-tab6"><a href="GeneratedConfig.html" title="annotation interface in me.bristermitten.mittenlib.config">GeneratedConfig</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab6">
+<div class="block">Marks a class as being generated from a config interface.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MittenLibConfigLoader.html" title="class in me.bristermitten.mittenlib.config">MittenLibConfigLoader</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="MittenLibConfigLoader.html" title="class in me.bristermitten.mittenlib.config">MittenLibConfigLoader</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Base class for modules that load configurations.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab6"><a href="Newtype.html" title="annotation interface in me.bristermitten.mittenlib.config">Newtype</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab6">
+<div class="col-first odd-row-color class-summary class-summary-tab6"><a href="Newtype.html" title="annotation interface in me.bristermitten.mittenlib.config">Newtype</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab6">
 <div class="block">Marks a type as a newtype (single-value wrapper).</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="PluginConfigModule.html" title="class in me.bristermitten.mittenlib.config">PluginConfigModule</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="PluginConfigModule.html" title="class in me.bristermitten.mittenlib.config">PluginConfigModule</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Overrides some elements of <a href="ConfigInfrastructureModule.html" title="class in me.bristermitten.mittenlib.config"><code>ConfigInfrastructureModule</code></a> to provide more plugin-specific
 implementations.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SerializationContext.html" title="class in me.bristermitten.mittenlib.config">SerializationContext</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SerializationContext.html" title="class in me.bristermitten.mittenlib.config">SerializationContext</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Context for serializing a config</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="SerializationFunction.html" title="interface in me.bristermitten.mittenlib.config">SerializationFunction</a>&lt;T&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="SerializationFunction.html" title="interface in me.bristermitten.mittenlib.config">SerializationFunction</a>&lt;T&gt;</div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
 <div class="block">A function that serializes a config object to a <a href="tree/DataTree.html" title="class in me.bristermitten.mittenlib.config.tree"><code>DataTree</code></a></div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab6"><a href="Source.html" title="annotation interface in me.bristermitten.mittenlib.config">Source</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab6">
+<div class="col-first odd-row-color class-summary class-summary-tab6"><a href="Source.html" title="annotation interface in me.bristermitten.mittenlib.config">Source</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab6">
 <div class="block">Marks a <a href="Config.html" title="annotation interface in me.bristermitten.mittenlib.config"><code>Config</code></a> class as being loaded from a file.</div>
 </div>
 </div>
