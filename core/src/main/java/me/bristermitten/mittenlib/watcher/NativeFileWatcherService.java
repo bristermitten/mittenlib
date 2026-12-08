@@ -28,7 +28,9 @@ import org.jetbrains.annotations.Nullable;
 @Singleton
 public class NativeFileWatcherService implements FileWatcherService {
     private final Map<Path, Set<FileWatcher>> watchers = new ConcurrentHashMap<>();
-    private final Set<FileWatcher> registeredWatchers = ConcurrentHashMap.newKeySet();
+    private final Set<Path> registeredDirectories = ConcurrentHashMap.newKeySet();
+    private @Nullable WatchService activeWatchService;
+    private Future<Unit> ready = Unit.unitFuture();
     private final Provider<WatchService> watchServiceProvider;
     private final ExecutorService service;
     private final AtomicBoolean watching = new AtomicBoolean(false);
@@ -49,45 +51,47 @@ public class NativeFileWatcherService implements FileWatcherService {
         });
     }
 
-    private void registerWatcher(@NotNull WatchService watchService, @NotNull FileWatcher fileWatcher)
-            throws IOException {
-        if (registeredWatchers.contains(fileWatcher)) {
-            return;
-        }
+    // registration is best effort: a directory that can't be watched just doesn't hot reload
+    private void registerDirectory(@NotNull WatchService watchService, @NotNull FileWatcher fileWatcher) {
         Path toWatch = fileWatcher.getWatching();
         if (!Files.isDirectory(toWatch)) {
             toWatch = toWatch.getParent();
         }
-
-        toWatch.register(
-                watchService,
-                StandardWatchEventKinds.ENTRY_MODIFY,
-                StandardWatchEventKinds.ENTRY_CREATE,
-                StandardWatchEventKinds.OVERFLOW);
-        registeredWatchers.add(fileWatcher);
+        if (toWatch == null || registeredDirectories.contains(toWatch)) {
+            return;
+        }
+        try {
+            toWatch.register(
+                    watchService,
+                    StandardWatchEventKinds.ENTRY_MODIFY,
+                    StandardWatchEventKinds.ENTRY_CREATE,
+                    StandardWatchEventKinds.OVERFLOW);
+            registeredDirectories.add(toWatch);
+        } catch (IOException | RuntimeException e) {
+            logger.warning(() -> "Could not watch " + fileWatcher.getWatching() + ": " + e);
+        }
     }
 
     @Override
-    public @NotNull Future<Unit> addWatcher(@NotNull FileWatcher fileWatcher) {
-        final Set<FileWatcher> fileWatchers =
-                watchers.computeIfAbsent(fileWatcher.getWatching(), path -> ConcurrentHashMap.newKeySet());
-        fileWatchers.add(fileWatcher);
+    public synchronized @NotNull Future<Unit> addWatcher(@NotNull FileWatcher fileWatcher) {
+        watchers.computeIfAbsent(fileWatcher.getWatching(), path -> ConcurrentHashMap.newKeySet())
+                .add(fileWatcher);
 
         if (!watching.get()) {
             return startWatching();
         }
-        return Unit.unitFuture();
+        // if the watch thread is still starting, it registers everything once it's ready
+        if (activeWatchService != null) {
+            registerDirectory(activeWatchService, fileWatcher);
+        }
+        return ready;
     }
 
     @Override
-    public void removeWatcher(@NotNull FileWatcher fileWatcher) {
+    public synchronized void removeWatcher(@NotNull FileWatcher fileWatcher) {
         final Set<FileWatcher> watcherSet = watchers.get(fileWatcher.getWatching());
-        if (watcherSet == null) {
-            return; // not in the map, nothing to do
-        }
-        watcherSet.remove(fileWatcher);
-        if (watcherSet.isEmpty()) {
-            stopWatching();
+        if (watcherSet != null) {
+            watcherSet.remove(fileWatcher);
         }
     }
 
@@ -104,6 +108,7 @@ public class NativeFileWatcherService implements FileWatcherService {
         }
 
         CompletableFuture<Unit> future = new CompletableFuture<>();
+        ready = future;
         service.execute(() -> run(future));
 
         return future;
@@ -136,18 +141,19 @@ public class NativeFileWatcherService implements FileWatcherService {
 
     private void run(@NotNull CompletableFuture<Unit> whenReady) {
         try (WatchService watchService = watchServiceProvider.get()) {
-            registerFileWatchers(watchService);
-
-            boolean poll = true;
-            whenReady.complete(Unit.UNIT);
-            while (watching.get() && poll) {
-                registerFileWatchers(watchService);
-                poll = pollEvents(watchService);
+            synchronized (this) {
+                activeWatchService = watchService;
+                watchers.values().forEach(set -> set.forEach(watcher -> registerDirectory(watchService, watcher)));
             }
-        } catch (IOException e) {
-            // Handle IO errors specifically
-            whenReady.completeExceptionally(new FileWatcherException("Failed to watch files due to an IO error", e));
-            logger.severe(() -> "Error watching files: " + e.getMessage());
+
+            whenReady.complete(Unit.UNIT);
+            while (watching.get()) {
+                pollEvents(watchService);
+            }
+        } catch (IOException | RuntimeException e) {
+            // hot reloading is best effort, so configs must still load without it
+            whenReady.complete(Unit.UNIT);
+            logger.severe(() -> "Error watching files, they will not be reloaded: " + e);
         } catch (InterruptedException e) {
             // Handle thread interruption
             whenReady.completeExceptionally(new FileWatcherException("File watching was interrupted", e));
@@ -157,30 +163,27 @@ public class NativeFileWatcherService implements FileWatcherService {
         }
     }
 
-    private void registerFileWatchers(@NotNull WatchService watchService) throws IOException {
-        for (Set<FileWatcher> fileWatchers : watchers.values()) {
-            for (FileWatcher fileWatcher : fileWatchers) {
-                registerWatcher(watchService, fileWatcher);
-            }
-        }
-    }
-
-    private boolean pollEvents(@NotNull WatchService watchService) throws InterruptedException {
+    private void pollEvents(@NotNull WatchService watchService) throws InterruptedException {
         final WatchKey key = watchService.take();
         final Path at = (Path) key.watchable();
         for (WatchEvent<?> pollEvent : key.pollEvents()) {
+            if (pollEvent.kind() == StandardWatchEventKinds.OVERFLOW) {
+                continue; // has no file attached
+            }
             //noinspection unchecked
             WatchEvent<Path> event = (WatchEvent<Path>) pollEvent;
 
             final Path resolved = at.resolve(event.context()); // the file that changed
             final @Nullable Set<FileWatcher> fileWatchers = watchers.get(resolved);
             if (fileWatchers == null) {
-                return key.reset();
+                continue;
             }
             for (FileWatcher fileWatcher : fileWatchers) {
                 fileWatcher.getOnModify().accept(event);
             }
         }
-        return key.reset();
+        if (!key.reset()) {
+            registeredDirectories.remove(at); // deleted, so allow registering it again
+        }
     }
 }
