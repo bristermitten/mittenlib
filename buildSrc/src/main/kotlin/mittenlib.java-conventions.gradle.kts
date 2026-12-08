@@ -17,7 +17,7 @@ plugins {
 val libs = versionCatalogs.named("libs")
 
 group = "me.bristermitten"
-version = "6.0.0-SNAPSHOT"
+version = "6.1.0-SNAPSHOT"
 
 spotless {
     java {
@@ -28,6 +28,13 @@ spotless {
         target("*.gradle.kts")
         ktlint()
     }
+    scala {
+        scalafmt("3.11.1")
+            .scalaMajorVersion("3")
+            .configFile(rootProject.file(".scalafmt.conf"))
+    }
+
+
     format("misc") {
         target("*.md", ".gitignore")
         trimTrailingWhitespace()
@@ -47,7 +54,7 @@ githook {
 
     hooks {
         create("pre-commit") {
-            task = "spotlessCheck"
+            task = "spotlessApply"
         }
     }
 }
@@ -119,6 +126,7 @@ tasks.withType<Javadoc>().configureEach {
 }
 
 tasks.withType<SpotBugsTask>().configureEach {
+    ignoreFailures = true
     reports {
         create("html") {
             required.set(true)

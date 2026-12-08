@@ -5,11 +5,11 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 import me.bristermitten.mittenlib.config.tree.DataTree;
@@ -120,7 +120,7 @@ public class CollectionsUtils {
                 TypeToken.get(new GenericParameterizedType(Map.class, keyType, MAP_STRING_OBJECT_TOKEN.getType())));
 
         return rawMapRes.flatMap(rawMap -> {
-            Map<DataTree, DataTree> treeMap = new HashMap<>();
+            Map<DataTree, DataTree> treeMap = new LinkedHashMap<>();
             // turn keys and values back into DataTrees and then send to the helper
             for (Map.Entry<K, DataTree> entry : rawMap.entrySet()) {
                 treeMap.put(DataTreeTransforms.loadFrom(entry.getKey()), entry.getValue());
@@ -134,7 +134,7 @@ public class CollectionsUtils {
             Map<DataTree, DataTree> rawMap,
             DeserializationContext baseContext,
             DeserializationFunction<V> deserializationFunction) {
-        final Map<K, V> res = new HashMap<>();
+        final Map<K, V> res = new LinkedHashMap<>();
         final List<Throwable> errors = new ArrayList<>();
 
         for (Map.Entry<DataTree, DataTree> entry : rawMap.entrySet()) {
@@ -260,6 +260,49 @@ public class CollectionsUtils {
             result.put(DataTreeTransforms.loadFrom(entry.getKey()), valueSerializer.apply(entry.getValue(), context));
         }
         return new DataTree.DataTreeMap(result);
+    }
+
+    /**
+     * Serialize an optional using the MittenLib config system.
+     *
+     * @param optional          the optional to serialize
+     * @param context           the serialization context
+     * @param elementSerializer the function to serialize the element if present
+     * @param <T>               the element type
+     * @return a {@link DataTree} representation of the optional
+     */
+    public static <T> DataTree serializeOptional(
+            @SuppressWarnings("OptionalUsedAsFieldOrParameterType") @Nullable Optional<? extends T> optional,
+            SerializationContext context,
+            BiFunction<T, SerializationContext, DataTree> elementSerializer) {
+        if (optional == null || !optional.isPresent()) {
+            return DataTree.DataTreeNull.INSTANCE;
+        }
+        return elementSerializer.apply(optional.get(), context);
+    }
+
+    /**
+     * Attempt to deserialize an optional using the MittenLib config system.
+     *
+     * @param rawData                 the raw data to deserialize
+     * @param baseContext             the base context to use for deserialization
+     * @param deserializationFunction the function to use for deserializing the inner value if present
+     * @param <T>                     the inner type
+     * @return a {@link Result} containing the deserialized optional, or empty if the data is absent
+     */
+    public static <T> Result<Optional<T>> deserializeOptional(
+            Object rawData, DeserializationContext baseContext, DeserializationFunction<T> deserializationFunction) {
+        if (rawData instanceof DataTree.DataTreeNull) {
+            return Result.ok(Optional.empty());
+        }
+        if (rawData instanceof Optional) {
+            // the property's default value, which needs no deserialization
+            @SuppressWarnings("unchecked")
+            Optional<T> defaultValue = (Optional<T>) rawData;
+            return Result.ok(defaultValue);
+        }
+        DataTree dataTree = rawData instanceof DataTree ? (DataTree) rawData : DataTreeTransforms.loadFrom(rawData);
+        return deserializationFunction.apply(baseContext.withData(dataTree)).map(Optional::ofNullable);
     }
 
     /**

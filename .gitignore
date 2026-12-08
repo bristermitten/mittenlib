@@ -10,3 +10,6 @@
 *.iws
 
 **/.jqwik-database
+
+.DS_Store
+.claude/

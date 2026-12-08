@@ -4,8 +4,19 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.google.inject.util.Modules;
-import java.util.*;
-import me.bristermitten.mittenlib.config.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import me.bristermitten.mittenlib.config.ConfigDataModule;
+import me.bristermitten.mittenlib.config.ConfigInfrastructureModule;
+import me.bristermitten.mittenlib.config.Configuration;
+import me.bristermitten.mittenlib.config.MittenLibConfigLoader;
+import me.bristermitten.mittenlib.config.PluginConfigModule;
 import me.bristermitten.mittenlib.config.paths.PluginConfigInitializationStrategy;
 import me.bristermitten.mittenlib.config.paths.PluginConfigPathResolver;
 import me.bristermitten.mittenlib.files.FileTypeModule;
@@ -20,6 +31,7 @@ public class MittenLib<T extends Plugin> {
     private final Map<Class<? extends MittenLibConfigLoader>, MittenLibConfigLoader> configModules =
             new LinkedHashMap<>();
     private final Set<Configuration<?>> manualConfigs = new LinkedHashSet<>();
+    private final List<Module> overrides = new ArrayList<>();
 
     public MittenLib(T plugin) {
         addModule(new MittenLibCoreModule<>(plugin));
@@ -31,6 +43,16 @@ public class MittenLib<T extends Plugin> {
 
     public static <T extends Plugin> MittenLib<T> empty(@NotNull T plugin) {
         return new MittenLib<>(plugin);
+    }
+
+    public MittenLib<T> overrideWith(Module... modules) {
+        Collections.addAll(this.overrides, modules);
+        return this;
+    }
+
+    public MittenLib<T> overrideWith(Collection<? extends Module> modules) {
+        this.overrides.addAll(modules);
+        return this;
     }
 
     public MittenLib<T> addDefaultModules() {
@@ -125,6 +147,13 @@ public class MittenLib<T extends Plugin> {
         return this;
     }
 
+    public MittenLib<T> addModules(Iterable<? extends Module> modules) {
+        for (Module module : modules) {
+            addModule0(module);
+        }
+        return this;
+    }
+
     /**
      * Removes a module by class. Prefer overriding where possible, but this can be useful in tests.
      */
@@ -137,18 +166,29 @@ public class MittenLib<T extends Plugin> {
     public @NotNull Injector setup() {
         List<Module> allModules = new ArrayList<>(modules.values());
 
-        if (!configModules.isEmpty() || !manualConfigs.isEmpty()) {
-            configModules.values().forEach(module -> allModules.add(module.asModule()));
-
-            if (!manualConfigs.isEmpty()) {
-                allModules.add(new ConfigDataModule(manualConfigs));
-            }
-
+        boolean hasConfigInfra =
+                allModules.stream().anyMatch(m -> m.getClass().equals(ConfigInfrastructureModule.class));
+        if (!hasConfigInfra) {
             allModules.add(new ConfigInfrastructureModule(
                     PluginConfigInitializationStrategy.class, PluginConfigPathResolver.class));
         }
 
-        return Guice.createInjector(allModules);
+        if (!configModules.isEmpty() || !manualConfigs.isEmpty()) {
+            Set<Configuration<?>> generatedConfigs = new LinkedHashSet<>();
+            configModules.values().forEach(module -> {
+                allModules.add(module.asModule());
+                generatedConfigs.addAll(module.getConfigurations());
+            });
+
+            allModules.add(new ConfigDataModule(manualConfigs, generatedConfigs));
+        }
+
+        Module combined = Modules.combine(allModules);
+        if (!overrides.isEmpty()) {
+            combined = Modules.override(combined).with(overrides);
+        }
+
+        return Guice.createInjector(combined);
     }
 
     private void addModule0(Module module) {

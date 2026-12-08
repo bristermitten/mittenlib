@@ -367,8 +367,101 @@ public interface AmbiguousUnionConfig {
 
 The `Option2` variant will **never** be matched, because the `Option1` variant will always succed first!
 
+Variants are tried sequentially in the order they are declared. The processor warns when it can see that a variant is unreachable.
+
+A simple value first tries to match to a `@Newtype` of its own type, so `5` loads as a number and `"5"` as text, irrespective of declaration order.
+If no type matches exactly we fallback to trying to convert in declaration order.
 
 :::
+
+### Tagged unions
+
+To make sure a saved variant always reloads as the same variant, give the union a **tag**. Declare a `String` method on the root, and override it in every variant with `@ConstVal`:
+
+```java
+@Config
+@ConfigUnion
+public interface StorageConfig {
+    String type();
+
+    @Config
+    interface FileStorage extends StorageConfig {
+        @Override
+        @ConstVal("file")
+        String type();
+
+        String file();
+    }
+
+    @Config
+    interface DatabaseStorage extends StorageConfig {
+        @Override
+        @ConstVal("database")
+        String type();
+
+        String host();
+        int port();
+    }
+}
+```
+
+```yaml
+storage:
+  type: database
+  host: 127.0.0.1
+  port: 3306
+```
+
+The tag is used to decide which variant is loaded. We only try the matching tag interface, rather than trying all possibilities. A missing or unknown tag results in an error.
+
+A tagged union cannot contain `@Newtype` variants or other unions.
+
+### Text shorthand with tagged objects
+
+To accept either plain text or one of several tagged objects, nest a tagged union inside an untagged one:
+
+```java
+@Config
+@ConfigUnion
+public interface Reward {
+    @Newtype
+    record Simple(String name) implements Reward {}
+
+    @Config
+    @ConfigUnion
+    interface Complex extends Reward {
+        String type();
+
+        @Config
+        interface Item extends Complex {
+            @Override
+            @ConstVal("item")
+            String type();
+
+            String material();
+        }
+
+        @Config
+        interface Command extends Complex {
+            @Override
+            @ConstVal("command")
+            String type();
+
+            String run();
+        }
+    }
+}
+```
+
+```yaml
+reward: diamond
+```
+
+```yaml
+reward:
+  type: item
+  material: diamond
+```
 
 ## Next Steps
 

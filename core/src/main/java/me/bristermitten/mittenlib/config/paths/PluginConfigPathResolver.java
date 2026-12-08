@@ -7,6 +7,7 @@ import org.bukkit.plugin.Plugin;
 
 /** A {@link ConfigPathResolver} that resolves paths relative to a {@link Plugin}'s data folder */
 public class PluginConfigPathResolver implements ConfigPathResolver {
+
     private final Plugin plugin;
 
     @Inject

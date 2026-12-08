@@ -1,5 +1,6 @@
 package me.bristermitten.mittenlib.config.tree;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,6 +32,10 @@ public class DataTreeTransforms {
         }
         if (node instanceof Double) {
             return new DataTree.DataTreeLiteral.DataTreeLiteralFloat((Double) node);
+        }
+        if (node instanceof Float || node instanceof BigDecimal) {
+            // via the string form, so 0.1f stays 0.1
+            return new DataTree.DataTreeLiteral.DataTreeLiteralFloat(Double.parseDouble(node.toString()));
         }
         if (node instanceof Number) {
             return new DataTree.DataTreeLiteral.DataTreeLiteralInt(((Number) node).longValue());

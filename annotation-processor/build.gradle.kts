@@ -3,6 +3,7 @@ import net.ltgt.gradle.errorprone.errorprone
 plugins {
     id("mittenlib.java-conventions")
     id("mittenlib.publishing-conventions")
+    scala
 }
 
 java {
@@ -10,7 +11,12 @@ java {
     targetCompatibility = sourceCompatibility
 }
 
+scala {
+    scalaVersion = "3.3.6"
+}
+
 dependencies {
+    implementation(project(":codegen-dsl"))
     implementation(project(":core"))
     implementation(libs.javapoet)
     implementation(libs.aptk.tools)
@@ -27,6 +33,7 @@ dependencies {
     implementation(libs.gson)
 
     implementation(libs.guice)
+    implementation(libs.cats.core)
 
     implementation(libs.jspecify)
     implementation(libs.jetbrains.annotations)
@@ -35,11 +42,21 @@ dependencies {
     testImplementation(libs.cute)
     testImplementation(libs.mockito.core)
     testImplementation(libs.compile.testing)
+    testImplementation(libs.scalatest)
+    testImplementation(libs.scalatestplus.junit5)
 
     // we use these to test our compatibility with the actual annotations
     implementation("jakarta.validation:jakarta.validation-api:3.1.1")
     implementation("javax.validation:validation-api:2.0.1.Final")
     testAnnotationProcessor(project(":annotation-processor"))
+}
+
+sourceSets {
+    main {
+        scala {
+            srcDirs("src/main/scala", "src/main/java")
+        }
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -60,4 +77,8 @@ tasks.jacocoTestReport {
             },
         ),
     )
+}
+
+tasks.withType<Jar>().configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
