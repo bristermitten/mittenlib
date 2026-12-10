@@ -4,7 +4,7 @@ import com.google.common.base.Splitter;
 import java.util.List;
 import java.util.Objects;
 import org.bukkit.Bukkit;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.VisibleForTesting;
 
 /** Minecraft versions "enum" */
 public class Version implements Comparable<Version> {
@@ -147,7 +147,36 @@ public class Version implements Comparable<Version> {
     public static final Version VER_1_20_1 = new Version(1, 20, 1);
 
     /** Version 1.21 */
+    public static final Version VER_1_21 = new Version(1, 21, 0);
+    /** Version 1.21.1 */
     public static final Version VER_1_21_1 = new Version(1, 21, 1);
+    /** Version 1.21.2 */
+    public static final Version VER_1_21_2 = new Version(1, 21, 2);
+    /** Version 1.21.3 */
+    public static final Version VER_1_21_3 = new Version(1, 21, 3);
+    /** Version 1.21.4 */
+    public static final Version VER_1_21_4 = new Version(1, 21, 4);
+    /** Version 1.21.5 */
+    public static final Version VER_1_21_5 = new Version(1, 21, 5);
+    /** Version 1.21.6 */
+    public static final Version VER_1_21_6 = new Version(1, 21, 6);
+    /** Version 1.21.7 */
+    public static final Version VER_1_21_7 = new Version(1, 21, 7);
+    /** Version 1.21.8 */
+    public static final Version VER_1_21_8 = new Version(1, 21, 8);
+    /** Version 1.21.9 */
+    public static final Version VER_1_21_9 = new Version(1, 21, 9);
+    /** Version 1.21.10 */
+    public static final Version VER_1_21_10 = new Version(1, 21, 10);
+    /** Version 1.21.11 */
+    public static final Version VER_1_21_11 = new Version(1, 21, 11);
+
+    /** Version 26.1 */
+    public static final Version VER_26_1 = new Version(26, 1, 0);
+    /** Version 26.2 */
+    public static final Version VER_26_2 = new Version(26, 2, 0);
+    /** Version 26.3 */
+    public static final Version VER_26_3 = new Version(26, 3, 0);
 
     private static final Cached<Version> serverVersion;
     private static final Splitter DASH_SPLITTER =
@@ -155,11 +184,25 @@ public class Version implements Comparable<Version> {
     private static final Splitter DOT_SPLITTER =
             Splitter.on('.').omitEmptyStrings().trimResults();
 
+    private static final Splitter BUILD_SPLITTER =
+            Splitter.on("build").omitEmptyStrings().trimResults();
+
     static {
         serverVersion = new Cached<>(() -> {
             try {
+                String bukkitVersion = Bukkit.getBukkitVersion();
+
+                List<String> newString = BUILD_SPLITTER.splitToList(bukkitVersion);
+                if (newString.size() > 1) { // new-style build string
+                    final String version = newString.get(0);
+                    final List<String> parts = DOT_SPLITTER.splitToList(version);
+                    int majorVer = Integer.parseInt(parts.get(0));
+                    int minorVer = Integer.parseInt(parts.get(1));
+                    return new Version(majorVer, minorVer, 0);
+                }
+
                 final String version = DASH_SPLITTER
-                        .split(Bukkit.getBukkitVersion())
+                        .split(bukkitVersion)
                         .iterator()
                         .next();
                 final List<String> parts = DOT_SPLITTER.splitToList(version);
@@ -187,10 +230,15 @@ public class Version implements Comparable<Version> {
     /**
      * Gets the server version.
      *
-     * @return the server version, or {@link #UNKNOWN} if it could not be determined
+     * @return the server version, or {@link Version#UNKNOWN} if it could not be determined
      */
     public static Version getServerVersion() {
         return serverVersion.get();
+    }
+
+    @VisibleForTesting
+    static void resetCachedVersion() {
+        serverVersion.invalidate();
     }
 
     public int getMajor() {
@@ -205,16 +253,16 @@ public class Version implements Comparable<Version> {
         return patch;
     }
 
-    public boolean isNewerThan(@NotNull Version other) {
+    public boolean isNewerThan(Version other) {
         return compareTo(other) > 0;
     }
 
-    public boolean isOlderThan(@NotNull Version other) {
+    public boolean isOlderThan(Version other) {
         return compareTo(other) < 0;
     }
 
     @Override
-    public int compareTo(@NotNull Version o) {
+    public int compareTo(Version o) {
         if (this.major > o.major) {
             return 1;
         }
