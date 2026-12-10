@@ -201,10 +201,8 @@ public class Version implements Comparable<Version> {
                     return new Version(majorVer, minorVer, 0);
                 }
 
-                final String version = DASH_SPLITTER
-                        .split(bukkitVersion)
-                        .iterator()
-                        .next();
+                final String version =
+                        DASH_SPLITTER.split(bukkitVersion).iterator().next();
                 final List<String> parts = DOT_SPLITTER.splitToList(version);
                 int majorVer = Integer.parseInt(parts.get(0));
                 int minorVer = Integer.parseInt(parts.get(1));

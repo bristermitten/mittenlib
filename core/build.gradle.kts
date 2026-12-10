@@ -18,12 +18,20 @@ dependencies {
 }
 
 tasks.compileTestJava {
-    sourceCompatibility = JavaVersion.VERSION_21.toString()
-    targetCompatibility = JavaVersion.VERSION_21.toString()
+    sourceCompatibility = JavaVersion.VERSION_25.toString()
+    targetCompatibility = JavaVersion.VERSION_25.toString()
 }
 
 tasks.test {
     useJUnitPlatform {
         includeEngines("jqwik", "junit-jupiter")
     }
+}
+
+// MockBukkit needs the Paper API it was built against, not the 1.8.8 Spigot API we use by default
+configurations.testImplementation {
+    exclude(group = "org.spigotmc", module = "spigot-api")
+}
+dependencies {
+    testImplementation("io.papermc.paper:paper-api:26.3.build.273-stable")
 }

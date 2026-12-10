@@ -10,15 +10,17 @@ scala {
     scalaVersion = "3.3.6"
 }
 
-val generateProcessorServiceFile by tasks.registering {
-    val outputDir = layout.buildDirectory.dir("generated/resources")
-    outputs.dir(outputDir)
-    doLast {
-        val file = outputDir.get().file("META-INF/services/javax.annotation.processing.Processor").asFile
-        file.parentFile.mkdirs()
-        file.writeText("me.bristermitten.mittenlib.codegen.MittenLibCodegenProcessor\n")
+val generateProcessorServiceFile =
+    tasks.register("generateProcessorServiceFile") {
+        description = "Generate the META-INF/services/javax.annotation.processing.Processor file"
+        val outputDir = layout.buildDirectory.dir("generated/resources")
+        outputs.dir(outputDir)
+        doLast {
+            val file = outputDir.get().file("META-INF/services/javax.annotation.processing.Processor").asFile
+            file.parentFile.mkdirs()
+            file.writeText("me.bristermitten.mittenlib.codegen.MittenLibCodegenProcessor\n")
+        }
     }
-}
 
 sourceSets {
     main {
@@ -32,7 +34,7 @@ sourceSets {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = sourceCompatibility
 }
 

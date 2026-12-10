@@ -66,7 +66,7 @@ java {
     withJavadocJar()
 
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -81,6 +81,10 @@ dependencies {
     testRuntimeOnly(libs.findLibrary("junit-launcher").get())
 
     errorprone(libs.findLibrary("errorprone").get())
+
+    // Mockito 4's own Byte Buddy can't mock on Java 25
+    testRuntimeOnly("net.bytebuddy:byte-buddy:1.18.17")
+    testRuntimeOnly("net.bytebuddy:byte-buddy-agent:1.18.17")
 }
 
 tasks.test {

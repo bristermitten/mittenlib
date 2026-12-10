@@ -7,7 +7,7 @@ plugins {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = sourceCompatibility
 }
 
